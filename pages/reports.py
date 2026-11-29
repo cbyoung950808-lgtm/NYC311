@@ -37,12 +37,14 @@ TITLES = {
     "year_dashboard_report": "대시보드 지난해 화면: 같은 방식으로 계산한 지난해 결과",
     "spike_events_review": "급증일의 단서, 행사 카드 검증, 두 해 합쳐 보기",
     "income_noise_report": "저소득 지역과 311 신고: 소음은 많이, 문제에 비해서는 적게",
+    "hydrant_followup_review": "보조 제안: 여름 소화전 반복 신고 장소의 후속 확인 목록 (조건부)",
 }
 # reading order: proposals -> feasibility review -> evidence (grouped by question)
 GROUPS = [
     ("1. 제안", "데이터 분석으로 바로 시범해 볼 수 있는 개선안", [
         ("heat_priority_proposal", "시즌 전 신고 이력으로 만든 필지 1,000곳 목록이 다음 시즌 난방 신고일의 18.6%를 미리 짚었습니다(무작위 2.4%, 세대 수 많은 순 5.0%)."),
         ("no_access_revisit_proposal", "들어가지 못해 닫힌 난방 신고는 다시 신고되는 일이 오히려 적고 복구 확인까지 수개월이 걸려, 확인 전화와 예약 재방문을 제안합니다."),
+        ("hydrant_followup_review", "보조 제안(조건부): 최근 7일 여러 날 신고된 주소 25곳은 다음 3일 안 약 30%가 다시 신고됐습니다(무작위 7%). 현장 정확도는 시범으로 확인해야 합니다."),
     ]),
     ("2. 타당성 검토", "해 볼 만한지 자료로 먼저 따져 본 아이디어", [
         ("false_report_feasibility_review", "허위 신고 판별은 신고자·현장 결과가 없어 할 수 없고, 같은 사안의 중복·연속 접수를 묶어 보여 주는 검토 보조가 현실적입니다."),
@@ -96,7 +98,7 @@ SHORT = {
     "poi_report": "신고가 몰린 주소", "place_centred_report": "장소 바로 옆 신고", "weather_report": "날씨와 신고",
     "surge_delay_report": "몰릴 때 종료 지연", "events_report": "행사와 신고", "spike_events_review": "급증일·행사 검증",
     "resolution_playbook_report": "자치구별 종료 시간", "rereport_report": "종결 후 재접수", "heat_record_change_report": "난방 기록 방식 변화",
-    "revalidation_report": "두 해 비교 재검증", "income_noise_report": "저소득 지역과 신고", "year_dashboard_report": "지난해 화면", "reclass_check_report": "유형 이름 변경 영향",
+    "revalidation_report": "두 해 비교 재검증", "income_noise_report": "저소득 지역과 신고", "hydrant_followup_review": "보조 제안: 소화전 후속 확인", "year_dashboard_report": "지난해 화면", "reclass_check_report": "유형 이름 변경 영향",
 }
 
 try:

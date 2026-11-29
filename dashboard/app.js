@@ -467,7 +467,37 @@
       read: `${T.f}저·중소득 주민이 많은 구역일수록 소음 신고가 많고, 밀도·술집 수·자치구를 맞춰도 두 해 모두 같았습니다. 난방은 위반 1건당 신고가 오히려 적습니다. 그래도 신고일 순 목록은 저소득 구역의 기록된 위반을 덜 잡지 않았습니다. 이 구역들은 위반 자체가 많아 목록 위쪽에 들어오기 때문입니다. ${T.w}구역 단위의 관계이며 개인의 행동이 아닙니다. 위반도 대부분 신고에서 시작된 점검에서 나오므로, 신고조차 없는 숨은 문제는 이 표로 알 수 없습니다. 동네 순위나 낙인으로 쓰지 않습니다.`,
       more: `구역 = 2020 센서스 구역(NYC Open Data 63ge-mke6). 저·중소득 비율 = 지역 중위소득 80% 미만 가구에 사는 주민의 비율(HUD LMISD, 2016~2020 ACS, NYC Open Data qmcw-ur37). 신고는 좌표로 구역에 연결. 필지는 그 필지의 311 신고가 가장 많이 들어온 구역에 놓음(시즌 신고일·위반의 99.9%). 시즌 = 2025-10-01 ~ 2026-05-31, 위반 = 그 기간 점검일의 HPD 난방·온수 위반. 소음·난방 위반 1건당 신고는 각 해(11월 ~ 10월) 기준. 자세한 내용: <a href="../reports/income_noise_report.md" target="_blank">저소득 지역 보고서</a>` });
   }
+  // ---------- supplementary proposal: hydrant follow-up list (reports/hydrant_followup_review.md) ----------
+  function hydrantCard() {
+    const H = (window.PROPOSAL_DATA || {}).hydrant; if (!H) return "";
+    const at = (y, w, n, rule) => H.backtest.find(r => r.year === y && r.window_days === w && r.N === n && r.rule === rule) || {};
+    const f = v => v == null ? "-" : `${Number(v).toFixed(1)}%`;
+    const d25 = y => at(y, 3, 25, "days"), r25 = y => at(y, 3, 25, "random");
+    const RULES = [["days", "최근 7일 신고일 수 순"], ["count", "최근 7일 신고 건수 순"], ["multi_recent", "2일 이상 + 최근 순"], ["random", "무작위"]];
+    const tbl = table(["규칙 (다음 3일 안 다시 신고된 목록 장소 비율)", ...[10, 25, 50, 100].map(n => `${n}곳 (2025 / 2026)`)],
+      RULES.map(([k, lab]) => ({ cls: k === "days" ? "hlrow" : k === "random" ? "small" : "",
+        cells: [lab, ...[10, 25, 50, 100].map(n => `${f(at(2025, 3, n, k).hit_rate_pct)} / ${f(at(2026, 3, n, k).hit_rate_pct)}`)] })), { num: [1, 2, 3, 4] });
+    const L = H.review_list || {}, P = H.patterns || [];
+    return card({ id: "home-hydrant-card", cls: "proposal", q: "보조 제안: 여름에 여러 날 신고된 소화전 주소를 다음 날 확인하기 (조건부)",
+      what: `<span class="fixtag">두 해 여름 검증 · 기준 연도와 무관</span> 매일 08시, 그때까지 7일 동안 물 흐름 신고(일반 + 긴급)가 <b>여러 날 들어온 주소·교차로</b>를 10 ~ 25곳 골라 현장 상태를 확인하자는 보조 제안입니다. 목록의 정확도는 아직 모르므로, 시범으로 먼저 잽니다.`,
+      meta: meta("목록 장소 중 다음 3일(달력) 안 다시 신고된 비율", "같은 수를 후보 중 무작위로 고른 목록", "6/1 ~ 9/15 매일 08시 목록, 두 해 각 107회 · 장소 = 주소·교차로(소화전 한 대가 아님)"),
+      body: `<div class="kpis">
+        <div class="kpi"><div class="lab">25곳 목록 → 다음 3일</div><div class="val">${f(d25(2025).hit_rate_pct)} / ${f(d25(2026).hit_rate_pct)}</div><div class="sub">2025 / 2026 여름. 무작위 ${f(r25(2025).hit_rate_pct)} / ${f(r25(2026).hit_rate_pct)}. <b>다시 신고됐다는 뜻이지 물이 흐르고 있었다는 뜻이 아닙니다</b></div></div>
+        <div class="kpi"><div class="lab">목록에 없던 새 장소</div><div class="val">${f(d25(2026).new_place_pct)}</div><div class="sub">다음 3일 신고 장소 중 그 7일 동안 신고가 없던 곳(2026). 목록은 신규 신고 대응을 대신하지 못합니다</div></div>
+        <div class="kpi"><div class="lab">긴급 분류(FHE)</div><div class="val">${H.fhe_days}일</div><div class="sub">신고가 몰린 날에만 운영. 종결 문구 「잠갔음」은 접수와 동시에 기록돼(중앙값 0시간) 현장 조치 시각이 아닙니다</div></div></div>` +
+        details("규칙과 목록 크기별 결과", tbl + `<p class="note">한 해 동안 2일 이상 신고된 주소는 ${P.map(p => f(p.places_2plus_days_pct)).join(" / ")}(지난해 / 올해). 같은 주소 6시간 안 추가 신고 ${P.map(p => f(p.report_with_prev_within_6h_pct)).join(" / ")}는 여러 사람의 같은 신고일 수 있습니다. 「2일 이상 + 최근 순」 50곳 목록은 하루에 중앙값 ${H.churn.new_in}곳이 바뀌었습니다.</p>`) +
+        details("시범 운영 설계 (제안, 실행하지 않음)", table(["항목", "설계"], [
+          ["대상", "집중 구간 2 ~ 3주 동안 매일 08시 목록 25곳"],
+          ["나누기", "매일 절반을 무작위로 골라 당일 현장 확인, 나머지는 지금처럼(신규 신고 대응은 둘 다 그대로)"],
+          ["현장 기록", "물이 흐름 / 문제 없음 / 현장 조치 / 다시 열린 흔적 / 다른 수리·업무 / 위치 불명 / 다른 후보와 같은 시설"],
+          ["주 지표", "현장에서 물이 흐르고 있던 비율(목록 정확도)"],
+          ["보조 지표", "문제 확인 1건당 시간, 같은 시설 중복 방문, 확인 뒤 3 · 7일 재신고, 신규 신고 첫 대응 시간"],
+          ["주의", "기온·폭염 시기를 맞춰 비교. 재신고 감소만으로 해결을 주장하지 않음. 절감 시간·비용은 현장 기록 전에는 추정하지 않음"]])),
+      read: `${T.f}신고일 수 순 목록은 두 해 모두 무작위의 약 4배로 다음 재신고 장소를 짚었습니다. 검토용 예시(${esc(String(L.cutoff || "").slice(0, 10))} 08시, 후보 ${fmtN(L.candidates_that_day || 0)}곳 중 25곳)는 3일 안 ${L.next_3d}곳이 다시 신고됐습니다. ${T.c}다시 신고된 이유(아직 열림, 다시 열림, 추가 신고, 같은 주소의 다른 소화전)는 구분할 수 없고, 주소 목록은 공개하지 않습니다. DEP의 실제 운영(스프레이 캡·잠금장치)은 공식 자료로 확인하지 않았습니다.`,
+      more: `물 흐름 = Hydrant Running (WC3), Running Full (WA4), Fire Hydrant Emergency (FHE)와 2026-07-29 이후 새 이름. 불법 사용·고장·소화전 앞 주차는 제외. 장소 = 자치구 + 주소, 또는 교차로(신고 좌표는 소화전 위치가 아님). 15m 좌표 묶음으로 다시 계산해도 순서와 배율은 같음. 자세한 내용: <a href="../reports/hydrant_followup_review.md" target="_blank">소화전 후속 확인 보고서</a>` });
+  }
   function renderHome() {
+    if ($("home-hydrant")) $("home-hydrant").innerHTML = hydrantCard();
     if ($("home-equity")) $("home-equity").innerHTML = equityCard();
     if ($("home-story")) $("home-story").innerHTML = storyCard();
     if ($("home-proposal")) $("home-proposal").innerHTML = proposalCard();
@@ -1680,11 +1710,12 @@
     const d = $(b.dataset.open); if (!d) return;
     d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" });
   });
-  ["fold-prop1", "fold-prop2", "fold-equity"].forEach(id => { const d = $(id); if (d) d.addEventListener("toggle", () => {
+  ["fold-prop1", "fold-prop2", "fold-equity", "fold-hydrant"].forEach(id => { const d = $(id); if (d) d.addEventListener("toggle", () => {
     if (!d.open) return;
     if (id === "fold-prop1" && $("home-proposal")) $("home-proposal").innerHTML = proposalCard();
     if (id === "fold-prop2" && $("home-proposal2")) $("home-proposal2").innerHTML = proposal2Card();
     if (id === "fold-equity" && $("home-equity")) $("home-equity").innerHTML = equityCard();
+    if (id === "fold-hydrant" && $("home-hydrant")) $("home-hydrant").innerHTML = hydrantCard();
   }); });
   document.addEventListener("click", e => {
     const t = e.target.closest("[data-tab],[data-goto],[data-setp],[data-setb],[data-setcd],[data-help],[data-ht],[data-more],#help-close,#help-shade");
