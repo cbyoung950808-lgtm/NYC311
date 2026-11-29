@@ -38,6 +38,7 @@ TITLES = {
     "spike_events_review": "급증일의 단서, 행사 카드 검증, 두 해 합쳐 보기",
     "income_noise_report": "저소득 지역과 311 신고: 소음은 많이, 문제에 비해서는 적게",
     "hydrant_followup_review": "보조 제안: 여름 소화전 반복 신고 장소의 후속 확인 목록 (조건부)",
+    "no_access_other_types_report": "제안 2를 난방 외 주거 민원으로 넓힐 수 있나: 출입 실패 분석",
 }
 # reading order: proposals -> feasibility review -> evidence (grouped by question)
 GROUPS = [
@@ -75,6 +76,7 @@ EVIDENCE = [
     ("종료 기록과 재접수", [
         ("resolution_playbook_report", "올해 자치구 처리 시간 차이는 대부분 업무 구성 차이입니다(브롱크스 11.3 vs 7.2시간 → 맞추면 8.6 vs 8.3시간). 지난해 절반 시점은 맞춘 뒤에도 차이가 남았습니다."),
         ("rereport_report", "종결 뒤 7일 안에 약 3분의 1이 다시 접수되고, 중복 종결 뒤에 가장 많습니다(난방 출입 실패 결론은 2026-11-28 철회)."),
+        ("no_access_other_types_report", "난방 외 주거 민원의 출입 실패는 한 해 약 20만 건이지만, 난방에서 본 「출입 실패 뒤 재신고 감소」는 나타나지 않았습니다."),
         ("heat_record_change_report", "2026-01-24부터 HPD가 난방 신고 일부를 열어 두는 기록이 다시 많아져, 7일 지표가 그 시점에 바뀌었습니다."),
     ]),
     ("지역 특성과 형평성", [
@@ -98,7 +100,7 @@ SHORT = {
     "poi_report": "신고가 몰린 주소", "place_centred_report": "장소 바로 옆 신고", "weather_report": "날씨와 신고",
     "surge_delay_report": "몰릴 때 종료 지연", "events_report": "행사와 신고", "spike_events_review": "급증일·행사 검증",
     "resolution_playbook_report": "자치구별 종료 시간", "rereport_report": "종결 후 재접수", "heat_record_change_report": "난방 기록 방식 변화",
-    "revalidation_report": "두 해 비교 재검증", "income_noise_report": "저소득 지역과 신고", "hydrant_followup_review": "보조 제안: 소화전 후속 확인", "year_dashboard_report": "지난해 화면", "reclass_check_report": "유형 이름 변경 영향",
+    "revalidation_report": "두 해 비교 재검증", "income_noise_report": "저소득 지역과 신고", "hydrant_followup_review": "보조 제안: 소화전 후속 확인", "no_access_other_types_report": "출입 실패: 난방 외 민원", "year_dashboard_report": "지난해 화면", "reclass_check_report": "유형 이름 변경 영향",
 }
 
 try:
