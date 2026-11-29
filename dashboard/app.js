@@ -477,6 +477,18 @@
         <div class="kpi"><div class="lab">제안 1 목록이 잡은 시즌 위반</div><div class="val">${L[4].days_viol_capture_pct.toFixed(1)}%</div><div class="sub">저·중소득 비율이 가장 높은 묶음의 2025-26 시즌 위반 중 목록 필지 몫. 가장 낮은 묶음은 ${L[0].days_viol_capture_pct.toFixed(1)}%</div></div></div>
         <h4 class="minih">제안 1의 1,000곳 목록이 각 묶음의 시즌 난방 위반을 얼마나 잡았나</h4>` +
         hbars(items, { w: wOf("home-equity") - 40, labelW: 200, valW: 70, aria: "소득 묶음별 목록이 잡은 위반 몫" }) +
+        (() => { if (!I.speed || !I.burden || !I.dup_index) return "";
+          const sp = I.speed.filter(r => r.year === CUR), di = (p, y, k) => (I.dup_index.find(r => r.problem === p && r.year === y && r.grp === k) || {}).index_adjusted;
+          const DT = [["HEAT/HOT WATER", "난방·온수"], ["UNSANITARY CONDITION", "위생"], ["Noise - Street/Sidewalk", "거리 소음"], ["Noise - Residential", "주거 소음"], ["Street Condition", "도로 상태"]];
+          const bz = I.burden.filter(r => r.by === "건물 규모");
+          const t1 = table(["묶음", "절반 종료 시간: 단순", "맞춘 값 (이 묶음 vs 가장 낮은 묶음)", "7일 안 종료 없음: 맞춘 차이"], sp.map((r, i) => ({ cls: i === 4 ? "hlrow" : "",
+            cells: [`${NM[i]} (${esc(r.lomod_range)})`, `${(+r.median_h).toFixed(1)}시간`, r.matched_median_h == null ? "-" : `${(+r.matched_median_h).toFixed(1)} vs ${(+r.ref_matched_median_h).toFixed(1)}시간`, r.diff7_pp == null ? "-" : `${r.diff7_pp > 0 ? "+" : ""}${(+r.diff7_pp).toFixed(1)}%p`] })), { num: [1, 2, 3] });
+          const t2 = table(["건물 규모", "시즌 난방 위반 비중", "제안 1 목록 비중", "주거 세대 비중"], bz.map(r => [esc(r.value), `${(+r.viol_share_pct).toFixed(1)}%`, `<b>${(+r.list_share_pct).toFixed(1)}%</b>`, `${(+r.units_share_pct).toFixed(1)}%`]), { num: [1, 2, 3] });
+          const t3 = table(["유형 (올해)", ...NM], DT.map(([p, ko]) => ({ cls: p === "HEAT/HOT WATER" ? "hlrow" : "", cells: [ko, ...[1, 2, 3, 4, 5].map(k => (di(p, CUR, k) ?? 0).toFixed(2))] })), { num: [1, 2, 3, 4, 5] });
+          return details("다른 311 연구의 방법으로 더 확인한 것 (2026-11-30 추가)",
+            `<h4 class="minih">① 같은 업무끼리 맞추면 처리가 느린가</h4>` + t1 + `<p class="note">${T.f}단순 비교로는 저소득 비율이 가장 높은 묶음의 절반 종료 시간이 약 2.4배지만, 같은 업무(기관 × 유형 × 월)끼리 맞추면 약 1.3배로 줄고, 7일 안 종료 비율은 차이가 없습니다(두 해). 기관별로는 경찰·위생국이 조금 느리고 HPD는 오히려 빠릅니다. 종료 기록은 수리 완료가 아닙니다.</p>` +
+            `<h4 class="minih">② 신고로 시작된 난방 점검의 부담은 어디로 가나</h4>` + t2 + `<p class="note">${T.f}제안 1 목록의 소득 분포는 지금의 위반 분포와 비슷하고(가장 높은 묶음 34% vs 37%), 건물 규모로는 50세대 이상에 몰립니다. 1~5세대 소규모 건물은 위반의 16%인데 목록에는 2.5%뿐입니다. 건물주 규모는 등록 자료가 없어 보지 못했습니다.</p>` +
+            `<h4 class="minih">③ 같은 문제에 추가 신고가 붙는 정도 (1 = 비슷한 사안의 시 평균)</h4>` + t3 + `<p class="note">${T.f}난방은 소득 묶음 간 차이가 거의 없어(0.96~1.07, 지난해도 같음) 「저소득 구역 세입자가 덜 신고한다」는 근거는 이 지표에서 보이지 않습니다. ${T.w}사안은 「7일 만의 첫 신고」, 추가 신고는 24시간 안 같은 장소·유형 신고이고, 같은 사람의 재신고와 문제의 지속 시간이 섞여 있어 신고율이 아닙니다.</p>`); })() +
         details("묶음별 자세한 값", tbl + `<p class="note">「10% 따로 두기」(900곳은 신고일 순, 100곳은 위반은 있지만 신고일이 2일 이하인 필지)를 해도 묶음별 필지 수와 위반 몫은 거의 같았습니다. 이 몫은 소득 형평성보다 신고가 적은 개별 필지를 챙기는 보완입니다.</p>`),
       read: `${T.f}저·중소득 주민이 많은 구역일수록 소음 신고가 많고, 밀도·술집 수·자치구를 맞춰도 두 해 모두 같았습니다. 난방은 위반 1건당 신고가 오히려 적습니다(덜 신고해서인지, 건물 상태 차이인지는 구분 못 함). 그래도 신고일 순 목록은 저소득 구역의 기록된 위반을 덜 잡지 않았습니다. 이 구역들은 위반 자체가 많아 목록 위쪽에 들어오기 때문입니다. ${T.w}구역 단위의 관계이며 개인의 행동이 아닙니다. 위반도 대부분 신고에서 시작된 점검에서 나오므로, 신고조차 없는 숨은 문제는 이 표로 알 수 없습니다. 동네 순위나 낙인으로 쓰지 않습니다.`,
       more: `구역 = 2020 센서스 구역(NYC Open Data 63ge-mke6). 저·중소득 비율 = 지역 중위소득 80% 미만 가구에 사는 주민의 비율(HUD LMISD, 2016~2020 ACS, NYC Open Data qmcw-ur37). 신고는 좌표로 구역에 연결. 필지는 그 필지의 311 신고가 가장 많이 들어온 구역에 놓음(시즌 신고일·위반의 99.9%). 시즌 = 2025-10-01 ~ 2026-05-31, 위반 = 그 기간 점검일의 HPD 난방·온수 위반. 소음·난방 위반 1건당 신고는 각 해(11월 ~ 10월) 기준. 자세한 내용: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=income_noise_report" target="_blank" rel="noopener">저소득 지역 보고서</a>` });
