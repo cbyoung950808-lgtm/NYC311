@@ -352,7 +352,9 @@
     const equity = details("누가 빠지나요? 형평성 점검", table(["확인할 것", "지금 자료로 본 것"], [
         ["공공임대주택(NYCHA)", "난방 신고 35만 건 중 NYCHA 필지는 70건. 이 목록은 사실상 민간 건물만 봅니다"],
         ["신고가 없던 필지", `시즌 신고일의 약 ${pc(newShare)}는 직전 1년 신고가 없던 필지에서 나왔습니다. 목록 밖 신고 대응은 줄이지 않습니다`],
-        ["위반은 있지만 신고가 적은 필지", "위반 기록이 있고 신고일이 2일 이하인 필지 1,943곳(시즌 신고일의 1.7%). 목록 일부를 이런 필지에 배정하는 방안은 확인하지 않았습니다"],
+        ["위반은 있지만 신고가 적은 필지", "위반 기록이 있고 신고일이 2일 이하인 필지 1,943곳(시즌 신고일의 1.7%). 1,000곳 중 100곳을 이런 필지에 배정해 보면 시즌 신고일 몫은 18.6% → 17.6%, 위반 몫은 14.4% → 14.3%로 거의 같았습니다"],
+        ["소득 수준 (구역 단위)", (() => { const L = ((PD.income || {}).list || []); if (L.length < 5) return "-"; const lo = L[0], hi = L[4];
+          return `저·중소득 비율이 가장 높은 묶음에 목록의 ${fmtN(hi.days_lots)}곳(${Math.round(hi.days_lots / 10)}%)이 있고, 이 묶음 시즌 위반의 ${hi.days_viol_capture_pct.toFixed(1)}%를 잡았습니다(가장 낮은 묶음 ${lo.days_viol_capture_pct.toFixed(1)}%). 신고 기반 목록이 저소득 구역을 덜 잡지는 않았습니다. 다만 기록된 위반 기준이라 숨은 문제는 보지 못합니다`; })()],
         ["과소 신고 지역", "NYU 연구: 영어 사용 제한·노인·아동 가구·임대료·투표 참여율과 관련된 과소 신고. 신고 기반 목록은 이 편향을 물려받습니다"],
         ["지역 분포", "1,000곳 중 브롱크스 418곳(42%). 세대 대비 지표와 나란히 봐야 합니다"]]));
     return card({ id: "home-prop", cls: "proposal", q: "제안 1: 지난 신고 기록으로 난방 시즌 전 선제 점검 목록 만들기",
@@ -439,7 +441,34 @@
       <div class="gobar"><button class="ghost" data-open="fold-prop1">제안 1 자세히 ↓</button><button class="ghost" data-open="fold-prop2">제안 2 자세히 ↓</button>${goBtn("places", "근거: 3번 화면 반복 필지")}${goBtn("time", "근거: 4번 화면 재접수")}</div>
     </figure>`;
   }
+  // ---------- income groups of census tracts: noise and heat reporting, and whether proposal 1 reaches them (reports/income_noise_report.md) ----------
+  function equityCard() {
+    const I = (window.PROPOSAL_DATA || {}).income; if (!I) return "";
+    const CUR = "2025-11 ~ 2026-10", PRV = "2024-11 ~ 2025-10";
+    const q = I.fifths.filter(r => r.year === CUR), qp = I.fifths.filter(r => r.year === PRV);
+    const h = I.heat.filter(r => r.year === CUR), hp = I.heat.filter(r => r.year === PRV), L = I.list;
+    if (q.length < 5 || h.length < 5 || L.length < 5) return "";
+    const NM = ["가장 낮음", "2", "3", "4", "가장 높음"], x = (a, b) => (a / b).toFixed(1);
+    const items = L.map((r, i) => ({ label: `${NM[i]} (${q[i].lomod_range})`, value: r.days_viol_capture_pct, valueText: `${r.days_viol_capture_pct.toFixed(1)}%`,
+      color: i === 4 ? "var(--s1)" : "#9db9e0", hl: i === 4, tip: `<b>저·중소득 비율 ${esc(q[i].lomod_range)}</b><br>목록 필지 ${fmtN(r.days_lots)}곳 · 이 묶음 시즌 위반 ${r.season_viol_pct.toFixed(1)}% · 그중 목록이 잡은 몫 ${r.days_viol_capture_pct.toFixed(1)}%<br>세대 수 순 목록이었다면 ${r.units_private_viol_capture_pct.toFixed(1)}%` }));
+    const tbl = table(["저·중소득 비율 묶음", "거리 소음 (1천 명당)", "주거 소음 (1천 명당)", "난방 위반 1건당 신고", "시즌 난방 위반 비중", "제안 1 목록 필지", "묶음 위반 중 목록 몫", "(비교) 세대 수 순 목록"],
+      q.map((r, i) => ({ cls: i === 4 ? "hlrow" : "", cells: [`${NM[i]} (${esc(r.lomod_range)})`, r.st_per1k.toFixed(1), r.res_per1k.toFixed(1), h[i].reports_per_violation.toFixed(1),
+        `${L[i].season_viol_pct.toFixed(1)}%`, fmtN(L[i].days_lots), `<b>${L[i].days_viol_capture_pct.toFixed(1)}%</b>`, `${L[i].units_private_viol_capture_pct.toFixed(1)}%`] })), { num: [1, 2, 3, 4, 5, 6, 7] });
+    return card({ id: "home-equity-card", cls: "proposal", q: "저소득 구역에서는 신고가 어떻게 다른가요? 제안 1 목록은 그곳에도 닿나요?",
+      what: `<span class="fixtag">두 해 자료 · 기준 연도와 무관</span> 뉴욕시 센서스 구역 2,204곳을 저·중소득 주민 비율 순으로 늘어놓고, 주민 수가 같은 다섯 묶음으로 나눠 비교했습니다.`,
+      meta: meta("주민 1,000명당 신고, 위반 1건당 신고, 목록이 잡은 위반 몫", "저·중소득 비율이 가장 낮은 묶음 ↔ 가장 높은 묶음", "주민 500명 이상 구역 · 소득 자료 HUD(2016~2020 ACS) · 주거 소음은 브롱크스 집중 주소 제외"),
+      body: `<div class="kpis">
+        <div class="kpi"><div class="lab">소음 신고 (주민 수 대비)</div><div class="val">약 ${x(q[4].st_per1k, q[0].st_per1k)}배</div><div class="sub">거리 소음, 가장 높은 묶음 ÷ 가장 낮은 묶음. 주거 소음 ${x(q[4].res_per1k, q[0].res_per1k)}배. 지난해 ${x(qp[4].st_per1k, qp[0].st_per1k)}배 · ${x(qp[4].res_per1k, qp[0].res_per1k)}배</div></div>
+        <div class="kpi"><div class="lab">난방: 위반 1건당 신고</div><div class="val">${h[0].reports_per_violation.toFixed(1)} → ${h[4].reports_per_violation.toFixed(1)}</div><div class="sub">가장 낮은 묶음 → 가장 높은 묶음. 신고는 많지만 확인된 문제에 비해서는 적습니다. 지난해 ${hp[0].reports_per_violation.toFixed(1)} → ${hp[4].reports_per_violation.toFixed(1)}</div></div>
+        <div class="kpi"><div class="lab">제안 1 목록이 잡은 시즌 위반</div><div class="val">${L[4].days_viol_capture_pct.toFixed(1)}%</div><div class="sub">저·중소득 비율이 가장 높은 묶음의 2025-26 시즌 위반 중 목록 필지 몫. 가장 낮은 묶음은 ${L[0].days_viol_capture_pct.toFixed(1)}%</div></div></div>
+        <h4 class="minih">제안 1의 1,000곳 목록이 각 묶음의 시즌 난방 위반을 얼마나 잡았나</h4>` +
+        hbars(items, { w: wOf("home-equity") - 40, labelW: 200, valW: 70, aria: "소득 묶음별 목록이 잡은 위반 몫" }) +
+        details("묶음별 자세한 값", tbl + `<p class="note">「10% 따로 두기」(900곳은 신고일 순, 100곳은 위반은 있지만 신고일이 2일 이하인 필지)를 해도 묶음별 필지 수와 위반 몫은 거의 같았습니다. 이 몫은 소득 형평성보다 신고가 적은 개별 필지를 챙기는 보완입니다.</p>`),
+      read: `${T.f}저·중소득 주민이 많은 구역일수록 소음 신고가 많고, 밀도·술집 수·자치구를 맞춰도 두 해 모두 같았습니다. 난방은 위반 1건당 신고가 오히려 적습니다. 그래도 신고일 순 목록은 저소득 구역의 기록된 위반을 덜 잡지 않았습니다. 이 구역들은 위반 자체가 많아 목록 위쪽에 들어오기 때문입니다. ${T.w}구역 단위의 관계이며 개인의 행동이 아닙니다. 위반도 대부분 신고에서 시작된 점검에서 나오므로, 신고조차 없는 숨은 문제는 이 표로 알 수 없습니다. 동네 순위나 낙인으로 쓰지 않습니다.`,
+      more: `구역 = 2020 센서스 구역(NYC Open Data 63ge-mke6). 저·중소득 비율 = 지역 중위소득 80% 미만 가구에 사는 주민의 비율(HUD LMISD, 2016~2020 ACS, NYC Open Data qmcw-ur37). 신고는 좌표로 구역에 연결. 필지는 그 필지의 311 신고가 가장 많이 들어온 구역에 놓음(시즌 신고일·위반의 99.9%). 시즌 = 2025-10-01 ~ 2026-05-31, 위반 = 그 기간 점검일의 HPD 난방·온수 위반. 소음·난방 위반 1건당 신고는 각 해(11월 ~ 10월) 기준. 자세한 내용: <a href="../reports/income_noise_report.md" target="_blank">저소득 지역 보고서</a>` });
+  }
   function renderHome() {
+    if ($("home-equity")) $("home-equity").innerHTML = equityCard();
     if ($("home-story")) $("home-story").innerHTML = storyCard();
     if ($("home-proposal")) $("home-proposal").innerHTML = proposalCard();
     if ($("home-proposal2")) $("home-proposal2").innerHTML = proposal2Card();
@@ -1651,10 +1680,11 @@
     const d = $(b.dataset.open); if (!d) return;
     d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" });
   });
-  ["fold-prop1", "fold-prop2"].forEach(id => { const d = $(id); if (d) d.addEventListener("toggle", () => {
+  ["fold-prop1", "fold-prop2", "fold-equity"].forEach(id => { const d = $(id); if (d) d.addEventListener("toggle", () => {
     if (!d.open) return;
     if (id === "fold-prop1" && $("home-proposal")) $("home-proposal").innerHTML = proposalCard();
     if (id === "fold-prop2" && $("home-proposal2")) $("home-proposal2").innerHTML = proposal2Card();
+    if (id === "fold-equity" && $("home-equity")) $("home-equity").innerHTML = equityCard();
   }); });
   document.addEventListener("click", e => {
     const t = e.target.closest("[data-tab],[data-goto],[data-setp],[data-setb],[data-setcd],[data-help],[data-ht],[data-more],#help-close,#help-shade");
