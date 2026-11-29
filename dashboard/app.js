@@ -334,19 +334,19 @@
         ["대상", "9월 말 신고일 순 상위 2,000곳"],
         ["처치", "9~10월: 건물주에게 목록 포함을 알리고 보일러 점검 증빙 요청. 11~1월: 추운 날(바깥 13°C 미만)이나 밤에 맞춤 점검 1~2회, 세입자와 방문 시간을 미리 정함. 10월에는 낮 난방 기준이 적용되지 않는 날이 많아 10월 점검은 하지 않음"],
         ["나누기", "자치구 × 세대 규모 안에서 무작위로 반씩: 1,000곳은 처치, 1,000곳은 지금처럼 신고가 오면 점검(비교군). 비교군은 다음 시즌에 처치(순차 도입), 같은 건물주의 필지는 같은 군"],
-        ["점검 방식·제외", "기본은 지금 방식, 건물주 통보 없는 밤 시간 점검을 선택지로(규정 확인 필요). 난방 센서 프로그램 대상 건물은 제외"],
-        ["주 성과 지표", "시즌(10~5월) 필지당 난방 신고가 있었던 날 수"],
-        ["보조 지표", "위반 해소, 표본 세대의 실내 온도(센서), 시즌 첫 신고까지 걸린 날, 명시적 출입 실패 비율. 처치를 받은 세입자가 신고 방법을 더 잘 알게 되면 신고일이 오히려 늘 수 있어(측정 반응성) 함께 봄"],
-        ["의미 있는 차이 (예시)", "시즌 신고일 평균 15%(약 4.6일) 이상 감소면 확대 검토. 실제 값은 시범 전에 HPD와 정함"],
+        ["점검 방식·제외", "기본: 세입자와 방문 시간을 미리 정하는 예약 점검(추운 날 낮 또는 밤). 선택지: 세입자가 원할 때 건물주 통보 없는 밤 점검(규정 확인 필요). 난방 센서 프로그램 대상 건물은 제외"],
+        ["주 성과 지표 (공동)", "① 11~5월 필지당 난방 신고가 있었던 날 수(처치가 없는 10월 제외) ② 표본 세대 실내 온도: 두 군의 표본 필지에 같은 방식으로 센서를 달고 기준 온도에 못 미친 시간의 비율. 두 지표가 같은 방향일 때만 효과로 봄"],
+        ["보조 지표", "위반 해소, 위반 발부에서 해소까지 걸린 날, 시즌 첫 신고까지 걸린 날, 명시적 출입 실패 비율. 처치를 받은 세입자가 신고 방법을 더 잘 알게 되면 신고일이 오히려 늘 수 있어(측정 반응성) 실내 온도를 공동 주 지표로 둠"],
+        ["의미 있는 차이 (예시)", "11~5월 신고일 평균 15%(약 4.1일) 이상 줄고 기준 미달 시간도 줄면 확대 검토. 실제 값은 시범 전에 HPD와 정함"],
         ["필요 인력 (가정)", "11~1월 맞춤 점검 1,000~2,000회 = 100~400 점검관-일, 약 2~7명(HPD 점검관 396명의 0.5~1.8%). 하루 5~10필지 처리는 가정"],
-        ["규모의 감", "상위 2,000곳은 필지당 평균 30.6일(표준편차 28.3). 1,000 대 1,000이면 약 3.5일(평균의 약 12%) 차이를 찾을 수 있는 규모"],
+        ["규모의 감", "상위 2,000곳의 11~5월 신고일은 필지당 평균 27.4일(표준편차 26.0). 1,000 대 1,000이면 약 3.3일(평균의 약 12%) 차이를 찾을 수 있는 규모. 실내 온도 표본 크기는 센서 비용에 달려 HPD와 정할 항목"],
         ["중단 기준", "선제 점검 때문에 일반 신고의 점검이 늦어지면 멈춤"],
         ["지키는 것", "비교군도 지금의 신고 대응을 그대로 받음. 목록 비공개, 건물주 평가에 쓰지 않음"]]) +
       `<p class="note">위반 수는 효과 지표로 쓰지 않습니다(선제 점검을 받으면 위반이 더 발견될 수 있음). 신고일이 줄어도 문제가 줄었는지, 덜 신고하게 됐는지는 구분할 수 없어 세입자 설문 같은 자료를 함께 봐야 합니다.</p>`);
     const prior = details("이미 있는 제도·연구와 무엇이 다른가요?", table(["", "HPD 난방 센서 프로그램", "이 제안"], [
         ["규모", "매년 50개 건물", "500 / 1,000 / 2,000곳 (필지)"],
         ["고르는 기준", "직전 2년 난방 위반 수 + 여러 세대 신고", "직전 1년 신고가 있었던 날 수"],
-        ["하는 일", "센서 설치 + 10~1월 월 2회 이상 점검", "시즌 전 1회 선제 점검 (시범)"],
+        ["하는 일", "센서 설치 + 10~1월 월 2회 이상 점검", "9~10월 통지·보일러 확인 + 11~1월 예약 맞춤 점검 1~2회 (시범)"],
         ["효과 확인", "설치 전후 비교 (감사관 보고: 신고 46~54% 감소, 비교군 없음)", "시간 순서를 지킨 사전 검증 + 무작위 시범"]]) +
       `<p class="note">뉴욕시 감사관도 1.5%의 건물이 난방 신고의 약 30%를 차지한다며 「신고가 계속되는 건물을 선제 점검하라」고 권고했습니다. 신고가 아주 많았던 건물은 조치 없이도 다음 해 신고가 어느 정도 줄어들어(평균으로 돌아가는 현상), 전후 비교만으로는 효과를 말할 수 없습니다. 그래서 무작위 비교군을 둡니다. 건물주에게 점검을 미리 알리면 잠깐 난방을 올릴 수 있다는 지적도 있어, 통보 없는 밤 시간 점검을 선택지로 둡니다(규정 확인 필요). <a href="https://comptroller.nyc.gov/reports/turn-up-the-heat-2025-update/" target="_blank" rel="noopener">감사관 보고서</a> · <a href="https://www.nyc.gov/site/hpd/services-and-information/heat-sensors-program.page" target="_blank" rel="noopener">HPD 난방 센서 프로그램</a></p>`);
     const equity = details("누가 빠지나요? 형평성 점검", table(["확인할 것", "지금 자료로 본 것"], [
@@ -357,7 +357,7 @@
           return `저·중소득 비율이 가장 높은 묶음에 목록의 ${fmtN(hi.days_lots)}곳(${Math.round(hi.days_lots / 10)}%)이 있고, 이 묶음 시즌 위반의 ${hi.days_viol_capture_pct.toFixed(1)}%를 잡았습니다(가장 낮은 묶음 ${lo.days_viol_capture_pct.toFixed(1)}%). 신고 기반 목록이 저소득 구역을 덜 잡지는 않았습니다. 다만 기록된 위반 기준이라 숨은 문제는 보지 못합니다`; })()],
         ["과소 신고 지역", "NYU 연구: 영어 사용 제한·노인·아동 가구·임대료·투표 참여율과 관련된 과소 신고. 신고 기반 목록은 이 편향을 물려받습니다"],
         ["지역 분포", "1,000곳 중 브롱크스 418곳(42%). 세대 대비 지표와 나란히 봐야 합니다"]]));
-    return card({ id: "home-prop", cls: "proposal", q: "제안 1: 지난 신고 기록으로 난방 시즌 전 선제 점검 목록 만들기",
+    return card({ id: "home-prop", cls: "proposal", q: "제안 1: 지난 신고 기록으로 시즌 전에 목록을 만들고, 겨울에 예약 맞춤 점검하기",
       what: `<span class="fixtag">두 해 자료로 검증 · 기준 연도와 무관</span> 난방 시즌(10월~5월)이 시작되기 전에 직전 1년 동안 난방·온수 신고가 <b>여러 날 반복된 필지(건물 번호 BBL)</b>를 골라, 9~10월에 건물주에게 알리고 보일러 점검을 확인한 뒤 11~1월 추운 날·밤에 맞춤 점검하자는 제안입니다. 시즌 전날(2025-09-30)까지의 자료로만 목록을 만들고, 2025-26 난방 시즌 자료로 얼마나 맞았는지 확인했습니다.`,
       meta: meta("%", "시즌 전 목록 → 그 시즌 결과 (무작위 목록과 비교)", `후보: 2024-11-01 ~ 2025-09-30에 난방 신고가 있었던 필지 ${fmtN(PD.candidates)}곳 · 대상 사용자: HPD 난방 점검팀 (세입자 단체에는 목록이 아니라 세입자 권리 안내와 지역 집계만)`),
       body: `<div class="kpis">
@@ -370,7 +370,7 @@
         prior + pilot + equity + details("신고일 순 필지 1,000곳 목록의 모습 (주소는 싣지 않음)", table(["자치구", "필지", "세대"], PD.by_borough.map(r => [esc(BKO2(r)), fmtN(r.buildings), fmtN(r.units)]), { num: [1, 2] }) +
           `<p class="note">필지(BBL)는 건물 하나와 같지 않습니다. 이 목록에는 200세대 이상 필지 ${fmtN(PD.lots_200plus_units_in_list)}곳(여러 동일 수 있음)과 콘도 대표 필지로 보이는 ${fmtN(PD.condo_billing_lots_in_list)}곳이 있습니다. 실제 점검 건수·비용은 추정하지 않았습니다(시범 설계의 필요 인력은 가정에 기댄 범위).</p>`),
       read: `${T.f}직전 1년의 신고 이력으로 만든 규칙(신고일 순 ${pc(best.share_days)}, 신고 건수 순 ${pc(vol.share_days)})은 비슷한 수준으로 무작위의 약 ${Math.round(best.share_days / rnd.share_days)}배였습니다. 두 규칙의 대략적인 범위(${rrTxt("days")}, ${rrTxt("volume")})가 겹쳐 어느 쪽이 낫다고 말할 수 없고, 한 시즌만 비교했습니다. 신고일 순은 같은 날 여러 건을 하루로 세어 몰아치기 접수의 영향을 줄이려고 고른 방식입니다. 세 조건을 모두 만족하는 목록은 이보다 낮았습니다. 단순히 세대 수가 많은 필지를 고르면(NYCHA 제외) ${up ? pc(up.share_days) : "-"}로, 신고 이력 목록이 「큰 건물 목록」보다 약 ${up ? Math.round(best.share_days / up.share_days) : "-"}배 더 짚었습니다. ${T.m}난방 문제는 보일러·배관처럼 건물에 붙은 원인이 많아 같은 곳에서 반복되는 것으로 보입니다(원인은 확인하지 않음). ${T.w}이 비율은 목록에 들어간 비중이지 문제 감소 효과가 아니며, 선제 점검의 효과는 검증하지 않았습니다. 시즌 신고일의 약 ${Math.round(newShare * 100)}%는 직전 1년 신고가 없던 필지에서 나와 목록으로 못 잡고, 덜 신고하는 곳과 311에 거의 없는 공공임대주택(NYCHA)은 빠집니다. 건물주·기관 평가가 아닙니다.`,
-      more: `시간 기준: 목록 작성일 2025-09-30(난방 시즌 전날). 선정 자료 = 2024-11-01 ~ 2025-09-30 신고와 그 기간 점검일의 HPD 위반. 평가 = 2025-10-01 ~ 2026-05-31 난방 시즌(10월은 지난해 파일, 11~5월은 올해 파일). 주 지표 = 시즌 중 난방 신고가 있었던 필지·날짜 중 목록 필지의 비중(같은 날 여러 건은 1). HPD 위반 = 같은 시즌 점검일의 난방·온수 위반(신고 없던 필지 포함). 무작위 = 같은 수를 200번 뽑은 평균. 대략적인 범위 = 시즌 필지를 다시 뽑아(300번) 목록은 그대로 두고 계산한 2.5~97.5% 구간으로, 다른 해의 결과를 보장하지 않습니다. 「세대 수 많은 순」 = 311 기록 없이 PLUTO 주거 세대 수만으로 고른 비교 기준(모든 주거 필지 / NYCHA 필지 제외 / 선정 기간에 신고가 있던 필지 중). 모든 주거 필지 상위 1,000곳에는 NYCHA 필지가 ${fmtN((PD.size_baselines || {}).nycha_in_units_all_1000 || 0)}곳 들어갑니다. 세대 수는 현재 PLUTO 값. 자세한 내용: <a href="../reports/heat_priority_proposal.md" target="_blank">제안 보고서</a>` });
+      more: `시간 기준: 목록 작성일 2025-09-30(난방 시즌 전날). 선정 자료 = 2024-11-01 ~ 2025-09-30 신고와 그 기간 점검일의 HPD 위반. 평가 = 2025-10-01 ~ 2026-05-31 난방 시즌(10월은 지난해 파일, 11~5월은 올해 파일). 주 지표 = 시즌 중 난방 신고가 있었던 필지·날짜 중 목록 필지의 비중(같은 날 여러 건은 1). HPD 위반 = 같은 시즌 점검일의 난방·온수 위반(신고 없던 필지 포함). 무작위 = 같은 수를 200번 뽑은 평균. 대략적인 범위 = 시즌 필지를 다시 뽑아(300번) 목록은 그대로 두고 계산한 2.5~97.5% 구간으로, 다른 해의 결과를 보장하지 않습니다. 「세대 수 많은 순」 = 311 기록 없이 PLUTO 주거 세대 수만으로 고른 비교 기준(모든 주거 필지 / NYCHA 필지 제외 / 선정 기간에 신고가 있던 필지 중). 모든 주거 필지 상위 1,000곳에는 NYCHA 필지가 ${fmtN((PD.size_baselines || {}).nycha_in_units_all_1000 || 0)}곳 들어갑니다. 세대 수는 현재 PLUTO 값. 자세한 내용: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=heat_priority_proposal" target="_blank" rel="noopener">제안 보고서</a>` });
   }
   // second proposal (added 2026-11-28; rewritten the same day: explicit no-access wording only, see the report section 1)
   function proposal2Card() {
@@ -384,15 +384,16 @@
     const tbl = table(["해", "앞 신고의 종결", "7일 안 재신고", "30일 안 재신고 없음", "다음 신고도 출입 실패", "그 주소 복구·위반 확인까지 (중앙값)"],
       ["prev", "cur"].flatMap(y => [NAC, ACT].map(c => ({ cls: c === NAC ? "hlrow" : "", cells: [c === NAC ? YL[y] : "", c === NAC ? "출입 실패 (명시)" : "복구 확인·위반 발부", f1(tm(y, c).within_7d), `<b>${f1(nore(y, c))}</b>`, f1(lp(y, c, NAC)), `<b>${sv(y, c).restored_or_viol_median_days ?? "-"}일</b>`] }))), { num: [2, 3, 4, 5] });
     const pilot = table(["항목", "설계"], [
+      ["대상", "「그 세대만」 신고의 명시적 출입 실패를 먼저(올해 시즌 23,523건, 주소 13,878곳). 이 유형은 출입 실패 비율이 20.7%로 건물 전체 신고(7.1%)의 약 3배이고, 그 집에 들어가야만 확인됨. 건물 전체 신고는 같은 건물의 다른 점검으로 확인될 수 있어 2단계로 미룸"],
       ["배정 단위", "주소 단위로 무작위 배정(처음 출입 실패가 나온 날 정하고 시즌 끝까지 유지)"],
       ["나누기", "자치구 안에서 반씩: 다음 근무일 확인 전화 + 7일 안 예약 재방문 vs 지금처럼(다시 신고가 오면 점검)"],
-      ["주 성과 지표", "두 군 모두에 같은 방식으로 묻는 30일째 확인(전화 또는 HPD 점검 기록): 난방 복구·위반 발부 여부. 311 종결 기록만 쓰면 시범군의 확인 전화가 「복구 확인」 기록을 만들어 효과가 부풀려짐"],
+      ["주 성과 지표", "두 군 모두에 같은 전화로 묻는 30일째 확인: 난방이 돌아왔는지. HPD 점검 기록은 보조로만 씀(시범군은 재방문 때문에 점검 기록이 더 많이 생겨 두 군의 확인 경로가 달라짐). 311 종결 기록만 쓰면 시범군의 확인 전화가 「복구 확인」 기록을 만들어 효과가 부풀려짐"],
       ["보조 지표", `처음 복구·위반 확인까지 걸린 날(생존 분석, 지금 기준값 30일 안 ${f1(sv("cur", NAC).restored_or_viol_by_30d_pct)}), 30일 안 재신고, 또 출입 실패 비율`],
       ["제안 1과의 분리", `제안 1 상위 2,000곳 필지의 주소는 제외(올해 시즌 출입 실패의 ${NA.pilot.cur.pct_in_top2000}%)`],
-      ["규모의 감", `올해 시즌 명시적 출입 실패 ${fmtN(NA.pilot.cur.season_na)}건, 주소 ${fmtN(NA.pilot.cur.addresses)}곳`],
+      ["규모의 감", `올해 시즌 명시적 출입 실패 전체 ${fmtN(NA.pilot.cur.season_na)}건(주소 ${fmtN(NA.pilot.cur.addresses)}곳) 중 「그 세대만」 23,523건(주소 13,878곳). 제안 1 필지를 빼고 반씩 나누면 각 약 5,700곳, 기준값 38%에서 약 2.5%p 차이까지 찾을 수 있음`],
       ["측정 방법", "30일째 확인은 점검팀과 분리된 사람이 두 군에 같은 질문으로. 「다시 신고하지 않았다면 그 이유」도 물음. 응답률을 보조 지표로 보고, 무응답 처리 규칙을 미리 정함"],
-      ["의미 있는 차이 (예시)", "30일째 복구·위반 확인 비율이 5%p 이상 높으면 확대 검토(이 규모면 약 2%p 차이까지 찾을 수 있음)"],
-      ["필요 인력 (가정)", "확인 전화 약 1.6만 통(하루 약 93통), 2~3명. 예약 재방문 약 6,300~9,500건, 점검관 4~9명(396명의 1~2.4%). 하루 처리량과 전화 복구율 40~60%는 가정"],
+      ["의미 있는 차이 (예시)", "30일째 복구 확인 비율이 5%p 이상 높으면 확대 검토. 실제 값은 시범 전에 HPD와 정함"],
+      ["필요 인력 (가정)", "「그 세대만」 대상: 확인 전화 약 9,600통(하루 약 56통), 2명. 예약 재방문 약 3,800~5,800건, 점검관 3~6명(396명의 0.8~1.5%). 전체 출입 실패로 하면 전화 1.6만 통, 점검관 4~9명. 하루 처리량(전화 40통, 재방문 6~10건)과 전화 복구율 40~60%는 HPD와 확인할 가정"],
       ["현장 기록", "시범 첫 달에 출입 실패 사유(부재, 출입문, 연락처)를 기록"],
       ["중단 기준", "전화·재방문 때문에 새 신고의 첫 점검이 늦어지면 멈춤"]]);
     return card({ id: "home-prop2", cls: "proposal", q: "제안 2: 「출입 실패」로 닫힌 난방 신고를 확인 전화와 예약 재방문으로 마무리하기",
@@ -403,7 +404,7 @@
         <div class="kpi"><div class="lab">30일 안 다시 신고하지 않음</div><div class="val">${f1(nore("cur", NAC))}</div><div class="sub">복구 확인 뒤 ${f1(nore("cur", ACT))} · 지난해 ${f1(nore("prev", NAC))} vs ${f1(nore("prev", ACT))}</div></div>
         <div class="kpi"><div class="lab">30일 안 그 주소에서 복구·위반 확인</div><div class="val">${f1(sv("cur", NAC).restored_or_viol_by_30d_pct)}</div><div class="sub">복구 확인 뒤 ${f1(sv("cur", ACT).restored_or_viol_by_30d_pct)} · 지난해 ${f1(sv("prev", NAC).restored_or_viol_by_30d_pct)} vs ${f1(sv("prev", ACT).restored_or_viol_by_30d_pct)}. 이 기록은 다음 311 신고가 닫힐 때만 남아, 재신고가 없으면 「확인 안 됨」으로 셉니다</div></div></div>` +
         tbl + `<p class="note">각 비율은 그 기간을 끝까지 지켜볼 수 있는 종결만 분모로 씁니다. 「복구 확인·위반 발부」 묶음은 약 89%가 세입자·전화의 난방 복구 확인, 약 11%가 위반 발부입니다. 세부 유형·증상·접수 월·자치구를 맞춘 7일 재신고 차이(출입 실패 − 복구 확인): 지난해 ${sg(mt("prev").request_7d)}, 올해 ${sg(mt("cur").request_7d)}.</p>` +
-        details("효과는 어떻게 확인하나요? 시범 운영 설계 (제안, 실행하지 않음)", pilot + `<p class="note">재신고가 없는 것이 복구 때문인지 포기 때문인지 자료로는 알 수 없습니다. 시범의 30일째 확인이 그 답을 주는 첫 자료가 됩니다. 전화·재방문의 인력과 비용은 추정하지 않았습니다.</p>`) +
+        details("효과는 어떻게 확인하나요? 시범 운영 설계 (제안, 실행하지 않음)", pilot + `<p class="note">재신고가 없는 것이 복구 때문인지 포기 때문인지 자료로는 알 수 없습니다. 시범의 30일째 확인이 그 답을 주는 첫 자료가 됩니다. 필요 인력은 위 표의 가정에 기댄 범위이고, 비용(달러)은 단가 자료가 없어 추정하지 않았습니다.</p>`) +
         (() => { const O = PD.no_access_other; if (!O) return "";
           const CY = "2025-11 ~ 2026-10", KO = {"UNSANITARY CONDITION": "위생", "WATER LEAK": "누수", "PAINT/PLASTER": "칠·회벽", "PLUMBING": "배관", "DOOR/WINDOW": "문·창문", "HEAT/HOT WATER": "난방·온수 (이 제안)"};
           const ORD = ["HEAT/HOT WATER", "UNSANITARY CONDITION", "PLUMBING", "PAINT/PLASTER", "DOOR/WINDOW", "WATER LEAK"];
@@ -415,10 +416,10 @@
           return details("난방 외 주거 민원으로 넓힐 수 있나요? (같은 분석, 2026-11-30 추가)", table(["유형 (올해)", "출입 실패", "들어간 종결 중 위반 발부", "출입 실패 뒤 7일 재신고 차이 (vs 위반 발부, 지난해 / 올해)", "90일 안 위반 확인 (출입 실패 뒤 / 위반 없음 뒤)"],
             ORD.map(p => ({ cls: p === "HEAT/HOT WATER" ? "hlrow" : "", cells: [esc(KO[p]), `${fmtN(sc(p).no_access || 0)} (${Number(sc(p).no_access_pct).toFixed(1)}%)`, `${Number(sc(p).violation_pct_of_entered).toFixed(1)}%`,
               `${sgn(md(p, "조치·위반 발부 기록", "2024-11 ~ 2025-10"))} / ${sgn(md(p, "조치·위반 발부 기록", CY))}%p`, `${Number(cf(p, "출입 실패(명시)")).toFixed(1)}% / ${Number(cf(p, "위반·문제 없음")).toFixed(1)}%`] })), { num: [1, 2, 3, 4] }) +
-            `<p class="note">${T.f}난방 외 10개 유형의 출입 실패는 올해 ${fmtN(tot)}건으로 난방의 약 ${Math.round(tot / (sc("HEAT/HOT WATER").no_access || 1))}배이고, 들어가면 위반이 자주 나옵니다. 그러나 이 제안의 핵심 근거인 「출입 실패 뒤 재신고가 줄어든다」는 난방에서만 나타났습니다(난방 외 차이 -2 ~ +7%p). 그래서 난방 외 민원으로 넓힌다고 주장하지 않고, 시범에서 위생·누수를 추가 비교 묶음으로 넣는 정도를 제안합니다. 들어가지 못한 집이 들어간 집과 같다는 보장은 없습니다. 자세한 내용: <a href="../reports/no_access_other_types_report.md" target="_blank">난방 외 출입 실패 보고서</a></p>`); })() +
+            `<p class="note">${T.f}난방 외 10개 유형의 출입 실패는 올해 ${fmtN(tot)}건으로 난방의 약 ${Math.round(tot / (sc("HEAT/HOT WATER").no_access || 1))}배이고, 들어가면 위반이 자주 나옵니다. 그러나 이 제안의 핵심 근거인 「출입 실패 뒤 재신고가 줄어든다」는 난방에서만 나타났습니다(난방 외 차이 -2 ~ +7%p). 그래서 난방 외 민원으로 넓힌다고 주장하지 않고, 시범에서 위생·누수를 추가 비교 묶음으로 넣는 정도를 제안합니다. 들어가지 못한 집이 들어간 집과 같다는 보장은 없습니다. 자세한 내용: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=no_access_other_types_report" target="_blank" rel="noopener">난방 외 출입 실패 보고서</a></p>`); })() +
         details("처음 계산에서 바뀐 점", `<p class="note">처음 계산은 「점검을 했거나 시도했다. 결과는 HPD 웹사이트에서」로 닫힌 ${fmtN(sc.cur.ambiguous_attempted)}건(올해)까지 출입 실패로 셌습니다. 이 묶음은 하루 안 재신고가 약 55%로 매우 빨라, 「출입 실패 뒤 더 빨리 재접수된다」는 결론을 만들었습니다. 명시적 출입 실패만 보면 반대라서 그 결론을 철회했습니다.</p>`),
       read: `${T.f}두 해 모두 명시적 출입 실패로 닫힌 뒤에는 다시 신고하는 일이 오히려 적었고(맞춘 7일 차이 ${sg(mt("prev").request_7d)} / ${sg(mt("cur").request_7d)}), 다시 신고해도 또 출입 실패로 끝나는 일이 더 잦았으며, 그 주소에서 복구·위반이 확인되기까지 훨씬 오래 걸렸습니다. ${T.m}재신고에 맡기면 문제가 확인되지 않은 채 남을 수 있습니다. ${T.w}재신고가 없는 것은 난방이 돌아왔기 때문일 수도 있습니다. 같은 세입자인지, 왜 들어가지 못했는지는 자료에 없습니다.`,
-      more: `출입 실패 = 「was not able to gain access …」, 「unable to complete the inspection」 문구로 닫힌 신고. 종결 = 접수 뒤 닫히고 관찰 마감(다음 해 11-11) 전. 다음 신고 = 같은 자치구·주소 비교 키·유형으로 종결 뒤 처음 들어온 신고(그해 파일 안). 맞춘 비교 = 출입 실패의 세부 유형·증상·접수 월·자치구 구성에 맞춘 직접 표준화. 바깥 근거: <a href="https://comptroller.nyc.gov/reports/turn-up-the-heat-2025-update/" target="_blank" rel="noopener">뉴욕시 감사관 Turn Up the Heat 2025</a>. 자세한 내용: <a href="../reports/no_access_revisit_proposal.md" target="_blank">제안 2 보고서</a>` });
+      more: `출입 실패 = 「was not able to gain access …」, 「unable to complete the inspection」 문구로 닫힌 신고. 종결 = 접수 뒤 닫히고 관찰 마감(다음 해 11-11) 전. 다음 신고 = 같은 자치구·주소 비교 키·유형으로 종결 뒤 처음 들어온 신고(그해 파일 안). 맞춘 비교 = 출입 실패의 세부 유형·증상·접수 월·자치구 구성에 맞춘 직접 표준화. 바깥 근거: <a href="https://comptroller.nyc.gov/reports/turn-up-the-heat-2025-update/" target="_blank" rel="noopener">뉴욕시 감사관 Turn Up the Heat 2025</a>. 자세한 내용: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=no_access_revisit_proposal" target="_blank" rel="noopener">제안 2 보고서</a>` });
   }
   // first screen: one-page story, problem -> proposal -> check -> how to run -> expected effect (2026-11-28, final review)
   function storyCard() {
@@ -432,7 +433,7 @@
       `<span class="big">상위 1%</span>난방 신고가 있었던 필지 중 상위 1%가 신고의 약 24%. 같은 곳이 해마다 다시 나옵니다`,
       `9월 말에 직전 1년 <b>신고가 있었던 날이 많은 필지 1,000곳</b>을 뽑아, 9~10월 건물주 통지·보일러 확인, 11~1월 추운 날·밤 맞춤 점검(방문 시간 예약)`,
       `<span class="big">${pc(best.share_days)}</span>시즌 전 목록이 2025-26 시즌 난방 신고일을 미리 포함. 무작위 ${pc(rnd.share_days)}, 세대 수 많은 순 ${up ? pc(up.share_days) : "-"}`,
-      `상위 2,000곳을 무작위로 반씩(비교군은 다음 시즌에 처치). 주 지표 = 필지당 시즌 신고일, 보조 = 위반 해소·실내 온도. 인력 약 2~7명(가정)`,
+      `상위 2,000곳을 무작위로 반씩(비교군은 다음 시즌에 처치). 공동 주 지표 = 11~5월 필지당 신고일 + 표본 세대 실내 온도. 점검관 약 2~7명(가정)`,
       `시즌 신고일의 약 5분의 1이 나오는 필지에 먼저 닿음. <b>문제 감소 효과는 시범으로 확인</b>`]);
     const YC = "2025-11 ~ 2026-10", NAC = "출입 실패(명시)", ACT = "조치·위반 발부 기록";
     const nc = NA ? NA.scale.cur : null, nore = c => (NA.loop.find(r => r.year === YC && r.rcat === c && r.next_cat === "(30일 안 재접수 없음)") || {}).share_pct;
@@ -442,13 +443,14 @@
       `<span class="big">${fmtN(nc.no_access)}건</span>올해 난방 종결의 ${nc.no_access_share_pct}%가 「들어가지 못해 닫음」. 30일 안 다시 신고하지 않음 ${nore(NAC)}% (복구 확인 뒤 ${nore(ACT)}%)`,
       `출입 실패로 닫히면 재신고를 기다리지 않고 <b>다음 근무일 확인 전화</b>, 복구 안 됐으면 <b>세입자와 시간을 정해 재방문</b>`,
       `<span class="big">${sv30(NAC)}%</span>30일 안 그 주소에서 복구·위반이 확인된 비율 (복구 확인 뒤 ${sv30(ACT)}%). 재신고가 없으면 기록도 없어 「확인 안 됨」에 섞입니다. 두 해 모두 재신고가 적고 늦음(맞춘 7일 ${mt("prev")} / ${mt("cur")}%p)`,
-      `출입 실패가 나온 주소를 무작위로 반씩: 전화+예약 재방문 vs 지금처럼. 주 지표 = 두 군 공통 30일째 복구 확인`,
+      `1단계는 「그 세대만」 출입 실패 주소(출입 실패의 61%)를 무작위로 반씩: 전화+예약 재방문 vs 지금처럼. 주 지표 = 두 군 공통 30일째 전화 확인. 전화 2명 + 점검관 3~6명(가정)`,
       `확인되지 않은 채 남는 출입 실패를 줄일 수 있는지 확인. <b>효과는 아직 검증 안 됨</b>`]) : "";
     return `<figure class="card story" id="home-story-card">
       <figcaption><span class="cq">한 장 요약: 겨울 난방 점검을 시즌 전과 시즌 중에 돕는 두 제안</span></figcaption>
       <p class="lead">대상 사용자: 뉴욕시 주택보존개발국(HPD) 난방 점검팀, 311 안내. 세입자 단체에는 필지 목록이 아니라 세입자 권리 안내와 지역 집계만 줍니다. 두 해(2024-11 ~ 2026-10) 311 자료로 확인했고, 기준 연도 선택과 관계없이 같습니다.</p>
       <div class="story-grid">${["", ...COLS].map(c => `<div class="sh">${c}</div>`).join("")}${r1}${r2}</div>
-      <p class="flow"><b>시즌 전</b> 반복 필지 선제 점검 → <b>시즌 중</b> 출입 실패 신고 확인 전화·예약 재방문. 둘 다 HPD 난방 점검 한 가지 업무라 함께 시범할 수 있습니다(대상은 겹치지 않게).</p>
+      <p class="flow"><b>두 시범 합계 (가정)</b>: 한 난방 시즌에 점검관 약 5~13명(HPD 점검관 396명의 1.3~3.3%) + 전화 담당 2명. 제안 1은 11~1월, 제안 2는 10~5월에 집중. 확대 판단: 시즌 끝에 미리 정한 지표(제안 1은 신고일과 실내 온도가 같은 방향, 제안 2는 30일째 복구 확인 +5%p)를 넘으면 다음 시즌 확대, 일반 신고 첫 점검이 늦어지면 중단.</p>
+      <p class="flow"><b>시즌 전</b> 반복 필지 목록·통지 → <b>겨울</b> 예약 맞춤 점검 → <b>시즌 중</b> 출입 실패 신고 확인 전화·예약 재방문. 둘 다 HPD 난방 점검 한 가지 업무라 함께 시범할 수 있습니다(대상은 겹치지 않게).</p>
       <div class="read">${T.w}수치는 「목록에 들어간 비중」과 「다시 접수된 비율」입니다. 문제가 줄어든 비율이 아니며, 신고 수는 문제의 양이 아닙니다. 목록은 공개하지 않고 건물주·기관 평가에 쓰지 않습니다.</div>
       <div class="gobar"><button class="ghost" data-open="fold-prop1">제안 1 자세히 ↓</button><button class="ghost" data-open="fold-prop2">제안 2 자세히 ↓</button>${goBtn("places", "근거: 3번 화면 반복 필지")}${goBtn("time", "근거: 4번 화면 재접수")}</div>
     </figure>`;
@@ -471,13 +473,13 @@
       meta: meta("주민 1,000명당 신고, 위반 1건당 신고, 목록이 잡은 위반 몫", "저·중소득 비율이 가장 낮은 묶음 ↔ 가장 높은 묶음", "주민 500명 이상 구역 · 소득 자료 HUD(2016~2020 ACS) · 주거 소음은 브롱크스 집중 주소 제외"),
       body: `<div class="kpis">
         <div class="kpi"><div class="lab">소음 신고 (주민 수 대비)</div><div class="val">약 ${x(q[4].st_per1k, q[0].st_per1k)}배</div><div class="sub">거리 소음, 가장 높은 묶음 ÷ 가장 낮은 묶음. 주거 소음 ${x(q[4].res_per1k, q[0].res_per1k)}배. 지난해 ${x(qp[4].st_per1k, qp[0].st_per1k)}배 · ${x(qp[4].res_per1k, qp[0].res_per1k)}배</div></div>
-        <div class="kpi"><div class="lab">난방: 위반 1건당 신고</div><div class="val">${h[0].reports_per_violation.toFixed(1)} → ${h[4].reports_per_violation.toFixed(1)}</div><div class="sub">가장 낮은 묶음 → 가장 높은 묶음. 신고는 많지만 확인된 문제에 비해서는 적습니다. 지난해 ${hp[0].reports_per_violation.toFixed(1)} → ${hp[4].reports_per_violation.toFixed(1)}</div></div>
+        <div class="kpi"><div class="lab">난방: 위반 1건당 신고</div><div class="val">${h[0].reports_per_violation.toFixed(1)} → ${h[4].reports_per_violation.toFixed(1)}</div><div class="sub">가장 낮은 묶음 → 가장 높은 묶음. 덜 신고해서일 수도, 건물 상태가 나빠 점검마다 위반이 더 나와서일 수도 있습니다. 지난해 ${hp[0].reports_per_violation.toFixed(1)} → ${hp[4].reports_per_violation.toFixed(1)}</div></div>
         <div class="kpi"><div class="lab">제안 1 목록이 잡은 시즌 위반</div><div class="val">${L[4].days_viol_capture_pct.toFixed(1)}%</div><div class="sub">저·중소득 비율이 가장 높은 묶음의 2025-26 시즌 위반 중 목록 필지 몫. 가장 낮은 묶음은 ${L[0].days_viol_capture_pct.toFixed(1)}%</div></div></div>
         <h4 class="minih">제안 1의 1,000곳 목록이 각 묶음의 시즌 난방 위반을 얼마나 잡았나</h4>` +
         hbars(items, { w: wOf("home-equity") - 40, labelW: 200, valW: 70, aria: "소득 묶음별 목록이 잡은 위반 몫" }) +
         details("묶음별 자세한 값", tbl + `<p class="note">「10% 따로 두기」(900곳은 신고일 순, 100곳은 위반은 있지만 신고일이 2일 이하인 필지)를 해도 묶음별 필지 수와 위반 몫은 거의 같았습니다. 이 몫은 소득 형평성보다 신고가 적은 개별 필지를 챙기는 보완입니다.</p>`),
-      read: `${T.f}저·중소득 주민이 많은 구역일수록 소음 신고가 많고, 밀도·술집 수·자치구를 맞춰도 두 해 모두 같았습니다. 난방은 위반 1건당 신고가 오히려 적습니다. 그래도 신고일 순 목록은 저소득 구역의 기록된 위반을 덜 잡지 않았습니다. 이 구역들은 위반 자체가 많아 목록 위쪽에 들어오기 때문입니다. ${T.w}구역 단위의 관계이며 개인의 행동이 아닙니다. 위반도 대부분 신고에서 시작된 점검에서 나오므로, 신고조차 없는 숨은 문제는 이 표로 알 수 없습니다. 동네 순위나 낙인으로 쓰지 않습니다.`,
-      more: `구역 = 2020 센서스 구역(NYC Open Data 63ge-mke6). 저·중소득 비율 = 지역 중위소득 80% 미만 가구에 사는 주민의 비율(HUD LMISD, 2016~2020 ACS, NYC Open Data qmcw-ur37). 신고는 좌표로 구역에 연결. 필지는 그 필지의 311 신고가 가장 많이 들어온 구역에 놓음(시즌 신고일·위반의 99.9%). 시즌 = 2025-10-01 ~ 2026-05-31, 위반 = 그 기간 점검일의 HPD 난방·온수 위반. 소음·난방 위반 1건당 신고는 각 해(11월 ~ 10월) 기준. 자세한 내용: <a href="../reports/income_noise_report.md" target="_blank">저소득 지역 보고서</a>` });
+      read: `${T.f}저·중소득 주민이 많은 구역일수록 소음 신고가 많고, 밀도·술집 수·자치구를 맞춰도 두 해 모두 같았습니다. 난방은 위반 1건당 신고가 오히려 적습니다(덜 신고해서인지, 건물 상태 차이인지는 구분 못 함). 그래도 신고일 순 목록은 저소득 구역의 기록된 위반을 덜 잡지 않았습니다. 이 구역들은 위반 자체가 많아 목록 위쪽에 들어오기 때문입니다. ${T.w}구역 단위의 관계이며 개인의 행동이 아닙니다. 위반도 대부분 신고에서 시작된 점검에서 나오므로, 신고조차 없는 숨은 문제는 이 표로 알 수 없습니다. 동네 순위나 낙인으로 쓰지 않습니다.`,
+      more: `구역 = 2020 센서스 구역(NYC Open Data 63ge-mke6). 저·중소득 비율 = 지역 중위소득 80% 미만 가구에 사는 주민의 비율(HUD LMISD, 2016~2020 ACS, NYC Open Data qmcw-ur37). 신고는 좌표로 구역에 연결. 필지는 그 필지의 311 신고가 가장 많이 들어온 구역에 놓음(시즌 신고일·위반의 99.9%). 시즌 = 2025-10-01 ~ 2026-05-31, 위반 = 그 기간 점검일의 HPD 난방·온수 위반. 소음·난방 위반 1건당 신고는 각 해(11월 ~ 10월) 기준. 자세한 내용: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=income_noise_report" target="_blank" rel="noopener">저소득 지역 보고서</a>` });
   }
   // ---------- supplementary proposal: hydrant follow-up list (reports/hydrant_followup_review.md) ----------
   function hydrantCard() {
@@ -490,23 +492,28 @@
       RULES.map(([k, lab]) => ({ cls: k === "days" ? "hlrow" : k === "random" ? "small" : "",
         cells: [lab, ...[10, 25, 50, 100].map(n => `${f(at(2025, 3, n, k).hit_rate_pct)} / ${f(at(2026, 3, n, k).hit_rate_pct)}`)] })), { num: [1, 2, 3, 4] });
     const L = H.review_list || {}, P = H.patterns || [];
-    return card({ id: "home-hydrant-card", cls: "proposal", q: "보조 제안: 여름에 여러 날 신고된 소화전 주소를 다음 날 확인하기 (조건부)",
-      what: `<span class="fixtag">두 해 여름 검증 · 기준 연도와 무관</span> 매일 08시, 그때까지 7일 동안 물 흐름 신고(일반 + 긴급)가 <b>여러 날 들어온 주소·교차로</b>를 10 ~ 25곳 골라 현장 상태를 확인하자는 보조 제안입니다. 목록의 정확도는 아직 모르므로, 시범으로 먼저 잽니다.`,
+    return card({ id: "home-hydrant-card", cls: "proposal", q: "보조 제안: 여름에 여러 날 신고된 소화전 주소를 당일 확인하고 더위 대응 자원을 먼저 보내기 (조건부)",
+      what: `<span class="fixtag">두 해 여름 검증 · 기준 연도와 무관</span> 매일 08시, 그때까지 7일 동안 물 흐름 신고(일반 + 긴급)가 <b>여러 날 들어온 주소·교차로</b>를 10 ~ 25곳 골라 <b>당일</b> 현장 상태를 확인하고, 반복 장소에는 잠금과 함께 <b>스프레이 캡·냉방 안내</b>를 먼저 보내자는 보조 제안입니다. 반복 주소의 약 4분의 3이 저·중소득 주민이 많은 구역이라, 단속 목록으로 쓰지 않습니다. 목록의 정확도는 아직 모르므로 시범으로 먼저 잽니다.`,
       meta: meta("목록 장소 중 다음 3일(달력) 안 다시 신고된 비율", "같은 수를 후보 중 무작위로 고른 목록", "6/1 ~ 9/15 매일 08시 목록, 두 해 각 107회 · 장소 = 주소·교차로(소화전 한 대가 아님)"),
       body: `<div class="kpis">
         <div class="kpi"><div class="lab">25곳 목록 → 다음 3일</div><div class="val">${f(d25(2025).hit_rate_pct)} / ${f(d25(2026).hit_rate_pct)}</div><div class="sub">2025 / 2026 여름. 무작위 ${f(r25(2025).hit_rate_pct)} / ${f(r25(2026).hit_rate_pct)}. <b>다시 신고됐다는 뜻이지 물이 흐르고 있었다는 뜻이 아닙니다</b></div></div>
         <div class="kpi"><div class="lab">목록에 없던 새 장소</div><div class="val">${f(d25(2026).new_place_pct)}</div><div class="sub">다음 3일 신고 장소 중 그 7일 동안 신고가 없던 곳(2026). 목록은 신규 신고 대응을 대신하지 못합니다</div></div>
         <div class="kpi"><div class="lab">긴급 분류(FHE)</div><div class="val">${H.fhe_days}일</div><div class="sub">신고가 몰린 날에만 운영. 종결 문구 「잠갔음」은 접수와 동시에 기록돼(중앙값 0시간) 현장 조치 시각이 아닙니다</div></div></div>` +
         details("규칙과 목록 크기별 결과", tbl + `<p class="note">한 해 동안 2일 이상 신고된 주소는 ${P.map(p => f(p.places_2plus_days_pct)).join(" / ")}(지난해 / 올해). 같은 주소 6시간 안 추가 신고 ${P.map(p => f(p.report_with_prev_within_6h_pct)).join(" / ")}는 여러 사람의 같은 신고일 수 있습니다. 「2일 이상 + 최근 순」 50곳 목록은 하루에 중앙값 ${H.churn.new_in}곳이 바뀌었습니다.</p>`) +
+        details("반복 주소는 어디에 있나요? 저·중소득 비율 묶음별", (() => { const B = H.by_income || []; const g = (y, k) => B.find(r => r.year === y && r.grp === k) || {};
+          return table(["저·중소득 비율 묶음", "주민 1천 명당 신고 (올해)", "5일 이상 신고된 주소의 몫 (올해 / 지난해)"], [1, 2, 3, 4, 5].map(k => ({ cls: k === 5 ? "hlrow" : "",
+            cells: [`${["가장 낮음", "2", "3", "4", "가장 높음"][k - 1]} (${esc(g("2025-11 ~ 2026-10", k).lomod_range || "")})`, (g("2025-11 ~ 2026-10", k).per1k ?? 0).toFixed(1), `${f(g("2025-11 ~ 2026-10", k).share_of_5plus_pct)} / ${f(g("2024-11 ~ 2025-10", k).share_of_5plus_pct)}`] })), { num: [1, 2] }) +
+            `<p class="note">${T.m}반복 개방은 더위를 피하려는 수요일 수 있습니다(확인 안 됨). 그래서 반복 장소에는 잠금만 반복하기보다 스프레이 캡·냉방 안내 같은 대안을 함께 보내는 쪽을 제안합니다. 동네 순위나 단속 목록으로 쓰지 않습니다.</p>`; })()) +
         details("시범 운영 설계 (제안, 실행하지 않음)", table(["항목", "설계"], [
           ["대상", "집중 구간 2 ~ 3주 동안 매일 08시 목록 25곳"],
-          ["나누기", "매일 절반을 무작위로 골라 당일 현장 확인, 나머지는 지금처럼(신규 신고 대응은 둘 다 그대로)"],
-          ["현장 기록", "물이 흐름 / 문제 없음 / 현장 조치 / 다시 열린 흔적 / 다른 수리·업무 / 위치 불명 / 다른 후보와 같은 시설"],
-          ["주 지표", "현장에서 물이 흐르고 있던 비율(목록 정확도)"],
-          ["보조 지표", "문제 확인 1건당 시간, 같은 시설 중복 방문, 확인 뒤 3 · 7일 재신고, 신규 신고 첫 대응 시간"],
+          ["나누기", "매일 절반을 무작위로 골라 당일 현장 확인(물이 흐르면 잠그고 스프레이 캡·냉방 안내를 함께 제시), 나머지는 지금처럼(신규 신고 대응은 둘 다 그대로)"],
+          ["현장 기록", "물이 흐름 / 문제 없음 / 현장 조치 / 다시 열린 흔적 / 다른 수리·업무 / 위치 불명 / 다른 후보와 같은 시설 / 스프레이 캡 요청·설치"],
+          ["주 지표 (두 군 같은 방식)", "목록에 오른 날 다음 7일 동안 그 주소의 물 흐름 신고일 수(311, 두 군 동일 규칙)"],
+          ["목록 정확도 (시범군만, 설명용)", "현장에서 물이 흐르고 있던 비율. 확인하러 간 군에서만 잴 수 있어 무작위 비교의 주 지표가 아님"],
+          ["보조 지표", "문제 확인 1건당 시간, 같은 시설 중복 방문, 스프레이 캡 설치 수, 신규 신고 첫 대응 시간, 저소득 구역에 방문이 몰리는 정도"],
           ["주의", "기온·폭염 시기를 맞춰 비교. 재신고 감소만으로 해결을 주장하지 않음. 절감 시간·비용은 현장 기록 전에는 추정하지 않음"]])),
       read: `${T.f}신고일 수 순 목록은 두 해 모두 무작위의 약 4배로 다음 재신고 장소를 짚었습니다. 검토용 예시(${esc(String(L.cutoff || "").slice(0, 10))} 08시, 후보 ${fmtN(L.candidates_that_day || 0)}곳 중 25곳)는 3일 안 ${L.next_3d}곳이 다시 신고됐습니다. ${T.c}다시 신고된 이유(아직 열림, 다시 열림, 추가 신고, 같은 주소의 다른 소화전)는 구분할 수 없고, 주소 목록은 공개하지 않습니다. DEP의 실제 운영(스프레이 캡·잠금장치)은 공식 자료로 확인하지 않았습니다.`,
-      more: `물 흐름 = Hydrant Running (WC3), Running Full (WA4), Fire Hydrant Emergency (FHE)와 2026-07-29 이후 새 이름. 불법 사용·고장·소화전 앞 주차는 제외. 장소 = 자치구 + 주소, 또는 교차로(신고 좌표는 소화전 위치가 아님). 15m 좌표 묶음으로 다시 계산해도 순서와 배율은 같음. 자세한 내용: <a href="../reports/hydrant_followup_review.md" target="_blank">소화전 후속 확인 보고서</a>` });
+      more: `물 흐름 = Hydrant Running (WC3), Running Full (WA4), Fire Hydrant Emergency (FHE)와 2026-07-29 이후 새 이름. 불법 사용·고장·소화전 앞 주차는 제외. 장소 = 자치구 + 주소, 또는 교차로(신고 좌표는 소화전 위치가 아님). 15m 좌표 묶음으로 다시 계산해도 순서와 배율은 같음. 자세한 내용: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=hydrant_followup_review" target="_blank" rel="noopener">소화전 후속 확인 보고서</a>` });
   }
   function renderHome() {
     if ($("home-hydrant")) $("home-hydrant").innerHTML = hydrantCard();
@@ -582,7 +589,7 @@
         meta: meta("", "지난해 / 올해", `기본 분석 대상 지난해 ${fmtN(cA.n)}건 · 올해 ${fmtN(cB.n)}건`),
         body: table(["올해 분석의 결론", "두 해 비교", "판단"], RV.rows.map(r => [esc(r.claim), esc(r.evidence), `<span class="tag ${vcls(r.verdict)}">${esc(r.verdict)}</span>`]), {}),
         read: `${T.f}지역 구성, 난방 1월 집중, 자치구 차이의 성격, 세대 대비 난방 상위 지역, 집중 주소는 두 해 모두 같았습니다. 포트홀 3월 집중과 눈·얼음 급증의 크기는 올해가 특별했습니다. HPD가 난방 신고를 열어 두는 기록은 올해 처음 생긴 것이 아니라 한동안 거의 없다가 다시 많아진 것으로 결론을 고쳤습니다. ${T.w}두 해도 짧은 기간이라 「해마다 반복된다」고 단정하지 않습니다. 날씨, 세부 조사 대상, 급증·지연, 장소 주변, 반복 주소 모델은 위쪽 「기준 연도」에서 지난해를 고르면 같은 방식으로 계산한 지난해 값을 볼 수 있지만, 두 해의 차이를 이 표처럼 따로 검증하지는 않았습니다.`,
-        more: "지난해 자료: data/raw/311_Service_Requests_from_2020_to_Present_20261125.csv → 변환·검증(reports/conversion/) → 엄격한 자치구 채우기로 전처리. 올해 자료도 같은 규칙으로 별도 생성해 비교했습니다(기존 화면의 숫자는 기존 전처리 기준). 자세한 내용: reports/revalidation_report.md" });
+        more: "지난해 자료: NYC Open Data 311 원자료(2026-11-25 내려받음)를 변환·검증한 뒤, 이 두 해 비교 표만 두 해 모두 「엄격한 자치구 채우기」 규칙으로 다시 전처리했습니다. 첫 화면의 다른 카드와 1~4번 화면, 기준 연도 「지난해」 화면의 숫자는 기존 전처리 규칙입니다. 두 규칙의 차이는 두 해 비교 재검증 보고서에 있습니다." });
     }
   }
 
@@ -663,7 +670,7 @@
       body: sel + legendHtml + `<svg class="chart cdmap" viewBox="0 0 ${vw} ${vh}" role="img" aria-label="세부 지역 지도">${svg}</svg>` +
         details("59곳 값 모두 보기 (높은 순)", table(["세부 지역", "값", "임차 가구", "2020 인구"], ranked.map(k => ({ cls: st.cd >= 0 && CBS[st.cd] === k ? "hlrow" : "", attr: ` data-setcd="${CBS.indexOf(k)}"`, cells: [esc(lab(k)), fmtV(val[k]), `${CEN[k] ? CEN[k].renter_pct : "-"}%`, CEN[k] ? fmtN(CEN[k].pop) : "-"] })), { num: [1, 2, 3] })) + pair,
       read: ranked.length ? `${T.f}가장 높은 곳은 ${ranked.slice(0, 3).map(k => `${lab(k)}(${fmtV(val[k])})`).join(", ")}, 가장 낮은 곳은 ${ranked.slice(-2).reverse().map(k => `${lab(k)}(${fmtV(val[k])})`).join(", ")}입니다. ${T.w}색은 순위에 따른 구간이라 차이의 크기를 그대로 나타내지 않습니다. 지역 평가나 순위 매김이 아닙니다.` : "",
-      more: `경계: 뉴욕시 도시계획국(DCP) 커뮤니티 디스트릭트(NYC Open Data 5crt-au7u), 화면용으로 단순화. 인구·임차 가구: 2020년 인구조사(DHC, 전수) DCP 집계. 311 신고는 자료의 커뮤니티 보드 값으로 나눴고 좌표로 다시 배정하지 않았습니다(표준 59곳에 연결된 신고만). 공원·공항 같은 공동 관리 구역(JIA)은 회색. 자세한 인구 대비 분석: <a href="../reports/population_report.md" target="_blank">인구 대비 보고서</a>` });
+      more: `경계: 뉴욕시 도시계획국(DCP) 커뮤니티 디스트릭트(NYC Open Data 5crt-au7u), 화면용으로 단순화. 인구·임차 가구: 2020년 인구조사(DHC, 전수) DCP 집계. 311 신고는 자료의 커뮤니티 보드 값으로 나눴고 좌표로 다시 배정하지 않았습니다(표준 59곳에 연결된 신고만). 공원·공항 같은 공동 관리 구역(JIA)은 회색. 자세한 인구 대비 분석: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=population_report" target="_blank" rel="noopener">인구 대비 보고서</a>` });
   }
   function renderWhere() {
     $("where-applies").innerHTML = appliesBar("where");
@@ -801,7 +808,7 @@
       read: `${T.f}구성이 1년 평균과 가장 다른 달은 ${mLabel(dmax)}(D ${(D[dmax] * 100).toFixed(0)}%), 가장 비슷한 달은 ${mLabel(dmin)}(${(D[dmin] * 100).toFixed(0)}%)입니다. ` +
         `${T.w}구성비는 합이 100%라서 한 유형이 늘면 다른 유형의 비중은 자동으로 줄어듭니다(비중이 줄었다고 건수가 준 것은 아님). 특정 달에 크게 튄 칸은 한 주소나 특정 날 때문일 수 있으니 아래 일별 그래프와 3번 화면에서 확인하세요. 위쪽 「기준 연도」로 다른 해의 같은 표를 볼 수 있지만, 두 해만으로 매년 반복되는 계절성이라고 단정할 수는 없습니다.`,
       more: (PREV ? "<b>지난해에는</b> 상수도·하수·유해 물질의 이름 변경이 없었습니다(옛 이름이 1년 내내 쓰임, reports/revalidation_report.md 5절). 그래서 합쳐 보기 체크 상자를 두지 않았습니다. 아래 설명은 올해 자료에 대한 것입니다.<br>" : "") + `<b>분류 변경으로 보이는 점</b>: 환경보호국(DEP)의 「상수도(Water System)」와 「하수(Sewer)」는 2026-07-29에 신고가 끝나고, 같은 내용(소화전, 누수, 탁한 물 등)이 「상수도 유지보수(Water Maintenance)」·「하수 유지보수(Sewer Maintenance)」로 이어집니다. 그래서 8~10월의 「유지보수」 비중이 높게 나오는 것은 민원 변화가 아니라 이름 변경의 영향입니다. 이 표에서는 기본으로 두 이름을 합쳐 보여 주고, 위 체크 상자를 끄면 원래 유형대로 봅니다. 공식 공지로 확인한 대응은 아닙니다. 다른 화면과 원자료는 바뀌지 않습니다.<br>` +
-        `구성 차이 D = 0.5 × 합계(|그 달 유형 비중 − 1년 유형 비중|), 모든 유형 사용. 자세한 내용: <a href="../reports/monthly_composition_report.md" target="_blank">월별 구성 보고서</a>` +
+        `구성 차이 D = 0.5 × 합계(|그 달 유형 비중 − 1년 유형 비중|), 모든 유형 사용. 자세한 내용: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=monthly_composition_report" target="_blank" rel="noopener">월별 구성 보고서</a>` +
         (reclassShown ? "" : "") });
   }
   // ---------- weather vs complaint surges (reports/weather_report.md) ----------
@@ -874,7 +881,7 @@
   function cmpCard(kind) {
     const CD = window.COMPARE_DATA;
     const tag = `<span class="fixtag">두 해 나란히 · 합치지 않음</span>`;
-    const more = `각 해를 같은 방식으로 따로 계산한 결과를 나란히 놓았습니다. 관찰 기간이 해마다 따로 정해져 있어 두 해를 섞어 다시 계산하지 않았습니다. 차이가 우연인지는 검정하지 않았습니다. 자세한 내용: <a href="../reports/year_dashboard_report.md" target="_blank">대시보드 지난해 화면 보고서</a>`;
+    const more = `각 해를 같은 방식으로 따로 계산한 결과를 나란히 놓았습니다. 관찰 기간이 해마다 따로 정해져 있어 두 해를 섞어 다시 계산하지 않았습니다. 차이가 우연인지는 검정하지 않았습니다. 자세한 내용: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=year_dashboard_report" target="_blank" rel="noopener">대시보드 지난해 화면 보고서</a>`;
     const only = (q, why) => card({ q, cls: "fixed", what: `${tag} ${why}`, body: `<p class="note">위쪽 「기준 연도」에서 올해 또는 지난해를 고르면 이 카드의 연도별 결과를 볼 수 있습니다.</p>` });
     if (!CD) return only("연도별 결과", "두 해 비교표를 불러오지 못했습니다.");
     const f2 = v => v == null ? "-" : `×${(+v).toFixed(2)}`, f1 = v => v == null ? "-" : (+v).toFixed(1), pp = v => v == null ? "-" : `${v > 0 ? "+" : ""}${(+v).toFixed(1)}%p`;
@@ -1021,7 +1028,7 @@
         <div class="kpi"><div class="lab">가장 많이 늘어난 4개 유형</div><div class="val">${sg(top4sum)}<small>건</small></div><div class="sub">${top4.map(r => KO[r.k] || r.k).join(", ")}${net > 0 && top4sum <= net ? ` · 순증가의 ${Math.round(top4sum / net * 100)}%` : net > 0 ? " · 다른 유형의 감소가 커서 순증가보다 큼" : ""}</div></div>
         <div class="kpi"><div class="lab">집중 주소 빼면</div><div class="val">${sg(c.tx - p.tx)}<small>건</small></div><div class="sub">브롱크스 집중 주소: ${fmtN(p.t - p.tx)} → ${fmtN(c.t - c.tx)}건</div></div></div>` + tbl,
       read: `${T.f}${net >= 0 ? "늘어난" : "줄어든"} 몫의 큰 부분은 ${top4.slice(0, 4).map(r => `${KO[r.k] || r.k}(${sg(r.d)})`).join(", ")}입니다.${resTxt} ${top4.some(r => r.k === "Snow or Ice" || r.k === "Street Condition") ? `${T.m}눈·얼음과 도로 상태(포트홀) 증가는 올해 겨울의 폭설·혹한과 함께 나타났습니다(날씨 카드, 두 해 비교 보고서). ` : ""}${T.w}신고가 늘었다고 문제가 늘었다는 뜻은 아닙니다. 접수 경로·안내 캠페인 같은 다른 변화는 확인하지 않았습니다.`,
-      more: "기준: 중복 의심 제외, 하루 전체가 있는 날만(첫날·마지막 날 제외, 두 해 모두 363일). 같은 날짜라도 요일 구성은 하루씩 다르며 맞추지 않았습니다. 지난해는 기존 전처리 규칙의 `data/processed/20241101_20251031/`. 자세한 비교: 두 해 비교 재검증 보고서, 대시보드 지난해 화면 보고서." });
+      more: "기준: 중복 의심 제외, 하루 전체가 있는 날만(첫날·마지막 날 제외, 두 해 모두 363일). 같은 날짜라도 요일 구성은 하루씩 다르며 맞추지 않았습니다. 지난해 값도 1~4번 화면과 같은 기존 전처리 규칙입니다. 자세한 비교: 두 해 비교 재검증 보고서, 대시보드 지난해 화면 보고서." });
   }
   function renderWhen() {
     $("when-applies").innerHTML = appliesBar("when");
@@ -1375,7 +1382,7 @@
         details("자치구별·선택 유형 표 보기", table(["자치구", "신고", "2건 이상 신고된 주소 비중", "그런 주소의 신고 비중", "같은 주소·같은 유형 반복 신고 비중"], bb, { num: [1, 2, 3, 4] }) +
           (bt ? `<p><b>${esc(pShort(st.p))}</b>: 같은 주소에 같은 유형이 2건 이상인 신고 ${(+bt.reports_at_repeated_pct).toFixed(1)}%, 그중 여러 날에 걸친 반복 ${(+bt.reports_at_multi_day_pct).toFixed(1)}%, 상위 1개 주소 비중 ${(+bt.top1_addr_pct).toFixed(1)}%</p>` : "")),
       read: `${T.f}주소의 ${q1.addr_ge2_pct.toFixed(1)}%가 1년 동안 2건 이상 신고됐고, 그 주소들에서 나온 신고가 전체의 ${q1.reports_at_ge2_pct.toFixed(1)}%입니다. ${T.w}같은 주소의 후속 신고를 「재발」이나 「해결 실패」로 읽지 마세요. 세대(호실) 정보가 없어 큰 건물의 여러 세대 신고도 같은 주소의 반복으로 셉니다.`,
-      more: `앞 신고가 아직 종료 기록이 없을 때 들어온 같은 주소·같은 유형 신고: ${RP.consecutive.while_prev_open_pct.toFixed(1)}%, 종료 기록 후 들어온 신고: ${RP.consecutive.after_prev_closed_pct.toFixed(1)}%. 자세한 내용: <a href="../reports/repeat_address_report.md" target="_blank">반복 주소 보고서</a>` });
+      more: `앞 신고가 아직 종료 기록이 없을 때 들어온 같은 주소·같은 유형 신고: ${RP.consecutive.while_prev_open_pct.toFixed(1)}%, 종료 기록 후 들어온 신고: ${RP.consecutive.after_prev_closed_pct.toFixed(1)}%. 자세한 내용: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=repeat_address_report" target="_blank" rel="noopener">반복 주소 보고서</a>` });
     $("places-body").innerHTML = c1 + c2 + c3 + poiCard() + repeatProfileCard() + nychaCard() + buildingCard();
   }
 
@@ -1550,7 +1557,7 @@
         (keptD.length ? details(`세부 유형 단위로 본 조사 대상 ${keptD.length}개`, `<ul class="cand">${keptD.map(c => `<li><b>${cLabel(c)}</b> — ${cVal(c)}</li>`).join("")}</ul>`) : "") +
         (shaky.length ? details(`기준에 따라 흔들려 보류한 조합 ${shaky.length}개`, `<ul class="cand">${shaky.map(c => `<li>${cLabel(c)} — ${cVal(c)} · ${esc(c.status)}</li>`).join("")}</ul>`) : ""),
       read: CURTXT(`${T.f}단순 비교에서 4~5시간 나던 자치구 차이가 맞춘 비교에서는 크게 줄거나 방향이 바뀝니다. ${T.m}자치구 차이의 대부분은 「어떤 업무가 많은가」의 차이입니다.`) + ` ${T.w}맞춘 뒤 남은 차이도 지역의 순수한 영향이나 성과가 아닙니다. 세부 업무, 종료 기록 방식, 현장 조건이 섞여 있을 수 있습니다.`,
-      more: "기준을 바꿔도: 접수 시기를 분기로, 같은 초에 닫힌 기록과 「중복」 문구로 닫힌 기록 제외, 기존 EDA의 종료 기준, 같은 날·장소·유형 묶음당 1건만, 작은 묶음(10건 미만) 제외. 조사 대상은 이 모든 기준에서 같은 방향이고, 차이가 1.25배(또는 2.5%p) 이상 남은 경우입니다. 자세한 내용: <a href=\"../reports/resolution_playbook_report.md\" target=\"_blank\">종료 시간 보고서</a>" });
+      more: "기준을 바꿔도: 접수 시기를 분기로, 같은 초에 닫힌 기록과 「중복」 문구로 닫힌 기록 제외, 기존 EDA의 종료 기준, 같은 날·장소·유형 묶음당 1건만, 작은 묶음(10건 미만) 제외. 조사 대상은 이 모든 기준에서 같은 방향이고, 차이가 1.25배(또는 2.5%p) 이상 남은 경우입니다. 자세한 내용: <a href=\"https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=resolution_playbook_report\" target=\"_blank\" rel=\"noopener\">종료 시간 보고서</a>" });
     $("time-body").innerHTML = c1 + c2 + c3 + surgeCard() + rereportCards();
   }
 
@@ -1679,8 +1686,8 @@
         ["2026-11-11 00:00 (가정)", "관찰 마감: 이 전에 종료 시각이 있으면 종료로 봄. 기록된 종료 시각이 2026-11-11 03:25에서 끝나서 정함", "7일·30일 종료 기록 없음, 맞춘 비교, 생존 분석, 급증·지연"],
         ["2026-11-12", "원본 파일 날짜. 반복 주소 보고서는 이 날을 기준으로 씀(11-11과 결과 차이 0.01%p 이내)", "반복 주소 보고서"],
         ["2026-11-10 (점검일 끝)", "HPD 난방·온수 위반 기록을 받은 범위 (2025-11-01부터)", "3번 화면 건물 카드"],
-      ]) + `<h4>지원하지 않는 것</h4><ul><li>여러 달을 묶은 기간 선택(백분위수를 정확히 합칠 수 없음)</li><li>주소 순위에서 유형+기간 동시 선택, 세부 지역 단위 주소 순위·처리 시간·요일/시간대</li><li>실시간 자료, 소득 같은 인구조사 밖의 자료(지도와 인구 1,000명당 신고·2020년 임차 가구 비율은 1번 화면 지도 카드, 자세한 인구 대비 분석은 <a href="../reports/population_report.md" target="_blank">인구 대비 보고서</a>)</li></ul>
-        <p class="note">보고서: <a href="../reports/eda_report.md" target="_blank">EDA</a> · <a href="../reports/composition_report.md" target="_blank">지역별 구성</a> · <a href="../reports/repeat_address_report.md" target="_blank">반복 주소</a> · <a href="../reports/resolution_playbook_report.md" target="_blank">종료 시간 비교</a> · <a href="../reports/monthly_composition_report.md" target="_blank">월별 구성</a> · <a href="../reports/reclass_check_report.md" target="_blank">유형 이름 변경</a> · <a href="../reports/rereport_report.md" target="_blank">재접수·생존 분석</a> · <a href="../reports/weather_report.md" target="_blank">날씨</a> · <a href="../reports/surge_delay_report.md" target="_blank">급증과 지연</a> · <a href="../reports/heat_record_change_report.md" target="_blank">난방 기록 변화</a> · <a href="../reports/building_report.md" target="_blank">건물 규모</a> · <a href="../reports/population_report.md" target="_blank">인구 대비</a> · <a href="../reports/spike_events_review.md" target="_blank">급증일 단서·두 해 보기</a></p>`;
+      ]) + `<h4>지원하지 않는 것</h4><ul><li>여러 달을 묶은 기간 선택(백분위수를 정확히 합칠 수 없음)</li><li>주소 순위에서 유형+기간 동시 선택, 세부 지역 단위 주소 순위·처리 시간·요일/시간대</li><li>실시간 자료, 소득 같은 인구조사 밖의 자료(지도와 인구 1,000명당 신고·2020년 임차 가구 비율은 1번 화면 지도 카드, 자세한 인구 대비 분석은 <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=population_report" target="_blank" rel="noopener">인구 대비 보고서</a>)</li></ul>
+        <p class="note">보고서: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=eda_report" target="_blank" rel="noopener">EDA</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=composition_report" target="_blank" rel="noopener">지역별 구성</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=repeat_address_report" target="_blank" rel="noopener">반복 주소</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=resolution_playbook_report" target="_blank" rel="noopener">종료 시간 비교</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=monthly_composition_report" target="_blank" rel="noopener">월별 구성</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=reclass_check_report" target="_blank" rel="noopener">유형 이름 변경</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=rereport_report" target="_blank" rel="noopener">재접수·생존 분석</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=weather_report" target="_blank" rel="noopener">날씨</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=surge_delay_report" target="_blank" rel="noopener">급증과 지연</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=heat_record_change_report" target="_blank" rel="noopener">난방 기록 변화</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=building_report" target="_blank" rel="noopener">건물 규모</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=population_report" target="_blank" rel="noopener">인구 대비</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=spike_events_review" target="_blank" rel="noopener">급증일 단서·두 해 보기</a></p>`;
     }
     $("help-body").innerHTML = h; fixLinks($("help-body"));
     if (focusKey) { const el = $("gl-" + focusKey) || $("agc-" + focusKey); if (el) el.scrollIntoView({ block: "start" }); } else $("help-body").scrollTop = 0;
@@ -1755,7 +1762,7 @@
   let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(render, 200); });
   // year selector (header) and the header line for the shown year
   // footer: the local text mentions this computer's folders; the public site gets its own line
-  if (EMBED && $("foot")) $("foot").innerHTML = `자료: NYC Open Data 311 Service Requests 집계본 (원자료는 포함하지 않음) · 외부 자료 출처는 도움말 「분석 기준」과 각 보고서 · <a href="../reports/eda_report.md" target="_blank">분석 보고서</a>`;
+  if (EMBED && $("foot")) $("foot").innerHTML = `자료: NYC Open Data 311 Service Requests 집계본 (원자료는 포함하지 않음) · 외부 자료 출처는 도움말 「분석 기준」과 각 보고서 · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=eda_report" target="_blank" rel="noopener">분석 보고서</a>`;
   (function yearUi() {
     const lede = document.querySelector(".lede");
     if (lede) lede.innerHTML = `${esc(YR.label)}${PREV ? " (지난해)" : BOTH ? " (두 해 합쳐 보기)" : ""} · 기본 분석 대상 신고 ${fmtN(D.ref.eda_overview.rows_base)}건 · 실제 사건이 아닌 <b>접수된 신고 기록</b>입니다`;

@@ -13,7 +13,7 @@ import streamlit.components.v1 as components
 
 REP = Path(__file__).resolve().parents[1] / "reports"
 TITLES = {
-    "heat_priority_proposal": "제안 1: 지난 신고 기록으로 난방 시즌 전 선제 점검 목록 만들기",
+    "heat_priority_proposal": "제안 1: 지난 신고 기록으로 시즌 전에 목록을 만들고, 겨울에 예약 맞춤 점검하기",
     "no_access_revisit_proposal": "제안 2: 「출입 실패」로 닫힌 난방 신고를 확인 전화와 예약 재방문으로 마무리하기",
     "false_report_feasibility_review": "타당성 검토: 허위·오류 가능 신고 검토 업무",
     "events_report": "행사와 신고 증가: 지역·시간별 비교",
@@ -36,8 +36,8 @@ TITLES = {
     "revalidation_report": "두 해 비교 재검증",
     "year_dashboard_report": "대시보드 지난해 화면: 같은 방식으로 계산한 지난해 결과",
     "spike_events_review": "급증일의 단서, 행사 카드 검증, 두 해 합쳐 보기",
-    "income_noise_report": "저소득 지역과 311 신고: 소음은 많이, 문제에 비해서는 적게",
-    "hydrant_followup_review": "보조 제안: 여름 소화전 반복 신고 장소의 후속 확인 목록 (조건부)",
+    "income_noise_report": "저소득 지역과 311 신고: 소음 신고는 많고, 난방은 위반 1건당 신고가 적다",
+    "hydrant_followup_review": "보조 제안: 여름 소화전 반복 신고 주소의 당일 확인과 더위 대응 (조건부)",
     "no_access_other_types_report": "제안 2를 난방 외 주거 민원으로 넓힐 수 있나: 출입 실패 분석",
 }
 # reading order: proposals -> feasibility review -> evidence (grouped by question)
@@ -45,7 +45,7 @@ GROUPS = [
     ("1. 제안", "데이터 분석으로 바로 시범해 볼 수 있는 개선안", [
         ("heat_priority_proposal", "시즌 전 신고 이력으로 만든 필지 1,000곳 목록이 다음 시즌 난방 신고일의 18.6%를 미리 짚었습니다(무작위 2.4%, 세대 수 많은 순 5.0%)."),
         ("no_access_revisit_proposal", "들어가지 못해 닫힌 난방 신고는 다시 신고되는 일이 오히려 적고 복구 확인까지 수개월이 걸려, 확인 전화와 예약 재방문을 제안합니다."),
-        ("hydrant_followup_review", "보조 제안(조건부): 최근 7일 여러 날 신고된 주소 25곳은 다음 3일 안 약 30%가 다시 신고됐습니다(무작위 7%). 현장 정확도는 시범으로 확인해야 합니다."),
+        ("hydrant_followup_review", "보조 제안(조건부): 최근 7일 여러 날 신고된 주소 25곳은 다음 3일 안 약 30%가 다시 신고됐습니다(무작위 7%). 반복 주소의 약 4분의 3이 저소득 구역이라, 단속보다 더위 대응 자원을 먼저 보낼 곳으로 씁니다."),
     ]),
     ("2. 타당성 검토", "해 볼 만한지 자료로 먼저 따져 본 아이디어", [
         ("false_report_feasibility_review", "허위 신고 판별은 신고자·현장 결과가 없어 할 수 없고, 같은 사안의 중복·연속 접수를 묶어 보여 주는 검토 보조가 현실적입니다."),
@@ -93,14 +93,14 @@ st.set_page_config(page_title="분석 보고서", page_icon="📄", layout="wide
 components.html("<script>try{window.parent.document.documentElement.lang='ko'}catch(e){}</script>", height=0)
 # short names for the contents buttons (button text does not wrap); the full title shows on hover
 SHORT = {
-    "heat_priority_proposal": "제안 1: 선제 점검", "no_access_revisit_proposal": "제안 2: 출입 실패 마무리",
+    "heat_priority_proposal": "제안 1: 시즌 전 목록·겨울 점검", "no_access_revisit_proposal": "제안 2: 출입 실패 마무리",
     "false_report_feasibility_review": "허위·오류 신고 검토", "eda_report": "탐색적 분석(EDA)", "population_report": "인구 대비 신고",
     "composition_report": "지역별 유형 구성", "monthly_composition_report": "월별 유형 구성", "repeat_address_report": "같은 주소 반복",
     "repeat_profile_report": "반복 주소의 특성", "building_report": "건물 규모와 난방", "nycha_report": "공공임대주택(NYCHA)",
     "poi_report": "신고가 몰린 주소", "place_centred_report": "장소 바로 옆 신고", "weather_report": "날씨와 신고",
     "surge_delay_report": "몰릴 때 종료 지연", "events_report": "행사와 신고", "spike_events_review": "급증일·행사 검증",
     "resolution_playbook_report": "자치구별 종료 시간", "rereport_report": "종결 후 재접수", "heat_record_change_report": "난방 기록 방식 변화",
-    "revalidation_report": "두 해 비교 재검증", "income_noise_report": "저소득 지역과 신고", "hydrant_followup_review": "보조 제안: 소화전 후속 확인", "no_access_other_types_report": "출입 실패: 난방 외 민원", "year_dashboard_report": "지난해 화면", "reclass_check_report": "유형 이름 변경 영향",
+    "revalidation_report": "두 해 비교 재검증", "income_noise_report": "저소득 지역과 신고", "hydrant_followup_review": "보조 제안: 소화전 당일 확인", "no_access_other_types_report": "출입 실패: 난방 외 민원", "year_dashboard_report": "지난해 화면", "reclass_check_report": "유형 이름 변경 영향",
 }
 
 try:
@@ -131,7 +131,7 @@ st.session_state["_seen"] = name
 
 if name == "index":
     st.title("분석 보고서")
-    st.markdown("뉴욕시 311 신고 두 해치(2024-11 ~ 2026-10)를 분석한 보고서입니다. **제안 → 타당성 검토 → 근거** 순서로 읽으면 됩니다. "
+    st.markdown("뉴욕시 311 신고 두 해(2024-11 ~ 2026-10)를 분석한 보고서입니다. **제안 → 타당성 검토 → 근거** 순서로 읽으면 됩니다. "
                 "보고서 이름을 누르면 열립니다. 각 보고서의 실행 방법과 수정 이력은 본문 끝 접힌 칸에 있습니다.")
     W = [3, 5.8, 1.2]
 
