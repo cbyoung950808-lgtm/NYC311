@@ -41,6 +41,7 @@ TITLES = {
     "no_access_other_types_report": "제안 2를 난방 외 주거 민원으로 넓힐 수 있나: 출입 실패 분석",
     "heat_triage_review": "오늘 들어온 난방 신고에 우선 신호를 붙이면: 사전 검증",
     "operations_design_report": "세 제안의 실행 설계: 언제, 어디서, 얼마나",
+    "violation_followup_report": "난방 위반이 나온 뒤: 해소 기록과 그 뒤의 신고",
 }
 # reading order: proposals -> feasibility review -> evidence (grouped by question)
 GROUPS = [
@@ -52,6 +53,7 @@ GROUPS = [
     ]),
     ("2. 타당성 검토", "해 볼 만한지 자료로 먼저 따져 본 아이디어", [
         ("heat_triage_review", "그날 이전 기록으로 매일 10%를 고르면 14일 안 위반 확인이 33.9%(무작위 21.2%)였지만, 고른 건물의 83 ~ 91%가 제안 1 목록이라 제안 1의 시즌 중 운영으로 둡니다."),
+        ("violation_followup_report", "난방 위반의 약 4분의 1이 지금도 열려 있고, 해소 뒤에도 절반은 30일 안 다시 신고됩니다. 열린 위반 + 계속 신고 필지 871곳 중 목록 안은 23%뿐이라 제안 1 예비 몫의 선정 기준으로 씁니다."),
         ("false_report_feasibility_review", "허위 신고 판별은 신고자·현장 결과가 없어 할 수 없고, 같은 사안의 중복·연속 접수를 묶어 보여 주는 검토 보조가 현실적입니다."),
     ]),
     ("3. 근거 보고서", "제안의 바탕이 된 분석 (질문별)", []),
@@ -104,7 +106,7 @@ SHORT = {
     "poi_report": "신고가 몰린 주소", "place_centred_report": "장소 바로 옆 신고", "weather_report": "날씨와 신고",
     "surge_delay_report": "몰릴 때 종료 지연", "events_report": "행사와 신고", "spike_events_review": "급증일·행사 검증",
     "resolution_playbook_report": "자치구별 종료 시간", "rereport_report": "종결 후 재접수", "heat_record_change_report": "난방 기록 방식 변화",
-    "revalidation_report": "두 해 비교 재검증", "income_noise_report": "저소득 지역과 신고", "hydrant_followup_review": "보조 제안: 소화전 당일 확인", "no_access_other_types_report": "출입 실패: 난방 외 민원", "heat_triage_review": "오늘 신고 우선 신호", "operations_design_report": "세 제안의 실행 설계", "year_dashboard_report": "지난해 화면", "reclass_check_report": "유형 이름 변경 영향",
+    "revalidation_report": "두 해 비교 재검증", "income_noise_report": "저소득 지역과 신고", "hydrant_followup_review": "보조 제안: 소화전 당일 확인", "no_access_other_types_report": "출입 실패: 난방 외 민원", "heat_triage_review": "오늘 신고 우선 신호", "operations_design_report": "세 제안의 실행 설계", "violation_followup_report": "위반 뒤 해소 추적", "year_dashboard_report": "지난해 화면", "reclass_check_report": "유형 이름 변경 영향",
 }
 
 try:
