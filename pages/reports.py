@@ -44,6 +44,8 @@ TITLES = {
     "violation_followup_report": "난방 위반이 나온 뒤: 해소 기록과 그 뒤의 신고",
     "owner_portfolio_report": "목록 필지 뒤의 건물주: 건물주 단위로 묶어 보기",
     "new_solutions_review": "새 해결책 후보 두 가지: 사전 검증 결과",
+    "weekend_delay_review": "주말 접수 도로·거리 오염 신고는 왜 늦게 닫히나: 검토",
+    "small_building_review": "작은 건물(1 ~ 5세대)을 목록에 보충할 수 있나: 사전 검증",
 }
 # reading order: proposals -> feasibility review -> evidence (grouped by question)
 GROUPS = [
@@ -58,6 +60,8 @@ GROUPS = [
         ("violation_followup_report", "난방 위반의 약 4분의 1이 지금도 열려 있고, 해소 뒤에도 절반은 30일 안 다시 신고됩니다. 열린 위반 + 계속 신고 필지 871곳 중 목록 안은 23%뿐이라 제안 1 예비 몫의 선정 기준으로 씁니다."),
         ("owner_portfolio_report", "제안 1 목록 필지의 절반은 목록에 다른 필지도 가진 건물주의 것이라, 시범은 건물주 묶음 단위로 배정합니다(찾을 수 있는 차이 3.3 → 3.6일). 건물주 이름은 싣지 않습니다."),
         ("new_solutions_review", "위반 해소 기록 뒤 7일 안 재신고가 있는 건물은 그 뒤 새 위반이 약 4배라 확인 대상으로 채택했고, 출입 실패 이력으로 미리 예약하는 방법은 근거가 없어 접었습니다."),
+        ("weekend_delay_review", "주말 접수가 늦게 닫히는 것은 대부분 주말을 기다린 시간이었습니다. 평일 시간으로는 오히려 빠르고 7일 안 종료도 같아 새 제안으로 내지 않았습니다."),
+        ("small_building_review", "작은 건물은 직전 위반 순으로 고르면 무작위보다 10배 잘 맞지만, 100곳으로 작은 건물 위반의 5%만 채워 선택지로만 남겼습니다."),
         ("false_report_feasibility_review", "허위 신고 판별은 신고자·현장 결과가 없어 할 수 없고, 같은 사안의 중복·연속 접수를 묶어 보여 주는 검토 보조가 현실적입니다."),
     ]),
     ("3. 근거 보고서", "제안의 바탕이 된 분석 (질문별)", []),
@@ -110,7 +114,7 @@ SHORT = {
     "poi_report": "신고가 몰린 주소", "place_centred_report": "장소 바로 옆 신고", "weather_report": "날씨와 신고",
     "surge_delay_report": "몰릴 때 종료 지연", "events_report": "행사와 신고", "spike_events_review": "급증일·행사 검증",
     "resolution_playbook_report": "자치구별 종료 시간", "rereport_report": "종결 후 재접수", "heat_record_change_report": "난방 기록 방식 변화",
-    "revalidation_report": "두 해 비교 재검증", "income_noise_report": "저소득 지역과 신고", "hydrant_followup_review": "보조 제안: 소화전 당일 확인", "no_access_other_types_report": "출입 실패: 난방 외 민원", "heat_triage_review": "오늘 신고 우선 신호", "operations_design_report": "세 제안의 실행 설계", "violation_followup_report": "위반 뒤 해소 추적", "owner_portfolio_report": "건물주 묶음", "new_solutions_review": "새 해결책 검증", "year_dashboard_report": "지난해 화면", "reclass_check_report": "유형 이름 변경 영향",
+    "revalidation_report": "두 해 비교 재검증", "income_noise_report": "저소득 지역과 신고", "hydrant_followup_review": "보조 제안: 소화전 당일 확인", "no_access_other_types_report": "출입 실패: 난방 외 민원", "heat_triage_review": "오늘 신고 우선 신호", "operations_design_report": "세 제안의 실행 설계", "violation_followup_report": "위반 뒤 해소 추적", "owner_portfolio_report": "건물주 묶음", "new_solutions_review": "새 해결책 검증", "weekend_delay_review": "주말 지연 검토", "small_building_review": "작은 건물 보충", "year_dashboard_report": "지난해 화면", "reclass_check_report": "유형 이름 변경 영향",
 }
 
 try:
