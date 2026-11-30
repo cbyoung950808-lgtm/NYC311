@@ -40,6 +40,7 @@ TITLES = {
     "hydrant_followup_review": "보조 제안: 여름 소화전 반복 신고 주소의 당일 확인과 더위 대응 (조건부)",
     "no_access_other_types_report": "제안 2를 난방 외 주거 민원으로 넓힐 수 있나: 출입 실패 분석",
     "heat_triage_review": "오늘 들어온 난방 신고에 우선 신호를 붙이면: 사전 검증",
+    "operations_design_report": "세 제안의 실행 설계: 언제, 어디서, 얼마나",
 }
 # reading order: proposals -> feasibility review -> evidence (grouped by question)
 GROUPS = [
@@ -47,6 +48,7 @@ GROUPS = [
         ("heat_priority_proposal", "시즌 전 신고 이력으로 만든 필지 1,000곳 목록이 다음 시즌 난방 신고일의 18.6%를 미리 짚었습니다(무작위 2.4%, 세대 수 많은 순 5.0%)."),
         ("no_access_revisit_proposal", "들어가지 못해 닫힌 난방 신고는 다시 신고되는 일이 오히려 적고 복구 확인까지 수개월이 걸려, 확인 전화와 예약 재방문을 제안합니다."),
         ("hydrant_followup_review", "보조 제안(조건부): 최근 7일 여러 날 신고된 주소 25곳은 다음 3일 안 약 30%가 다시 신고됐습니다(무작위 7%). 반복 주소의 약 4분의 3이 저소득 구역이라, 단속보다 더위 대응 자원을 먼저 보낼 곳으로 씁니다."),
+        ("operations_design_report", "지난 시즌 기록으로 계산한 세 제안의 일정·자치구별 인력·작업 목록 양식·멈춤 기준입니다. 제안 2는 2월 초 하루 136통까지 몰려 주당 등록 상한(전화 250건)을 둡니다."),
     ]),
     ("2. 타당성 검토", "해 볼 만한지 자료로 먼저 따져 본 아이디어", [
         ("heat_triage_review", "그날 이전 기록으로 매일 10%를 고르면 14일 안 위반 확인이 33.9%(무작위 21.2%)였지만, 고른 건물의 83 ~ 91%가 제안 1 목록이라 제안 1의 시즌 중 운영으로 둡니다."),
@@ -102,7 +104,7 @@ SHORT = {
     "poi_report": "신고가 몰린 주소", "place_centred_report": "장소 바로 옆 신고", "weather_report": "날씨와 신고",
     "surge_delay_report": "몰릴 때 종료 지연", "events_report": "행사와 신고", "spike_events_review": "급증일·행사 검증",
     "resolution_playbook_report": "자치구별 종료 시간", "rereport_report": "종결 후 재접수", "heat_record_change_report": "난방 기록 방식 변화",
-    "revalidation_report": "두 해 비교 재검증", "income_noise_report": "저소득 지역과 신고", "hydrant_followup_review": "보조 제안: 소화전 당일 확인", "no_access_other_types_report": "출입 실패: 난방 외 민원", "heat_triage_review": "오늘 신고 우선 신호", "year_dashboard_report": "지난해 화면", "reclass_check_report": "유형 이름 변경 영향",
+    "revalidation_report": "두 해 비교 재검증", "income_noise_report": "저소득 지역과 신고", "hydrant_followup_review": "보조 제안: 소화전 당일 확인", "no_access_other_types_report": "출입 실패: 난방 외 민원", "heat_triage_review": "오늘 신고 우선 신호", "operations_design_report": "세 제안의 실행 설계", "year_dashboard_report": "지난해 화면", "reclass_check_report": "유형 이름 변경 영향",
 }
 
 try:
