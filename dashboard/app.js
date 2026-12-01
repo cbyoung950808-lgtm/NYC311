@@ -399,7 +399,7 @@
       ["규모 가늠", `올해 시즌 명시적 출입 실패 전체 ${fmtN(NA.pilot.cur.season_na)}건(주소 ${fmtN(NA.pilot.cur.addresses)}곳) 중 「그 세대만」 23,523건(주소 13,878곳). 주당 상한(전화 250건)을 두면 시범군 주소 약 4,000곳, 기준값 38%에서 약 3%p 차이까지 찾을 수 있음(상한 없이 각 약 5,700곳이면 2.5%p)`],
       ["측정 방법", "30일째 확인은 점검팀과 분리된 사람이 두 집단에 같은 질문으로. 「다시 신고하지 않았다면 그 이유」도 물음. 응답률을 보조 지표로 보고, 무응답 처리 규칙을 미리 정함"],
       ["의미 있는 차이 (예시)", "30일째 복구 확인 비율이 5%p 이상 높으면 확대 검토. 실제 값은 시범 전에 HPD와 정함"],
-      ["필요 인력 (가정)", "「그 세대만」 대상: 확인 전화 약 9,500통(하루 평균 약 56통), 2명. 예약 재방문 약 3,800~5,800건. 1월 말~2월 중순에 평균의 2~3배가 몰려, 주당 상한(전화 250건)을 두고 전화 2명·점검관 2~5명으로 운영. 전체 출입 실패로 하면 전화 1.6만 통, 점검관 4~9명. 하루 처리량(전화 40통, 재방문 6~10건)과 전화 복구율 40~60%는 HPD와 확인할 가정"],
+      ["필요 인력 (가정)", "「그 세대만」 대상: 확인 전화 약 9,460통(하루 평균 약 56통), 2명. 예약 재방문 약 3,800~5,800건. 1월 말~2월 중순에 평균의 2~3배가 몰려, 주당 상한(전화 250건)을 두고 전화 2명·점검관 2~5명으로 운영. 전체 출입 실패로 하면 전화 1.6만 통, 점검관 4~9명. 하루 처리량(전화 40통, 재방문 6~10건)과 전화 복구율 40~60%는 HPD와 확인할 가정"],
       ["현장 기록", "시범 첫 달에 출입 실패 사유(부재, 출입문, 연락처)를 기록"],
       ["처음 신고한 주소 안내", "직전 1년 신고가 없던 주소에서 신고가 오면 접수 때 점검 방식·방문 예약 방법을 안내(하루 약 94곳). 이런 주소의 출입 실패율은 같은 조건끼리 맞춰도 약 1.44배(35.6% 대 24.8%), 두 해 모두 재현. 효과는 안내를 무작위로 나눠 보내 확인"],
       ["중단 기준", "제안 1과 같음: 목록 밖 일반 난방 신고의 주별 종료 시간이 지난해 같은 주보다 19시간 넘게 늦은 주가 2주 연속이면 멈춤"]]);
@@ -456,9 +456,10 @@
       <figcaption><span class="cq">한 장 요약: 겨울 난방 점검을 시즌 전과 시즌 중에 돕는 두 제안</span></figcaption>
       <p class="lead">대상 사용자: 뉴욕시 주택보존개발국(HPD) 난방 점검팀, 311 안내. 세입자 단체에는 필지 목록이 아니라 세입자 권리 안내와 지역 집계만 줍니다. 두 해(2024-11 ~ 2026-10) 311 자료로 확인했고, 기준 연도 선택과 관계없이 같습니다.</p>
       <div class="story-grid">${["", ...COLS].map(c => `<div class="sh">${c}</div>`).join("")}${r1}${r2}</div>
-      <p class="flow"><b>두 시범 합계 (가정)</b>: 가장 바쁜 11~12월에 점검관 약 6~13명(HPD 점검관 396명의 1.5~3.3%, 밤 점검을 섞으면 5~11명) + 전화 담당 2명. 제안 1은 11~1월(2차 점검은 2월 첫째 주까지), 제안 2는 10~5월(2월 초에 가장 몰림). 확대 판단: 시즌 끝에 미리 정한 지표(제안 1은 신고일과 실내 온도가 같은 방향, 제안 2는 30일째 복구 확인 +5%p)를 넘으면 다음 시즌 확대, 일반 신고 첫 점검이 늦어지면 중단.</p>
+      <p class="flow"><b>두 시범 합계 (가정)</b>: 가장 바쁜 11~12월에 점검관 약 7~14명(HPD 점검관 396명의 1.8~3.5%, 밤 점검을 섞으면 6~12명) + 전화 담당 2~3명. 위반 후속 재점검(약 1명)과 처음 신고 안내(문자·이메일이면 거의 0, 전화면 1명)를 포함합니다. 네 가지 무작위 배정(제안 1 건물주 묶음, 위반 후속, 제안 2 주소, 처음 신고 안내)이 겹치면: 제안 1 시범 필지는 다른 배정에서 빼고, 「반복 필지」 표시는 제안 1 처치군에만 붙이고, 위반 후속과 제안 2가 겹치면 먼저 배정된 쪽을 유지하고, 처음 신고 안내와 제안 2는 서로 독립으로 둡니다. 제안 1은 11~1월(2차 점검은 2월 첫째 주까지), 제안 2는 10~5월(2월 초에 가장 몰림). 확대 판단: 시즌 끝에 미리 정한 지표(제안 1은 신고일과 실내 온도가 같은 방향, 제안 2는 30일째 복구 확인 +5%p)를 넘으면 다음 시즌 확대, 일반 신고 첫 점검이 늦어지면 중단.</p>
       <p class="flow"><b>시즌 전</b> 반복 필지 목록·통지 → <b>겨울</b> 예약 맞춤 점검 → <b>시즌 중</b> 출입 실패 신고 확인 전화·예약 재방문. 둘 다 HPD 난방 점검 한 가지 업무라 함께 시범할 수 있습니다(대상은 겹치지 않게).</p>
       <div class="read">${T.w}수치는 「목록에 들어간 비중」과 「다시 접수된 비율」입니다. 문제가 줄어든 비율이 아니며, 신고 수는 문제의 양이 아닙니다. 목록은 공개하지 않고 건물주·기관 평가에 쓰지 않습니다.</div>
+      <p class="replinks"><b>관련 보고서</b> <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=heat_priority_proposal" target="_blank" rel="noopener">제안 1</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=no_access_revisit_proposal" target="_blank" rel="noopener">제안 2</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=operations_design_report" target="_blank" rel="noopener">실행 설계·인력·배정 규칙</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=violation_followup_report" target="_blank" rel="noopener">위반 후속</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=new_solutions_review" target="_blank" rel="noopener">새 해결책 후보</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=remaining_candidates_review" target="_blank" rel="noopener">남은 후보 (처음 신고 안내)</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=owner_portfolio_report" target="_blank" rel="noopener">건물주 묶음</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=small_building_review" target="_blank" rel="noopener">작은 건물</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=street_condition_review" target="_blank" rel="noopener">도로 상태(포트홀)</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=weekend_delay_review" target="_blank" rel="noopener">주말 지연 (접은 후보)</a></p>
       <div class="gobar"><button class="ghost" data-open="fold-prop1">제안 1 자세히 ↓</button><button class="ghost" data-open="fold-prop2">제안 2 자세히 ↓</button>${goBtn("places", "근거: 3번 화면 반복 필지")}${goBtn("time", "근거: 4번 화면 재접수")}</div>
     </figure>`;
   }
@@ -616,7 +617,7 @@
           ${step(3, "확인", "주소를 무작위로 반씩 나눠, 30일째에 난방이 돌아왔는지 같은 질문으로 비교합니다.")}</ol>
           <button class="gobtn" data-jump="proposal|fold-prop2">제안 2 자세히 →</button></article>
       </div>
-      <p class="note">두 시범을 함께 해도 가장 바쁜 11~12월에 점검관 약 6~13명(HPD 점검관의 1.5~3.3%)과 전화 담당 2명이면 됩니다(가정). 효과는 아직 검증되지 않았고, 무작위 시범으로 확인합니다.</p>
+      <p class="note">두 시범과 위반 후속·처음 신고 안내를 함께 해도 가장 바쁜 11~12월에 점검관 약 7~14명(HPD 점검관의 1.8~3.5%)과 전화 담당 2~3명이면 됩니다(가정). 효과는 아직 검증되지 않았고, 무작위 시범으로 확인합니다.</p>
       <div class="story-next">
         <h3>직접 찾아보고 싶다면</h3>
         <p>지역·유형·기간을 골라 위의 장면들을 직접 확인할 수 있습니다.</p>
