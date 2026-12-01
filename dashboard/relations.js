@@ -233,7 +233,7 @@
         </div>
       </div>
 
-      <h3 class="block-h"><span class="bn">예시 3</span>극단값: 주소 한 곳이 지역의 군집을 바꿉니다</h3>
+      <h3 class="block-h"><span class="bn">예시 3</span>극단값: 특이한 신고 패턴을 보인 한 주소가 지역의 묶음을 바꿉니다</h3>
       <div class="card readbox">
         <p>${tag.f}브롱크스 12번 커뮤니티 보드는 집중 주소(브롱크스 집중 주소)를 포함하면 <b>군집 ${lblA + 1}</b>(${esc(namesFor(R.cb.all, kD)[lblA])}), 제외하면 <b>군집 ${lblN + 1}</b>(${esc(namesFor(R.cb.no_focus, kD)[lblN])})에 들어갑니다(k = ${kD}).</p>
         <p>${tag.f}이 지역에서 최다 주소 비중은 포함 시 ${cbA.values.top_addr_pct[idx12].toFixed(1)}%, 제외 시 ${R.cb.no_focus.values.top_addr_pct[idx12].toFixed(1)}%입니다.</p>
