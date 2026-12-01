@@ -188,10 +188,35 @@
     items.forEach((it, i) => {
       const x = left + i * step + (step - bw) / 2, h = it.value / nice * plotH, y = top + plotH - h;
       g += `<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(h, it.value > 0 ? 1.5 : 0)}" rx="3" fill="${it.color || "var(--s1)"}"/>`;
-      if (opt.labels && W / items.length > 34) g += `<text class="val" x="${x + bw / 2}" y="${y - 5}" text-anchor="middle" font-size="11">${esc(it.valueText || fmtN(it.value))}</text>`;
+      if (opt.labels && W / items.length > 34) g += `<text class="val" x="${x + bw / 2}" y="${y - 5}" text-anchor="middle" font-size="12">${esc(it.valueText || fmtN(it.value))}</text>`;
       g += `<text x="${x + bw / 2}" y="${H - bottom + 16}" text-anchor="middle">${esc(it.label)}</text>`;
       g += `<rect class="hit" x="${left + i * step}" y="${top}" width="${step}" height="${plotH + bottom}" data-tip="${esc(it.tip)}"/>`;
     });
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.aria || "")}">${g}</svg>`;
+  }
+  // diverging bars around a baseline of 0 (2026-12-01): items = [{label, pct, color, text, tip}], pct = % above/below average.
+  // opt.overlay = optional array of pct drawn as a dashed comparison line (e.g. all reports).
+  function devBars(items, opt) {
+    setW(opt);
+    const H = opt.h || 220, left = 52, right = 8, top = 22, bottom = 30, plotW = W - left - right, plotH = H - top - bottom;
+    const vals = items.map(it => it.pct).concat((opt.overlay || []).filter(v => v != null));
+    const m = niceMax(Math.max(5, ...vals.map(v => Math.abs(v)))), Y = v => top + plotH / 2 - v / m * (plotH / 2);
+    const step = plotW / Math.max(items.length, 1), bw = Math.min(34, step * 0.62); let g = "";
+    [-m, -m / 2, 0, m / 2, m].forEach(v => {
+      g += `<line class="gridl" x1="${left}" x2="${W - right}" y1="${Y(v)}" y2="${Y(v)}"${v === 0 ? ' stroke="var(--muted)"' : ""}/>` +
+        `<text x="${left - 6}" y="${Y(v)}" text-anchor="end" dominant-baseline="middle">${v === 0 ? "평균" : (v > 0 ? "+" : "") + (Number.isInteger(v) ? v : v.toFixed(1)) + "%"}</text>`; });
+    items.forEach((it, i) => {
+      const x = left + i * step + (step - bw) / 2, y0 = Y(0), y1 = Y(it.pct), y = Math.min(y0, y1), h = Math.max(Math.abs(y1 - y0), it.pct ? 1.5 : 0);
+      g += `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="3" fill="${it.color || "var(--s1)"}"/>`;
+      if (W / items.length > 34) g += `<text class="val" x="${x + bw / 2}" y="${it.pct >= 0 ? y - 5 : y + h + 12}" text-anchor="middle" font-size="12"${it.bold ? ' font-weight="700"' : ""}>${esc(it.text != null ? it.text : (it.pct > 0 ? "+" : "") + Math.round(it.pct) + "%")}</text>`;
+      if (i % Math.ceil(40 / step) === 0) g += `<text x="${x + bw / 2}" y="${H - bottom + 18}" text-anchor="middle">${esc(it.label)}</text>`;
+      g += `<rect class="hit" x="${left + i * step}" y="${top}" width="${step}" height="${plotH + bottom}" data-tip="${esc(it.tip || "")}"/>`;
+    });
+    if (opt.overlay) {
+      const pts = opt.overlay.map((v, i) => v == null ? null : `${(left + i * step + step / 2).toFixed(1)},${Y(v).toFixed(1)}`).filter(Boolean).join(" ");
+      g += `<polyline points="${pts}" fill="none" stroke="var(--ink2)" stroke-width="1.5" stroke-dasharray="4 3" pointer-events="none"/>`;
+      opt.overlay.forEach((v, i) => { if (v != null) g += `<circle cx="${left + i * step + step / 2}" cy="${Y(v)}" r="2.5" fill="var(--ink2)" pointer-events="none"/>`; });
+    }
     return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.aria || "")}">${g}</svg>`;
   }
   // multi-line chart: series = [{name,color,values,dash}] ; labels = x labels
@@ -223,18 +248,67 @@
     const lo = 0.1, hi = Math.max(1000, ...items.map(it => it.p90 || 0)) * 1.3, plotW = W - labelW - right;
     const Xs = h => labelW + (Math.log10(Math.max(h, lo)) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)) * plotW; let g = "";
     [[0.1, "6분"], [1, "1시간"], [24, "1일"], [168, "1주"], [720, "30일"], [2400, "100일"], [8760, "1년"]].forEach(([h, t]) => {
-      if (h > hi) return; g += `<line class="gridl" x1="${Xs(h)}" x2="${Xs(h)}" y1="${top - 4}" y2="${H - 6}"/><text x="${Xs(h)}" y="${top - 10}" text-anchor="middle" font-size="11">${t}</text>`; });
+      if (h > hi || (W < 560 && (h === 168 || h === 0.1))) return; g += `<line class="gridl" x1="${Xs(h)}" x2="${Xs(h)}" y1="${top - 4}" y2="${H - 6}"/><text x="${Xs(h)}" y="${top - 10}" text-anchor="middle" font-size="12">${t}</text>`; });
     items.forEach((it, i) => {
       const y = top + i * rowH + rowH / 2, col = it.small ? "var(--dim)" : "var(--s1)";
       g += `<text class="lab" x="${labelW - 8}" y="${y}" text-anchor="end" dominant-baseline="middle"${it.hl ? ' font-weight="700"' : ""}>${esc(clip(it.label, labelW - 12))}</text>`;
       g += `<line x1="${Xs(it.med)}" x2="${Xs(it.p90)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="2" opacity="0.45"/>`;
       g += `<line x1="${Xs(it.p90)}" x2="${Xs(it.p90)}" y1="${y - 7}" y2="${y + 7}" stroke="${it.small ? "var(--dim)" : "var(--s2)"}" stroke-width="3" stroke-linecap="round"/>`;
       g += `<circle cx="${Xs(it.med)}" cy="${y}" r="5.5" fill="${col}" stroke="var(--surface)" stroke-width="2"/>`;
-      g += `<text class="val" x="${W - right + 8}" y="${y}" dominant-baseline="middle" font-size="11.5">${esc(clip(W < 560 ? it.sideShort : it.side, right - 10))}</text>`;
-      g += `<rect class="hit" x="0" y="${y - rowH / 2}" width="${W}" height="${rowH}" data-tip="${esc(it.tip)}"/>`;
+      g += `<text class="val" x="${W - right + 8}" y="${y}" dominant-baseline="middle" font-size="12">${esc(clip(W < 560 ? it.sideShort : it.side, right - 10))}</text>`;
+      g += `<rect class="hit" x="0" y="${y - rowH / 2}" width="${W}" height="${rowH}" data-tip="${esc(it.tip)}"${it.attr || ""}/>`;
     });
     return `<div class="legend"><span><i style="background:var(--s1);border-radius:50%"></i>절반이 종료 기록 (중앙값)</span><span><i style="background:var(--s2);width:4px"></i>90%가 종료 기록 (90백분위수)</span><span><i style="background:var(--dim)"></i>종료 건 ${SMALL_N}건 미만 (참고만)</span><span>가로축: 로그 눈금</span></div>` +
       `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.aria || "")}">${g}</svg>`;
+  }
+  // log-scale dumbbell (2026-12-01): two times per row, a (hollow) -> b (filled). items = [{label, a, b, side, sideShort, tip, attr, hl}]
+  function dumbLog(items, opt) {
+    setW(opt);
+    const labelW = Math.min(190, W * 0.3), right = Math.min(200, W * 0.28), top = 26, rowH = 24, H = top + items.length * rowH + 8;
+    const lo = 0.1, hi = Math.max(1000, ...items.flatMap(it => [it.a || 0, it.b || 0])) * 1.3, plotW = W - labelW - right;
+    const Xs = h => labelW + (Math.log10(Math.max(h, lo)) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)) * plotW; let g = "";
+    [[0.1, "6분"], [1, "1시간"], [24, "1일"], [168, "1주"], [720, "30일"], [2400, "100일"], [8760, "1년"]].forEach(([h, t]) => {
+      if (h > hi || (W < 560 && (h === 168 || h === 0.1))) return; g += `<line class="gridl" x1="${Xs(h)}" x2="${Xs(h)}" y1="${top - 4}" y2="${H - 6}"/><text x="${Xs(h)}" y="${top - 10}" text-anchor="middle" font-size="12">${t}</text>`; });
+    items.forEach((it, i) => {
+      const y = top + i * rowH + rowH / 2, far = it.b != null && it.a != null && it.b / Math.max(it.a, 1e-9) >= 1.5;
+      g += `<text class="lab" x="${labelW - 8}" y="${y}" text-anchor="end" dominant-baseline="middle"${it.hl ? ' font-weight="700"' : ""}>${esc(clip(it.label, labelW - 12))}</text>`;
+      if (it.a != null && it.b != null) g += `<line x1="${Xs(it.a)}" x2="${Xs(it.b)}" y1="${y}" y2="${y}" stroke="${far ? "var(--s2)" : "var(--dim)"}" stroke-width="${far ? 3 : 2}"/>`;
+      if (it.a != null) g += `<circle cx="${Xs(it.a)}" cy="${y}" r="5" fill="var(--surface)" stroke="var(--muted)" stroke-width="2"/>`;
+      if (it.b != null) g += `<circle cx="${Xs(it.b)}" cy="${y}" r="5.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>`;
+      g += `<text class="val" x="${W - right + 8}" y="${y}" dominant-baseline="middle" font-size="12"${far ? ' font-weight="700"' : ""}>${esc(clip(W < 560 ? (it.sideShort || "") : (it.side || ""), right - 10))}</text>`;
+      g += `<rect class="hit" x="0" y="${y - rowH / 2}" width="${W}" height="${rowH}" data-tip="${esc(it.tip || "")}"${it.attr || ""}/>`;
+    });
+    return `<div class="legend"><span><i style="background:var(--surface);border:2px solid var(--muted);border-radius:50%;box-sizing:border-box"></i>${opt.aName}</span><span><i style="background:var(--s1);border-radius:50%"></i>${opt.bName}</span><span><i style="background:var(--s2);height:3px"></i>${opt.farName || "두 값이 1.5배 이상 차이"}</span></div>` +
+      `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.aria || "")}">${g}</svg>`;
+  }
+  // range plot (2026-12-01): one estimate per row with the range it moved through under other checks, around a zero / x1 line.
+  // items = [{label, v, lo, hi, ref, color, side, sideShort, tip, attr, hl}]; ref = optional hollow marker (e.g. the unadjusted value).
+  // opt.log = ratio scale centred on x1 (else linear, centred on 0); opt.fmt = tick text; opt.leftText / rightText = what each side means.
+  function rangePlot(items, opt) {
+    setW(opt);
+    const labelW = Math.min(170, W * 0.3), right = Math.min(200, W * 0.3), top = 44, rowH = 26, H = top + items.length * rowH + 8, plotW = W - labelW - right;
+    const tf = v => opt.log ? Math.log(v) : v, vals = items.flatMap(it => [it.v, it.lo, it.hi, it.ref]).filter(v => v != null).map(v => Math.abs(tf(v)));
+    let m = Math.max(...vals, opt.log ? Math.log(1.2) : 1) * 1.15; if (!opt.log) m = niceMax(m);
+    const X = v => labelW + plotW / 2 + tf(v) / m * (plotW / 2); let g = "";
+    const narrow = W < 560; // phones: fewer ticks and short side captions so nothing collides
+    const ticks = opt.log ? (narrow ? [0.5, 1, 2] : [1 / 3, 0.5, 2 / 3, 0.8, 1, 1.25, 1.5, 2, 3]).filter(v => Math.abs(Math.log(v)) <= m) : narrow ? [-m, 0, m] : [-m, -m / 2, 0, m / 2, m];
+    ticks.forEach(v => { const c = opt.log ? v === 1 : v === 0;
+      g += `<line class="gridl" x1="${X(v)}" x2="${X(v)}" y1="${top - 6}" y2="${H - 6}"${c ? ' stroke="var(--muted)" stroke-width="1.5"' : ""}/>` +
+        `<text x="${X(v)}" y="${top - 12}" text-anchor="middle" font-size="12"${c ? ' font-weight="700"' : ""}>${opt.fmt(v)}</text>`; });
+    const lt = narrow ? opt.leftShort : opt.leftText, rt = narrow ? opt.rightShort : opt.rightText;
+    if (lt) g += `<text x="${labelW}" y="12" font-size="12" fill="var(--muted)">${esc(lt)}</text>`;
+    if (rt) g += `<text x="${labelW + plotW}" y="12" text-anchor="end" font-size="12" fill="var(--muted)">${esc(rt)}</text>`;
+    items.forEach((it, i) => {
+      const y = top + i * rowH + rowH / 2, col = it.color || "var(--s1)";
+      g += `<text class="lab" x="${labelW - 8}" y="${y}" text-anchor="end" dominant-baseline="middle"${it.hl ? ' font-weight="700"' : ""}>${esc(clip(it.label, labelW - 12))}</text>`;
+      if (it.ref != null) g += `<line x1="${X(it.ref)}" x2="${X(it.v)}" y1="${y}" y2="${y}" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="3 3"/>` +
+        `<circle cx="${X(it.ref)}" cy="${y}" r="5" fill="var(--surface)" stroke="var(--muted)" stroke-width="2"/>`;
+      if (it.lo != null && it.hi != null) g += `<line x1="${X(it.lo)}" x2="${X(it.hi)}" y1="${y}" y2="${y}" stroke="${col}" stroke-width="6" stroke-linecap="round" opacity="0.3"/>`;
+      g += `<circle cx="${X(it.v)}" cy="${y}" r="6" fill="${col}" stroke="var(--surface)" stroke-width="2"/>`;
+      g += `<text class="val" x="${W - right + 8}" y="${y}" dominant-baseline="middle" font-size="12"${it.hl ? ' font-weight="700"' : ""}>${esc(clip(W < 560 ? (it.sideShort || "") : (it.side || ""), right - 10))}</text>`;
+      g += `<rect class="hit" x="0" y="${y - rowH / 2}" width="${W}" height="${rowH}" data-tip="${esc(it.tip || "")}"${it.attr || ""}/>`;
+    });
+    return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.aria || "")}">${g}</svg>`;
   }
   function table(head, rows, opt = {}) {
     const num = opt.num || [];
@@ -255,12 +329,31 @@
   const lqTxt = v => v == null || !isFinite(v) ? "-" : (v >= 10 ? `×${v.toFixed(0)}` : `×${v.toFixed(1)}`);
 
   // card: question title, one sentence, unit/comparison, condition/denominator, body, reading, criteria
+  // 2026-12-01: answer first. The first sentence of a card's 「확인된 사실」 becomes its headline and the question moves above it
+  // as a small label; the rest of the read block stays where it was. Cards without a confirmed finding keep the question as title.
+  function splitAnswer(read) {
+    if (!read) return null;
+    const i = read.indexOf(T.f); if (i < 0) return null;
+    const s0 = i + T.f.length, nx = read.indexOf('<span class="tag', s0), e0 = nx < 0 ? read.length : nx;
+    const seg = read.slice(s0, e0), m = seg.match(/^\s*([\s\S]*?(?:다|요)\.)(?=\s|$)/);
+    const plain = m ? m[1].replace(/<[^>]+>/g, "").trim() : "";
+    if (plain.length < 8 || plain.length > 110) return null; // a headline has to read in one glance; long findings stay in the read box
+    const rest = seg.slice(m[0].length).trim();
+    return { ans: m[1].trim(), read: (read.slice(0, i) + (rest ? T.f + rest + " " : "") + read.slice(e0)).trim() };
+  }
   function card(o) {
+    const sp = splitAnswer(o.read), read = sp ? sp.read : o.read;
+    const head = sp ? `<span class="cqq">${o.q}</span><span class="cq ans">${T.f}${sp.ans}</span>` : `<span class="cq">${o.q}</span>`;
+    // 2026-12-01: a folded card shows only its headline, so its first caution sentence travels with it (visible only while folded)
+    let warn = ""; const wi = read ? read.indexOf(T.w) : -1;
+    if (wi >= 0) { const s0 = wi + T.w.length, nx = read.indexOf('<span class="tag', s0), seg = read.slice(s0, nx < 0 ? read.length : nx).replace(/<[^>]+>/g, "").trim(), m = seg.match(/^[\s\S]*?(?:다|요)\./);
+      warn = (m ? m[0] : seg).trim(); if (warn.length > 120) warn = warn.slice(0, 118) + "…"; }
+    const foldWarn = warn ? `<span class="foldwarn"><b>주의</b> ${warn}</span>` : "";
     return `<figure class="card${o.cls ? " " + o.cls : ""}"${o.id ? ` id="${o.id}"` : ""}>
-      <figcaption><span class="cq">${o.q}</span>${o.what ? `<span class="what">${o.what}</span>` : ""}</figcaption>
+      <figcaption>${head}${foldWarn}${o.what ? `<span class="what">${o.what}</span>` : ""}</figcaption>
       ${o.meta ? `<div class="meta">${o.meta}</div>` : ""}
       <div class="cbody">${o.body}</div>
-      ${o.read ? `<div class="read">${o.read}</div>` : ""}
+      ${read ? `<div class="read">${read}</div>` : ""}
       ${o.more ? details("자세한 기준 보기", `<div class="morebox">${o.more}</div>`, "readmore") : ""}
       ${o.next ? `<div class="next">${o.next}</div>` : ""}</figure>`;
   }
@@ -293,6 +386,35 @@
     return [`지역 <b>${esc(reg)}</b>`, `유형 <b>${st.p < 0 ? "전체" : esc(pShort(st.p))}</b>`, `기관 <b>${st.a < 0 ? "전체" : esc(aName(st.a))}</b>`,
       `기간 <b>${st.m < 0 ? "12개월" : mLabel(st.m)}</b>`, `집중 주소 <b>${st.x ? "제외" : "포함"}</b>`].join(" · ");
   }
+  // ---------- compact filter UI (2026-12-01) ----------
+  // three everyday filters stay visible; region detail, agency and focus address sit under 「조건 더 보기」 with a count when any is set.
+  function filterSummary() {
+    const reg = st.cd >= 0 ? cbLabel(st.cd) : st.b >= 0 ? bLabel(st.b) : "뉴욕시 전체";
+    const adv = (st.cd >= 0) + (st.a >= 0) + (st.x ? 1 : 0);
+    return [PREV || BOTH ? YR.short : "", reg, st.p < 0 ? "모든 유형" : pShort(st.p), st.m < 0 ? "12개월" : mLabel(st.m), adv ? `추가 조건 ${adv}개` : ""].filter(Boolean).join(" · ");
+  }
+  function updFilterUi() {
+    const adv = (st.cd >= 0) + (st.a >= 0) + (st.x ? 1 : 0);
+    const n = $("f-more-n"); if (n) { n.textContent = adv ? `${adv}개 적용 중` : ""; n.closest("details").classList.toggle("on", !!adv); }
+    const s = esc(filterSummary());
+    if ($("f-sum")) $("f-sum").innerHTML = s;
+    if ($("fmini-t")) $("fmini-t").innerHTML = `<b>조건</b> ${s}`;
+  }
+  (() => {
+    const tg = $("f-toggle"), f = $("filters");
+    if (tg) tg.addEventListener("click", () => { const o = !f.classList.contains("open"); f.classList.toggle("open", o); tg.setAttribute("aria-expanded", String(o)); });
+    const go = $("fmini-go");
+    if (go) go.addEventListener("click", () => { window.scrollTo({ top: 0, behavior: "smooth" }); f.classList.add("open"); if (tg) tg.setAttribute("aria-expanded", "true"); });
+    // past ~120px the header drops its second line, and once the filter bar is out of sight a one-line summary takes its place
+    const onScroll = () => { (() => {   // runs on every scroll event: two class toggles and one rect read, no frame scheduling (rAF pauses in hidden tabs)
+      const y = window.scrollY, c = document.body.classList.contains("compact");   // hysteresis so the shrinking header cannot flicker
+      if (!c && y > 140) document.body.classList.add("compact"); else if (c && y < 60) document.body.classList.remove("compact");
+      const r = f.getBoundingClientRect(), hdr = document.querySelector("header.top");
+      $("fmini").hidden = f.hidden || r.bottom > (hdr ? hdr.getBoundingClientRect().bottom : 0) + 4;
+    })(); };
+    window.addEventListener("scroll", onScroll, { passive: true }); window.addEventListener("resize", onScroll);
+    window.__fOnScroll = onScroll;
+  })();
   // per-view support: 'ok' | 'part' (with note) | 'no' (with note)
   const SUPPORT = {
     where: { cd: ["ok"], a: ["ok", "기관을 고르면 그 기관 신고만으로 비중을 계산"], p: ["ok", "선택 유형을 강조"], m: ["ok"], x: ["ok"] },
@@ -454,7 +576,7 @@
       `확인되지 않은 채 남는 출입 실패를 줄일 수 있는지 확인. <b>효과는 아직 검증 안 됨</b>`]) : "";
     return `<figure class="card story" id="home-story-card">
       <figcaption><span class="cq">한 장 요약: 겨울 난방 점검을 시즌 전과 시즌 중에 돕는 두 제안</span></figcaption>
-      <p class="lead">대상 사용자: 뉴욕시 주택보존개발국(HPD) 난방 점검팀, 311 안내. 세입자 단체에는 필지 목록이 아니라 세입자 권리 안내와 지역 집계만 줍니다. 두 해(2024-11 ~ 2026-10) 311 자료로 확인했고, 기준 연도 선택과 관계없이 같습니다.</p>
+      <p class="lead"><b>필지</b>는 건물이 선 땅 한 구획으로, 보통 건물 한 채입니다(큰 단지는 여러 동). 대상 사용자: 뉴욕시 주택보존개발국(HPD) 난방 점검팀, 311 안내. 세입자 단체에는 필지 목록이 아니라 세입자 권리 안내와 지역 집계만 줍니다. 두 해(2024-11 ~ 2026-10) 311 자료로 확인했고, 기준 연도 선택과 관계없이 같습니다.</p>
       <div class="story-grid">${["", ...COLS].map(c => `<div class="sh">${c}</div>`).join("")}${r1}${r2}</div>
       <p class="flow"><b>두 시범 합계 (가정)</b>: 가장 바쁜 11~12월에 점검관 약 7~14명(HPD 점검관(2024년 396명)의 1.8~3.5%, 밤 점검을 섞으면 6~12명) + 전화 담당 2~3명. 위반 후속 재점검(약 1명)과 처음 신고 안내(문자·이메일이면 거의 0, 전화면 1명)를 포함합니다. 네 가지 무작위 배정(제안 1 건물주 묶음, 위반 후속, 제안 2 주소, 처음 신고 안내)이 겹치면: 제안 1 시범 필지는 다른 배정에서 빼고, 「반복 필지」 표시는 제안 1 처치군에만 붙이고, 위반 후속과 제안 2가 겹치면 먼저 배정된 쪽을 유지하고, 처음 신고 안내와 제안 2는 서로 독립으로 둡니다. 제안 1은 11~1월(2차 점검은 2월 첫째 주까지), 제안 2는 10~5월(2월 초에 가장 몰림). 확대 판단: 시즌 끝에 미리 정한 지표(제안 1은 신고일과 실내 온도가 같은 방향, 제안 2는 30일째 복구 확인 +5%p)를 넘으면 다음 시즌 확대, 일반 신고 첫 점검이 늦어지면 중단.</p>
       <p class="flow"><b>시즌 전</b> 반복 필지 목록·통지 → <b>겨울</b> 예약 맞춤 점검 → <b>시즌 중</b> 출입 실패 신고 확인 전화·예약 재방문. 둘 다 HPD 난방 점검 한 가지 업무라 함께 시범할 수 있습니다(대상은 겹치지 않게).</p>
@@ -582,7 +704,7 @@
     }
     // 4. heat concentrated in a few buildings
     cards.push(card("24%", "", "건물 1%에서 난방 신고의 4분의 1", "난방 신고가 들어온 필지(건물이 선 땅) 중 상위 1%에서 난방 신고의 약 24%가 나왔습니다. 같은 곳이 다음 겨울에도 다시 나옵니다.",
-      sbars([{ label: "필지 중 비중", value: 1, text: "1%" }, { label: "난방 신고 중 비중", value: 24, text: "약 24%", hl: true }], 100),
+      sbars([{ label: "건물 부지(필지) 중 비중", value: 1, text: "1%" }, { label: "난방 신고 중 비중", value: 24, text: "약 24%", hl: true }], 100),
       `<button class="gobtn" data-jump="proposal|fold-prop1">이 문제를 푸는 제안 1 →</button>`, "건물 분석 · 제안 1"));
     // 5. inspectors could not get in
     const NAc = PD.no_access && PD.no_access.scale && PD.no_access.scale.cur;
@@ -649,8 +771,8 @@
       <div class="kpis">
         <div class="kpi"><div class="lab">기간</div><div class="val">${YR.span}</div><div class="sub">접수 ${esc(o.created_min.slice(0, 16))} ~ ${esc(o.created_max.slice(0, 16))}. ${YR.partial_edges ? "첫날·마지막 날은 일부 시간만 들어 있음" : `올해와 맞추려고 하루 평균은 ${YR.first_full.slice(5)} ~ ${YR.last_full.slice(5)}만 사용`}</div></div>
         <div class="kpi"><div class="lab">기본 분석 대상 신고 ${help("base")}</div><div class="val">${fmtN(o.rows_base)}<small>건</small></div><div class="sub">전체 ${fmtN(o.rows_all)}건 중 중복 의심 ${fmtN(o.system_duplicates_excluded)}건 제외</div></div>
-        <div class="kpi"><div class="lab">분석 자료와 검증 자료</div><div class="val" style="font-size:20px">분석 1년 + 검증 1년</div><div class="sub"><b>분석</b>: 올해 2025-11 ~ 2026-10. 발견과 제안은 모두 이 1년으로 찾았습니다. <b>검증</b>: 지난해 2024-11 ~ 2025-10. 같은 방식으로 다시 계산해 같은 결론이 나오는지만 확인했습니다</div></div>
-        <div class="kpi"><div class="lab">이 숫자는 무엇인가</div><div class="val" style="font-size:20px">신고 기록</div><div class="sub">사건 수·문제의 양·심각도가 아니라 311에 <b>접수된 기록</b>입니다</div></div>
+        <div class="kpi"><div class="lab">분석 자료와 검증 자료</div><div class="val" style="font-size:var(--fs-xl)">분석 1년 + 검증 1년</div><div class="sub"><b>분석</b>: 올해 2025-11 ~ 2026-10. 발견과 제안은 모두 이 1년으로 찾았습니다. <b>검증</b>: 지난해 2024-11 ~ 2025-10. 같은 방식으로 다시 계산해 같은 결론이 나오는지만 확인했습니다</div></div>
+        <div class="kpi"><div class="lab">이 숫자는 무엇인가</div><div class="val" style="font-size:var(--fs-xl)">신고 기록</div><div class="sub">사건 수·문제의 양·심각도가 아니라 311에 <b>접수된 기록</b>입니다</div></div>
       </div>
       ${details("화면마다 계산 대상 건수가 다릅니다", table(["무엇을 계산하나", "대상", "건수"], [
         ["신고 수·비중 (자치구)", "자치구가 있는 신고", fmtN(o.rows_base - sum(C.filter(x => x[1] === UNK)))],
@@ -770,10 +892,10 @@
       const x0 = 20, x1 = 100, maxY = Math.max(...ks.map(k => val[k])), Wd = 520, Hh = 220, L = 50, Bm = 32, T0 = 10;
       const X = x => L + (x - x0) / (x1 - x0) * (Wd - L - 10), Yp = y => T0 + (Hh - T0 - Bm) * (1 - y / (maxY || 1));
       let sc = `<line x1="${L}" x2="${Wd - 10}" y1="${Hh - Bm}" y2="${Hh - Bm}" stroke="var(--grid)"/>`;
-      [20, 40, 60, 80, 100].forEach(t => { sc += `<text x="${X(t)}" y="${Hh - Bm + 16}" font-size="11" text-anchor="middle" fill="var(--muted)">${t}%</text>`; });
-      sc += `<text x="${(L + Wd) / 2}" y="${Hh - 4}" font-size="11" text-anchor="middle" fill="var(--muted)">임차 가구 비율 (2020)</text>`;
-      [0, 0.5, 1].forEach(f => { const v = maxY * f; sc += `<line x1="${L}" x2="${Wd - 10}" y1="${Yp(v).toFixed(1)}" y2="${Yp(v).toFixed(1)}" stroke="var(--grid)" stroke-dasharray="${f ? "3 3" : ""}"/><text x="${L - 6}" y="${(Yp(v) + 4).toFixed(1)}" font-size="11" text-anchor="end" fill="var(--muted)">${fmtV(v)}</text>`; });
-      sc += `<text x="12" y="${T0 + 4}" font-size="11" fill="var(--muted)">↑ 지도 값</text>`;
+      [20, 40, 60, 80, 100].forEach(t => { sc += `<text x="${X(t)}" y="${Hh - Bm + 16}" font-size="12" text-anchor="middle" fill="var(--muted)">${t}%</text>`; });
+      sc += `<text x="${(L + Wd) / 2}" y="${Hh - 4}" font-size="12" text-anchor="middle" fill="var(--muted)">임차 가구 비율 (2020)</text>`;
+      [0, 0.5, 1].forEach(f => { const v = maxY * f; sc += `<line x1="${L}" x2="${Wd - 10}" y1="${Yp(v).toFixed(1)}" y2="${Yp(v).toFixed(1)}" stroke="var(--grid)" stroke-dasharray="${f ? "3 3" : ""}"/><text x="${L - 6}" y="${(Yp(v) + 4).toFixed(1)}" font-size="12" text-anchor="end" fill="var(--muted)">${fmtV(v)}</text>`; });
+      sc += `<text x="12" y="${T0 + 4}" font-size="12" fill="var(--muted)">↑ 지도 값</text>`;
       ks.forEach(k => { const sel = st.cd >= 0 && CBS[st.cd] === k; sc += `<circle cx="${X(CEN[k].renter_pct).toFixed(1)}" cy="${Yp(val[k]).toFixed(1)}" r="${sel ? 6 : 4}" fill="${BCOL[k.slice(3)] || GRAY}" fill-opacity="0.8" stroke="${sel ? "#141413" : "#fff"}" data-setcd="${CBS.indexOf(k)}" data-tip="${esc(`<b>${lab(k)}</b><br>임차 ${CEN[k].renter_pct}% · ${fmtV(val[k])} ${unit}`)}"/>`; });
       pair = details(`임차 가구 비율과 함께 보기 (순위 상관 ${rho == null ? "-" : rho.toFixed(2)})`,
         legend(KB.map(b => [BCOL[B[b]], bLabel(b)])) + `<svg class="chart" viewBox="0 0 ${Wd} ${Hh}" role="img" aria-label="임차 가구 비율과 지도 값">${sc}</svg>` +
@@ -785,7 +907,7 @@
       meta: meta(esc(unit), "다섯 구간(같은 수의 지역씩)", `${MAP_M === "renter" ? "2020년 인구조사 (위 조건 미적용)" : MAP_M === "heat" ? `${YR.label} 1년 고정값 · 위 유형·기관·기간·집중 주소 조건 미적용 · PLUTO 커뮤니티 디스트릭트 기준` : `${YR.label} · ${st.m >= 0 ? mLabel(st.m) : "전체 기간"}${st.x ? " · 집중 주소 제외" : ""} · 311 신고의 세부 지역 값 기준`}`),
       body: sel + legendHtml + `<svg class="chart cdmap" viewBox="0 0 ${vw} ${vh}" role="img" aria-label="세부 지역 지도">${svg}</svg>` +
         details("59곳 값 모두 보기 (높은 순)", table(["세부 지역", "값", "임차 가구", "2020 인구"], ranked.map(k => ({ cls: st.cd >= 0 && CBS[st.cd] === k ? "hlrow" : "", attr: ` data-setcd="${CBS.indexOf(k)}"`, cells: [esc(lab(k)), fmtV(val[k]), `${CEN[k] ? CEN[k].renter_pct : "-"}%`, CEN[k] ? fmtN(CEN[k].pop) : "-"] })), { num: [1, 2, 3] })) + pair,
-      read: ranked.length ? `${T.f}가장 높은 곳은 ${ranked.slice(0, 3).map(k => `${lab(k)}(${fmtV(val[k])})`).join(", ")}, 가장 낮은 곳은 ${ranked.slice(-2).reverse().map(k => `${lab(k)}(${fmtV(val[k])})`).join(", ")}입니다. ${T.w}색은 순위에 따른 구간이라 차이의 크기를 그대로 나타내지 않습니다. 지역 평가나 순위 매김이 아닙니다.` : "",
+      read: ranked.length ? `${T.f}「${esc((OPTS.find(o => o[0] === MAP_M) || [0, unit])[1])}」이 가장 높은 곳은 ${ranked.slice(0, 3).map(k => `${lab(k)}(${fmtV(val[k])})`).join(", ")}, 가장 낮은 곳은 ${ranked.slice(-2).reverse().map(k => `${lab(k)}(${fmtV(val[k])})`).join(", ")}입니다. ${T.w}색은 순위에 따른 구간이라 차이의 크기를 그대로 나타내지 않습니다. 지역 평가나 순위 매김이 아닙니다.` : "",
       more: `경계: 뉴욕시 도시계획국(DCP) 커뮤니티 디스트릭트(NYC Open Data 5crt-au7u), 화면용으로 단순화. 인구·임차 가구: 2020년 인구조사(DHC, 전수) DCP 집계. 311 신고는 자료의 커뮤니티 보드 값으로 나눴고 좌표로 다시 배정하지 않았습니다(표준 59곳에 연결된 신고만). 공원·공항 같은 공동 관리 구역(JIA)은 회색. 자세한 인구 대비 분석: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=population_report" target="_blank" rel="noopener">인구 대비 보고서</a>` });
   }
   function renderWhere() {
@@ -802,13 +924,18 @@
     else {
       let ps = [...reg.entries()].sort((x, y) => y[1] - x[1]).slice(0, 12).map(x => x[0]);
       if (st.p >= 0 && !ps.includes(st.p) && reg.has(st.p)) ps.push(st.p);
-      const items = ps.map(p => {
+      // 2026-12-01 focus rule: only the bars worth reading first are strong blue (selected type = orange;
+      // with a comparison region, types at x1.2 or more of it; otherwise the top 3); the rest are soft blue.
+      const items = ps.map((p, rank) => {
         const n = reg.get(p) || 0, s = n / N * 100, c = cmp ? (cmp.get(p) || 0) / NC * 100 : null, lq = cmp && c > 0 ? s / c : null;
         return { label: pShort(p), value: s, valueText: `${s.toFixed(1)}% (${fmtN(n)}건)${lq ? ` · ${lqTxt(lq)}` : ""}`, valueShort: `${s.toFixed(1)}%${lq ? ` ${lqTxt(lq)}` : ""}`, value2: c, value2Text: c != null ? `${c.toFixed(1)}%` : "",
-          hl: p === st.p, color: p === st.p ? "var(--s2)" : null, attr: ` data-setp="${p}"`,
+          hl: p === st.p, color: p === st.p ? "var(--s2)" : st.p >= 0 ? "var(--s1-soft)" : (cmp ? lq >= 1.2 : rank < 3) ? "var(--s1)" : "var(--s1-soft)", attr: ` data-setp="${p}"`,
           tip: `<b>${esc(pLabel(p))}</b><br>${esc(R.name)}: ${fmtN(n)}건 = 이 지역 신고의 ${s.toFixed(1)}%` + (cmp ? `<br>${esc(R.cmpName)}: ${c.toFixed(1)}%<br>전체보다 비중이 ${lqTxt(lq)}` : "") + "<br><small>누르면 이 유형을 선택</small>" };
       });
-      body1 = (cmp ? legend([["var(--s1)", `${esc(R.name)} 안에서의 비중`], ["#c9c8c3", `${esc(R.cmpName)}의 비중`]]) : "") +
+      const lgMain = st.p >= 0 ? [["var(--s2)", "선택한 유형"], ["var(--s1-soft)", "그 밖의 유형"]]
+        : cmp ? [["var(--s1)", `${esc(R.cmpName)}보다 비중 1.2배 이상`], ["var(--s1-soft)", "그 밖의 유형"]]
+        : [["var(--s1)", "가장 많은 3개 유형"], ["var(--s1-soft)", "그 밖의 유형"]];
+      body1 = legend(cmp ? lgMain.concat([["#c9c8c3", `${esc(R.cmpName)}의 비중`]]) : lgMain) + (st.p < 0 ? `<p class="note legendnote">진한 색은 먼저 읽을 곳을 표시한 것이며, 좋고 나쁨의 평가가 아닙니다.</p>` : "") +
         hbars(items, { series: cmp ? [{ key: "value", color: "var(--s1)" }, { key: "value2", color: "#c9c8c3" }] : [{ key: "value", color: "var(--s1)" }], w: wOf("where-body") - 40, labelW: 170, valW: 190, aria: "지역 안의 유형 비중" });
     }
     const c1 = card({ id: "where-c1", q: `${esc(R.name)}에서는 어떤 신고가 많나요?`,
@@ -921,7 +1048,7 @@
       body: (PREV ? "" : `<label class="tgl"><input type="checkbox" id="ws-merge"${MERGE_WS ? " checked" : ""}> 상수도·하수의 이름 변경(2026-07-29) 전후를 합쳐 보기 <small>(기본으로 켜짐, 이 표에서만, 확인되지 않은 대응. 끄면 원래 유형 이름대로)</small></label>`) +
         legend([["rgb(42,120,214)", "1년 평균보다 낮음"], ["#f3f3f0", "1년 평균과 같음"], ["rgb(227,73,72)", "1년 평균보다 높음 (색은 0.25~4배로 제한)"]]) + h +
         (topList ? `<h4 class="minih">달마다 가장 두드러진 유형 (200건 이상, 그 달 비중 1% 이상, 1년 대비 1.5배 이상)</h4><ul class="cand">${topList}</ul>` : ""),
-      read: `${T.f}구성이 1년 평균과 가장 다른 달은 ${mLabel(dmax)}(D ${(D[dmax] * 100).toFixed(0)}%), 가장 비슷한 달은 ${mLabel(dmin)}(${(D[dmin] * 100).toFixed(0)}%)입니다. ` +
+      read: `${T.f}구성이 1년 평균과 가장 다른 달은 ${mLabel(dmax)}(구성 차이 ${(D[dmax] * 100).toFixed(0)}%), 가장 비슷한 달은 ${mLabel(dmin)}(${(D[dmin] * 100).toFixed(0)}%)입니다. ` +
         `${T.w}구성비는 합이 100%라서 한 유형이 늘면 다른 유형의 비중은 자동으로 줄어듭니다(비중이 줄었다고 건수가 준 것은 아님). 특정 달에 크게 튄 칸은 한 주소나 특정 날 때문일 수 있으니 아래 일별 그래프와 3번 화면에서 확인하세요. 위쪽 「기준 연도」로 다른 해의 같은 표를 볼 수 있지만, 두 해만으로 매년 반복되는 계절성이라고 단정할 수는 없습니다.`,
       more: (PREV ? "<b>지난해에는</b> 상수도·하수·유해 물질의 이름 변경이 없었습니다(옛 이름이 1년 내내 쓰임, reports/revalidation_report.md 5절). 그래서 합쳐 보기 체크 상자를 두지 않았습니다. 아래 설명은 올해 자료에 대한 것입니다.<br>" : "") + `<b>분류 변경으로 보이는 점</b>: 환경보호국(DEP)의 「상수도(Water System)」와 「하수(Sewer)」는 2026-07-29에 신고가 끝나고, 같은 내용(소화전, 누수, 탁한 물 등)이 「상수도 유지보수(Water Maintenance)」·「하수 유지보수(Sewer Maintenance)」로 이어집니다. 그래서 8~10월의 「유지보수」 비중이 높게 나오는 것은 민원 변화가 아니라 이름 변경의 영향입니다. 이 표에서는 기본으로 두 이름을 합쳐 보여 주고, 위 체크 상자를 끄면 원래 유형대로 봅니다. 공식 공지로 확인한 대응은 아닙니다. 다른 화면과 원자료는 바뀌지 않습니다.<br>` +
         `구성 차이 D = 0.5 × 합계(|그 달 유형 비중 − 1년 유형 비중|), 모든 유형 사용. 자세한 내용: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=monthly_composition_report" target="_blank" rel="noopener">월별 구성 보고서</a>` +
@@ -954,8 +1081,8 @@
     const X = i => L + (i + 0.5) / n * pw, Y = v => Tp + ph - tr(v) / maxY * ph;
     let svg = "";
     G.related.forEach(e => D.windows[e].forEach((f, i) => { if (f) svg += `<rect x="${(X(i) - pw / n / 2).toFixed(1)}" y="${Tp}" width="${(pw / n + 0.4).toFixed(1)}" height="${ph}" fill="${WX_COL[e]}" opacity="0.75"/>`; }));
-    [1, 10, 100, 1000, 10000, 100000].filter(v => tr(v) <= maxY).forEach(v => { svg += `<line x1="${L}" x2="${Wd - Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v >= 10000 ? v / 10000 + "만" : v >= 1000 ? v / 1000 + "천" : v}</text>`; });
-    D.date.forEach((d, i) => { if (d.slice(8) === "01" || i === 0) svg += `<text x="${X(i)}" y="${H - 8}" font-size="11" fill="var(--muted)" text-anchor="middle">${+d.slice(5, 7)}월</text>`; });
+    [1, 10, 100, 1000, 10000, 100000].filter(v => tr(v) <= maxY).forEach(v => { svg += `<line x1="${L}" x2="${Wd - Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="var(--muted)">${v >= 10000 ? v / 10000 + "만" : v >= 1000 ? v / 1000 + "천" : v}</text>`; });
+    D.date.forEach((d, i) => { if (d.slice(8) === "01" || i === 0) svg += `<text x="${X(i)}" y="${H - 8}" font-size="12" fill="var(--muted)" text-anchor="middle">${+d.slice(5, 7)}월</text>`; });
     const path = arr => arr.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v || 0).toFixed(1)}`).join("");
     svg += `<path d="${path(usual)}" fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4 3"/><path d="${path(cnt)}" fill="none" stroke="var(--s1)" stroke-width="1.6"/>`;
     D.date.forEach((d, i) => { const evs = Object.keys(EV).filter(e => D.events[e][i]).map(evLab);
@@ -1161,8 +1288,6 @@
     const ms = monthly("sel"), ma = monthly("all");
     const avg = arr => { const f = arr.reduce((t, x) => t + x.full, 0), d = arr.reduce((t, x) => t + x.days, 0); return d ? f / d : 0; };
     const as = avg(ms), aa = avg(ma);
-    const items = ms.map((x, i) => ({ label: mShort(i), value: x.v, valueText: x.v < 10 ? x.v.toFixed(1) : fmtN(x.v), color: st.m < 0 || st.m === i ? "var(--s1)" : "var(--dim)",
-      tip: `<b>${mLabel(i)}</b><br>하루 평균 ${x.v < 10 ? x.v.toFixed(2) : fmtN(x.v)}건 = ${fmtN(x.full)}건 ÷ ${x.days}일` }));
     const idxSel = ms.map(x => as ? x.v / as * 100 : null), idxAll = ma.map(x => aa ? x.v / aa * 100 : null);
     const peak = ms.reduce((b, x, i) => x.v > ms[b].v ? i : b, 0), low = ms.reduce((b, x, i) => x.v < ms[b].v ? i : b, 0);
     // the other year with the same conditions (matched by name), months aligned Nov..Oct
@@ -1184,12 +1309,18 @@
         lines(lab, [{ name: "지난해", color: "var(--s2)", values: sOld }, { name: "올해", color: "var(--s1)", values: sNew }],
           { w: wOf("when-body") - 40, h: 170, fmtAxis: v => v >= 1000 ? fmtN(v) : v > 0 && v < 10 ? v.toFixed(1) : Math.round(v), tips: i => `<b>${lab[i]}</b><br>지난해 ${fmtN(sOld[i])}건/일 · 올해 ${fmtN(sNew[i])}건/일`, aria: "두 해 월별 하루 평균" }) +
         `<p class="note">두 해 모두 하루 전체가 포함된 날(11-02 ~ 10-30)만 쓰고, 같은 전처리 규칙입니다. 같은 날짜라도 요일 구성이 하루씩 달라 맞추지 않았습니다.</p>`; })();
+    // 2026-12-01: one diverging chart (% above/below this selection's own 1-year daily average) instead of
+    // absolute bars from 0 (every month looked ~equal) plus a separate index line that repeated them.
+    const sameAsAll = idxSel.every((v, i) => v != null && Math.abs(v - idxAll[i]) < 0.05);
+    const dItems = ms.map((x, i) => { const pct = as ? idxSel[i] - 100 : 0;
+      return { label: mShort(i), pct, bold: i === peak || i === low,
+        color: st.m >= 0 ? (st.m === i ? "var(--s2)" : "var(--dim)") : pct >= 0 ? "var(--s1)" : "var(--dim)",
+        tip: `<b>${mLabel(i)}</b><br>하루 평균 ${x.v < 10 ? x.v.toFixed(2) : fmtN(x.v)}건 = ${fmtN(x.full)}건 ÷ ${x.days}일<br>1년 하루 평균(${as < 10 ? as.toFixed(2) : fmtN(as)}건)보다 ${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%` + (sameAsAll ? "" : `<br>전체 신고는 ${idxAll[i] - 100 >= 0 ? "+" : ""}${(idxAll[i] - 100).toFixed(1)}%`) }; });
     const c1 = card({ id: "when-c1", q: "어느 달에 신고가 많았나요?",
-      what: `선택한 대상(${esc(selName)})의 월별 하루 평균 신고 수와, 전체 신고와의 모양 비교입니다.`,
-      meta: meta("건/일 (하루 평균)", "아래 선 그래프: 각 달의 하루 평균 ÷ 전체 기간 하루 평균 × 100 (100 = 평소 수준). 실선 = 선택 대상, 점선 = 전체 신고", `하루 전체가 포함된 날만 (${FULLTXT}) · ${st.x ? "집중 주소 제외" : "집중 주소 포함"}`),
-      body: (as ? vbars(items, { w: wOf("when-body") - 40, labels: true, aria: "월별 하루 평균" }) +
-        lines(M.map((_, i) => mShort(i)), [{ name: "선택", color: "var(--s1)", values: idxSel }, { name: "전체", color: "#8a8984", values: idxAll, dash: true }],
-          { w: wOf("when-body") - 40, h: 170, ref: 100, fmtAxis: v => Math.round(v), tips: i => `<b>${mLabel(i)}</b><br>선택 대상 ${idxSel[i] ? Math.round(idxSel[i]) : "-"} · 전체 ${Math.round(idxAll[i])} (100 = 평소)`, aria: "월별 지수" }) + oyChart
+      what: `선택한 대상(${esc(selName)})의 달마다 하루 평균이 1년 하루 평균보다 몇 % 많거나 적은지 봅니다. 위로 솟은 달이 평소보다 많은 달입니다.`,
+      meta: meta(`% (0 = 1년 하루 평균 ${as < 10 ? as.toFixed(1) : fmtN(as)}건)`, sameAsAll ? "파랑 = 평균보다 많은 달, 회색 = 적은 달" : "막대 = 선택 대상, 점선 = 전체 신고의 같은 값", `하루 전체가 포함된 날만 (${FULLTXT}) · ${st.x ? "집중 주소 제외" : "집중 주소 포함"}`),
+      body: (as ? (sameAsAll ? "" : legend([["var(--s1)", `${esc(selName)} (평균보다 많음)`], ["var(--dim)", "평균보다 적음"], ["var(--ink2)", "전체 신고 (점선)"]])) +
+        devBars(dItems, { w: wOf("when-body") - 40, h: 240, overlay: sameAsAll ? null : idxAll.map(v => v == null ? null : v - 100), aria: "월별 하루 평균의 1년 평균 대비 차이" }) + oyChart
         : emptyBox(NO_DATA)),
       read: as ? `${T.f}가장 많은 달은 ${mLabel(peak)}(하루 ${fmtN(ms[peak].v)}건, 평소의 ${Math.round(idxSel[peak])}%), 가장 적은 달은 ${mLabel(low)}(평소의 ${Math.round(idxSel[low])}%)입니다. ${idxSel[peak] >= 250 ? "한두 달에 크게 몰린 경우 몇몇 주소나 특정 사건의 영향일 수 있으니 3번 화면에서 확인하세요. " : ""}${T.w}두 해 자료만으로는 매년 반복되는 계절성이라고 단정할 수 없습니다.${st.m >= 0 ? " 기간을 한 달로 골라도 이 그래프는 모든 달을 보여 주고 선택한 달을 진하게 표시합니다." : ""}` : "",
       more: BOTH ? "달마다 날 수가 달라 건수 대신 하루 평균으로 비교합니다. 각 해의 첫 달(11월)과 마지막 달(10월)은 하루 전체가 아닌 날을 빼고 계산합니다(지난해 11-01·10-31, 올해 11-01·10-31)." : PREV ? "달마다 날 수가 달라 건수 대신 하루 평균으로 비교합니다. 지난해 자료는 첫날·마지막 날도 하루 전체가 들어 있지만, 올해와 같은 기준으로 비교하려고 2024년 11월 1일과 2025년 10월 31일을 빼서 각각 29일·30일 기준으로 계산했습니다."
@@ -1219,7 +1350,7 @@
         meta: meta("% (하루 전체 = 100%)", "점선 = 전체 신고", `하루 전체가 포함된 날 · ${st.m >= 0 ? mLabel(st.m) : "전체 기간"}`),
         body: hs.some(v => v) ? lines(Array.from({ length: 24 }, (_, h) => `${h}시`), [{ color: "var(--s1)", values: hs }, { color: "#8a8984", values: ha, dash: true }],
           { w: wOf("when-body") - 40, h: 200, fmtAxis: v => v.toFixed(0) + "%", tips: i => `<b>${i}시</b><br>선택 대상 ${(hs[i] || 0).toFixed(1)}% · 전체 ${(ha[i] || 0).toFixed(1)}%`, aria: "시간대" }) : emptyBox(NO_DATA),
-        read: hs.some(v => v) ? `${T.f}가장 많은 시간대는 ${hp}시(${hs[hp].toFixed(1)}%)입니다. 밤 10시~새벽 4시 접수 비중은 ${night.toFixed(1)}%(전체 ${nightA.toFixed(1)}%)입니다.` : "" });
+        read: hs.some(v => v) ? `${T.f}하루 중 ${hp}시대에 신고가 가장 많고, 하루 신고의 ${hs[hp].toFixed(1)}%가 이때 들어옵니다. 밤 10시~새벽 4시 접수 비중은 ${night.toFixed(1)}%(전체 ${nightA.toFixed(1)}%)입니다.` : "" });
     }
     // daily spikes
     let c4;
@@ -1245,7 +1376,7 @@
           tips: k => `<b>${dates[ix[k]]}</b><br>${fmtN(vals[k])}건${(YR.partial_days || []).includes(dates[ix[k]]) ? " (일부 시간만 수집된 날)" : !YR.isFull(dates[ix[k]]) ? " (하루 평균·급증 목록에서 뺀 날)" : ""}`, aria: "일별" }) +
           table(["날짜", "신고 수", "보통의 날 대비", "기간 신고 중 비중"], topd.map(([i, n]) => [dates[i], fmtN(n), med ? `${(n / med).toFixed(1)}배` : "-", pct(n, total)]), { num: [1, 2, 3] }) +
           spikeClues(topd.map(([i]) => dates[i])) : emptyBox(NO_DATA),
-        read: total ? `${T.f}가장 많은 날 하루가 이 기간 신고의 ${pct(topd[0][1], total)}입니다. 하루가 큰 몫을 차지하면 「특정 날의 급증」, 막대가 여러 달 고르게 높으면 「이어지는 패턴」입니다. ${T.w}아래 「그날 무슨 일이 있었나요?」 표는 같은 날의 날씨·휴일·행사를 나란히 보여 줄 뿐이며, 급증의 원인을 확인한 것은 아닙니다.` : "",
+        read: total ? `${T.f}신고가 가장 많았던 하루가 이 기간 신고의 ${pct(topd[0][1], total)}를 차지합니다. 하루가 큰 몫을 차지하면 「특정 날의 급증」, 막대가 여러 달 고르게 높으면 「이어지는 패턴」입니다. ${T.w}아래 「그날 무슨 일이 있었나요?」 표는 같은 날의 날씨·휴일·행사를 나란히 보여 줄 뿐이며, 급증의 원인을 확인한 것은 아닙니다.` : "",
         more: `보통의 날 = 하루 전체가 포함된 날들의 하루 신고 수 중앙값. 급증 목록에는 하루 전체가 포함된 날(${FULLTXT})만 씁니다.${BOTH ? " 2025-10-31(지난해 마지막 날)과 2025-11-01(올해 파일은 21:09부터)도 각 해 기준에 따라 뺐습니다." : ""}` });
     }
     $("when-body").innerHTML = c1 + yoyCard() + monthCompCard([R.name, st.a >= 0 ? aName(st.a) : ""].filter(Boolean).join(" · ") + (st.x ? " · 집중 주소 제외" : "")) + c2 + (c3 || "") + c4 + weatherCard();
@@ -1463,7 +1594,7 @@
       what: `현재 조건(${esc(selName)})에서 신고가 가장 많은 주소 10곳입니다. 주소 = 자치구 + 공백·대소문자만 통일한 주소 문자열.`,
       meta: meta("건, %", "같은 날·장소·유형 묶음 수(주황): 하루에 같은 곳에서 여러 번 들어온 신고를 하나로 본 수", `나누는 기준(분모) = 현재 조건 신고 ${fmtN(N)}건 (주소 없는 ${fmtN(noAddr)}건 포함)`),
       body: kpis + body1,
-      read: list && list.length ? `${T.f}상위 10곳이 ${pct(t10, N)}입니다. ${share10 >= 0.2 ? "몇몇 장소의 반복이 이 조건의 결과를 크게 좌우할 수 있습니다." : "대부분의 신고는 여러 주소에 흩어져 있습니다."} 신고가 있던 날이 많으면 여러 날에 걸친 반복, 적으면 특정 기간에 몰린 신고입니다. ${T.w}신고가 많다는 사실만으로 특정 주민의 행동, 자동 신고, 허위 신고, 실제 문제의 크기를 판단할 수 없습니다.` : "",
+      read: list && list.length ? `${T.f}신고가 가장 많은 주소 10곳이 이 조건 신고의 ${pct(t10, N)}를 차지합니다. ${share10 >= 0.2 ? "몇몇 장소의 반복이 이 조건의 결과를 크게 좌우할 수 있습니다." : "대부분의 신고는 여러 주소에 흩어져 있습니다."} 신고가 있던 날이 많으면 여러 날에 걸친 반복, 적으면 특정 기간에 몰린 신고입니다. ${T.w}신고가 많다는 사실만으로 특정 주민의 행동, 자동 신고, 허위 신고, 실제 문제의 크기를 판단할 수 없습니다.` : "",
       more: "주소 또는 자치구가 없는 신고는 순위에서 빠지고, 이런 신고를 한 장소로 묶지 않습니다. 약어(ST/STREET)가 다르면 다른 주소로 셉니다. 묶음 = 같은 접수일·자치구·주소 비교 키·유형·세부 유형의 신고(데이터의 incident_group_id). 주소가 없으면 각각 1묶음입니다.",
       next: goBtn("when", "이 조건의 날짜별 변화 보기") });
     // include / exclude focus address by borough
@@ -1478,7 +1609,7 @@
       body: bi.length ? legend([["var(--s1)", "포함"], ["var(--s2)", "제외"]]) + hbars(bi.map(i => ({ label: bLabel(i), value: inc[i], value2: exc[i], hl: i === FOCUS_B && changed,
         valueText: `${fmtN(inc[i])} (${rkI[i]}위)`, value2Text: `${fmtN(exc[i])} (${rkE[i]}위)`, valueShort: fmtN(inc[i]), value2Short: fmtN(exc[i]), tip: `<b>${esc(bLabel(i))}</b><br>포함 ${fmtN(inc[i])} · 제외 ${fmtN(exc[i])}<br>감소 ${pct(inc[i] - exc[i], inc[i])}` })),
         { series: [{ key: "value", color: "var(--s1)" }, { key: "value2", color: "var(--s2)" }], w: wOf("places-body") - 40, labelW: 120, valW: 130, aria: "포함 제외" }) : emptyBox(NO_DATA),
-      read: changed ? `${T.f}이 주소를 빼면 브롱크스가 ${fmtN(inc[FOCUS_B])} → ${fmtN(exc[FOCUS_B])}건(${pct(inc[FOCUS_B] - exc[FOCUS_B], inc[FOCUS_B])} 감소)${rkI[FOCUS_B] !== rkE[FOCUS_B] ? `, 순위 ${rkI[FOCUS_B]}위 → ${rkE[FOCUS_B]}위` : ""}입니다. ${T.w}빼고 본 결과가 정답이라는 뜻은 아닙니다. 그 신고도 실제로 접수된 기록입니다.`
+      read: changed ? `${T.f}신고가 가장 많은 한 주소를 빼면 브롱크스 신고가 ${fmtN(inc[FOCUS_B])} → ${fmtN(exc[FOCUS_B])}건으로 ${pct(inc[FOCUS_B] - exc[FOCUS_B], inc[FOCUS_B])} 줄어듭니다${rkI[FOCUS_B] !== rkE[FOCUS_B] ? `(자치구 순위 ${rkI[FOCUS_B]}위 → ${rkE[FOCUS_B]}위)` : ""}. ${T.w}빼고 본 결과가 정답이라는 뜻은 아닙니다. 그 신고도 실제로 접수된 기록입니다.`
         : `${T.f}현재 조건에는 이 주소의 신고가 없어 결과가 같습니다. 이 주소는 주로 주거 소음${PREV || BOTH ? "" : "(2025-11 ~ 2026-04)"}에 해당합니다.` });
     // fixed reference: repeat at house-numbered addresses
     if (!X.repeat) { $("places-body").innerHTML = c1 + c2 + cmpCard("repeat") + poiCard() + repeatProfileCard() + nychaCard() + buildingCard(); return; }
@@ -1522,7 +1653,16 @@
     return card({ id: "time-c6", cls: "fixed", q: "신고가 몰리면 종료 기록이 늦어지나요?",
       what: `<span class="fixtag">위 조건과 관계없는 전체 결과 (4개 업무)</span> 같은 자치구·같은 업무에서 접수 직전 7일의 신고가 <b>평소(직전 28일의 보통 수준)의 2배 이상</b>이었을 때 접수된 신고를 평소 신고와 비교합니다. 자치구·세부 유형·접수 월이 같은 신고끼리 맞춘 값입니다 ${help("matched")}.`,
       meta: meta("%, %p", "신고 몰림 vs 평소 (비슷한 조건끼리 비교)", `포트홀·난방·온수·손상된 나무·소화전 · ${PREV ? "2024-12-06 ~ 2025-10-31" : "2025-12-06 ~ 2026-10-31"} 접수 · 관찰 마감 ${YR.obs} 가정`),
-      body: table(["업무", "이 기간 안에 종료 기록 없음", "몰림", "평소", "차이", "기준을 바꾼 범위", "판정"], rows, { num: [2, 3, 4, 5] }) +
+      body: (() => { // 2026-12-01: the matched difference (surge - normal) with the range it moved through under the 4 other checks
+          const eItems = [];
+          order.forEach(g => ["open7", "open30"].forEach(mt => { const a = SG.assessment.find(r => r.group === g && r.metric === mt && r.compare === "surge vs normal"); if (!a) return;
+            eItems.push({ label: `${a.label} · ${mt === "open7" ? "7일" : "30일"}`, v: a.diff_main, lo: a.diff_min, hi: a.diff_max, hl: g === sel,
+              color: a.status === "유지" ? "var(--s1)" : a.status === "방향만 유지" ? "var(--s1-soft)" : "var(--dim)",
+              side: `${pp(a.diff_main)} · ${a.status}`, sideShort: pp(a.diff_main),
+              tip: `<b>${esc(a.label)} · ${mt === "open7" ? "7일" : "30일"} 안에 종료 기록 없음</b><br>몰림 ${pc(a.adj_t)} · 평소 ${pc(a.adj_r)}<br>차이 ${pp(a.diff_main)} (기준을 바꾼 범위 ${pp(a.diff_min)} ~ ${pp(a.diff_max)})<br>${esc(a.status)}` }); }));
+          return legend([["var(--s1);border-radius:50%", "기준을 바꿔도 크기까지 유지"], ["var(--s1-soft);border-radius:50%", "방향만 유지"], ["var(--dim);border-radius:50%", "기준에 따라 방향이 바뀜"], ["rgba(42,120,214,0.3)", "기준을 바꾼 범위 (신뢰구간 아님)"]]) + `<p class="note legendnote">「기준을 바꾼 범위」는 분석 기준(비교 기간, 중복 기록 처리 등. 「자세한 기준 보기」 참고)을 바꿔 다시 계산했을 때 값이 움직인 폭입니다. 통계적 신뢰구간이 아닙니다.</p>` +
+            rangePlot(eItems, { w: wOf("time-body") - 40, fmt: v => v === 0 ? (W < 560 ? "0" : "0 차이 없음") : `${v > 0 ? "+" : ""}${+v.toFixed(1)}%p`, leftText: "← 몰릴 때 오히려 빨리 종료", rightText: "몰릴 때 더 늦게 종료 →", leftShort: "← 빨라짐", rightShort: "늦어짐 →", aria: "업무별 신고 몰림 때와 평소의 종료 지연 차이" }); })() +
+        details("표로 보기 (정확한 값)", table(["업무", "이 기간 안에 종료 기록 없음", "몰림", "평소", "차이", "기준을 바꾼 범위", "판정"], rows, { num: [2, 3, 4, 5] })) +
         details("신고가 몰렸을 때 종료 문구 비중의 차이 (몰림 − 평소)", wt + `<p class="note">종료된 신고 중 각 문구로 종료 처리된 비율의 차이(비슷한 조건끼리 비교). 「-」는 그 업무에서 쓰이지 않는 문구입니다.</p>`) +
         details("단순 비교 (계절·세부 유형이 섞인 값)", pt),
       read: CURTXT(`${T.f}소화전은 신고가 몰릴 때 조금 늦어졌고(+3%p), 손상된 나무는 오히려 빨리 종료 처리됐습니다(-7%p). 난방·온수도 늦어 보이지만(+4%p), 2026-01-24부터 HPD가 일부 난방 신고를 「조건이 아직 남아 있음」으로 종료하지 않고 남겨 두는 기록이 다시 많아진 시기와 겹친 것이어서, 그 기록을 빼면 +1%p 안팎으로 줄어듭니다. 포트홀은 기준에 따라 방향이 바뀌어 판단을 보류합니다. 소화전은 단순 비교로는 몰릴 때 빨리 종료 처리된 것처럼 보이지만, 즉시 종료되는 긴급 신고가 몰린 영향입니다. 난방은 몰릴 때 「중복」 종료이 약 8%p 늘었습니다.`) + ` ${T.w}여기서 업무량은 접수량이며 기관의 인력·출동 기록은 없습니다. 신고가 몰린 때는 날씨·업무 난도도 함께 바뀌므로 원인으로 읽지 마세요.`,
@@ -1547,8 +1687,15 @@
           // corrected 2026-11-28: the 'access / check failed' group mixes in an ambiguous HPD wording (see proposal 2)
           const t = (y, c) => (NA.timing.find(r => r.year === y && r.rcat === c) || {}).within_7d, m = k => (NA.matched.find(r => r.year === k) || {}).request_7d;
           return `<div class="callout">${T.f}<b>난방·온수</b>: HPD가 「들어가지 못해 종료」라고 명시한 종료 뒤 7일 안 재접수는 <b>${f1(t("2025-11 ~ 2026-10", "출입 실패(명시)"))}</b>, 「복구 확인·위반 발부」 뒤 ${f1(t("2025-11 ~ 2026-10", "조치·위반 발부 기록"))}입니다(올해). 같은 조건으로 맞춰도 지난해 ${m("prev")}%p, 올해 ${m("cur")}%p로 <b>오히려 적습니다</b>. 처음에는 결과가 적히지 않은 「점검을 했거나 시도했다」 문구까지 출입 실패로 세어 「출입 실패 뒤 더 빨리 재접수」라고 했다가 철회했습니다. 아래 표는 그 문구를 「점검 (결과 불명)」으로 따로 둔 새 분류입니다. <button class="link" data-setp="${P.indexOf(H)}">난방·온수 종료 문구별 보기 →</button></div>`; })() +
-        table(["유형 (종료 많은 15개)", "종료", "1일", "7일", "30일", "30일 (묶음 단위)"], rows, { num: [1, 2, 3, 4, 5] }) +
-        `<p class="note">행을 누르면 그 유형을 고르고, 종료 문구별 재접수율을 볼 수 있습니다.</p>`;
+        (() => { // 2026-12-01: 30-day re-report rate as bars; the three highest are strong blue
+          const top3 = [...RR.by_type].sort((x, y) => (y.rate_30d || 0) - (x.rate_30d || 0)).slice(0, 3).map(r => r.problem);
+          const items = RR.by_type.map(r => ({ label: pNm(r.problem), value: r.rate_30d || 0, valueText: `30일 ${f1(r.rate_30d)} · 7일 ${f1(r.rate_7d)}`, valueShort: f1(r.rate_30d),
+            color: top3.includes(r.problem) ? "var(--s1)" : "var(--s1-soft)", attr: pIdx(r.problem) >= 0 ? ` data-setp="${pIdx(r.problem)}"` : "",
+            tip: `<b>${esc(pNm(r.problem))}</b><br>종료 ${fmtN(r.closures)}건<br>1일 ${f1(r.rate_1d)} · 7일 ${f1(r.rate_7d)} · 30일 ${f1(r.rate_30d)}<br>묶음 단위 30일 ${f1(r.rate_30d_group)}<br><small>누르면 종료 문구별 보기</small>` }));
+          return `<h4 class="minih">유형별 30일 안 재접수율 (종료 많은 15개 유형 순)</h4>` + legend([["var(--s1)", "가장 높은 3개 유형"], ["var(--s1-soft)", "그 밖의 유형"]]) + `<p class="note legendnote">진한 색은 먼저 읽을 곳을 표시한 것이며, 좋고 나쁨의 평가가 아닙니다.</p>` +
+            hbars(items, { w: wOf("time-body") - 40, labelW: 150, valW: 150, max: 100, aria: "유형별 30일 안 재접수율" }); })() +
+        details("표로 보기 (정확한 값)", table(["유형 (종료 많은 15개)", "종료", "1일", "7일", "30일", "30일 (묶음 단위)"], rows, { num: [1, 2, 3, 4, 5] })) +
+        `<p class="note">막대나 행을 누르면 그 유형을 고르고, 종료 문구별 재접수율을 볼 수 있습니다.</p>`;
       read = CURTXT(`${T.f}종료된 신고의 약 3분의 1이 7일 안에, 절반 가까이가 30일 안에 같은 주소·유형으로 다시 접수됩니다. 소음·난방은 높고 눈·얼음·거리 오염은 낮습니다.`) + ` ${T.w}재접수는 해결 실패가 아닙니다. 같은 건물의 다른 세대, 새로 생긴 문제, 같은 사람의 재신고를 구분할 수 없습니다.`;
     } else {
       q = `${esc(pNm(name))}: 어떻게 종료된 신고 뒤에 다시 신고가 들어오나요?`;
@@ -1565,7 +1712,19 @@
       body = `<div class="kpis">${[["7일 안 재접수", f1(tr.rate_7d), `종료 ${fmtN(tr.n_7d)}건 기준 · 묶음 단위 ${f1(tr.rate_7d_group)}`],
         ["30일 안 재접수", f1(tr.rate_30d), `묶음 단위 ${f1(tr.rate_30d_group)}`],
         ["재접수 절반 시점", all && all.median_days != null ? `${all.median_days.toFixed(1)}일` : "절반 미만", "생존 분석: 추적이 짧은 종료 건도 반영"]].map(([l, v, s2]) => `<div class="kpi"><div class="lab">${l}</div><div class="val">${v}</div><div class="sub">${s2}</div></div>`).join("")}</div>` +
-        table(["종료 문구", "종료", "1일", "7일", "30일", "재접수 절반 시점", "맞춘 비교 30일 (조치 대비)", "판정"], rows, { num: [1, 2, 3, 4, 5, 6] }) +
+        (() => { // 2026-12-01: 30-day rate per closure wording. Grey = the comparison wording; strong blue = a gap that held under every check
+          const items = wr.map(r => { const m = mt[r.rcat];
+            return { label: r.rcat + (name === "HEAT/HOT WATER" && r.rcat === "출입·확인 실패" ? " *" : ""), value: r.rate_30d || 0, valueText: `${f1(r.rate_30d)}${m ? ` (기준 대비 ${m.diff_main > 0 ? "+" : ""}${m.diff_main.toFixed(1)}%p)` : r.rcat === REF ? " (비교 기준)" : ""}`, valueShort: f1(r.rate_30d),
+              hl: r.rcat === REF, color: r.rcat === REF ? "var(--dim)" : m && m.status === "유지" ? "var(--s1)" : "var(--s1-soft)",
+              tip: `<b>${esc(r.rcat)}</b><br>종료 ${fmtN(r.closures)}건<br>1일 ${f1(r.rate_1d)} · 7일 ${f1(r.rate_7d)} · 30일 ${f1(r.rate_30d)}` + (m ? `<br>맞춘 비교(30일, ${REF} 대비): ${m.diff_main > 0 ? "+" : ""}${m.diff_main.toFixed(1)}%p · ${esc(m.status)}` : "") }; });
+          return `<h4 class="minih">종료 문구별 30일 안 재접수율</h4>` + legend([["var(--dim)", `비교 기준 (${REF})`], ["var(--s1)", "맞춘 비교에서도 차이가 유지됨"], ["var(--s1-soft)", "기준에 따라 달라짐"]]) +
+            hbars(items, { w: wOf("time-body") - 40, labelW: 150, valW: 230, max: 100, aria: "종료 문구별 30일 안 재접수율" }) +
+            (() => { // 2026-12-01: this chart's access group is broader than proposal 2's; say so, with proposal 2's own numbers
+              if (name !== "HEAT/HOT WATER") return "";
+              const NA = window.PROPOSAL_DATA && window.PROPOSAL_DATA.no_access, x = NA && NA.timing.find(r => r.year === YR.label && r.rcat === "출입 실패(명시)");
+              const w = wr.find(r => r.rcat === "출입·확인 실패");
+              return x && w ? `<p class="note defnote">* 이 막대의 「출입·확인 실패」는 「들어가지 못해 종료」 외에 「일부만 들어가 확인함」·「대상자를 찾지 못함」·「두 번 조사를 시도함」 같은 문구까지 넣은 <b>넓은 분류</b>입니다(종료 ${fmtN(w.closures)}건). 제안 2는 HPD가 「들어가지 못해 종료」라고 <b>명시한 종료만</b> 세고, 7일을 끝까지 지켜볼 수 있는 ${fmtN(x.n_7d_followable)}건을 분모로 써서 7일 ${f1(x.within_7d)} · 30일 ${f1(x.within_30d)}입니다. 두 값 모두 「조치·위반 발부 기록」보다 낮다는 결론은 같습니다.</p>` : ""; })(); })() +
+        details("표로 보기 (정확한 값)", table(["종료 문구", "종료", "1일", "7일", "30일", "재접수 절반 시점", "맞춘 비교 30일 (조치 대비)", "판정"], rows, { num: [1, 2, 3, 4, 5, 6] })) +
         (name === "HEAT/HOT WATER" ? details("증상별(난방 없음·온수 없음) 30일 재접수율", table(["증상", "종료 문구", "종료", "30일"], RR.heat_symptom.map(r => [esc(r.addl), esc(r.rcat), fmtN(r.closures), f1(r.rate_30d)]), { num: [2, 3] })) : "");
       read = (name === "HEAT/HOT WATER" ? `${T.f}「출입·확인 실패」(들어가지 못해 종료) 뒤에는 같은 조건의 「조치」보다 재접수가 오히려 적습니다. 결과가 적히지 않은 「점검 (결과 불명)」 뒤에는 재접수가 매우 많습니다(이 문구의 뜻은 확인 안 함). ${T.w}난방의 「조치·위반 발부 기록」은 대부분 세입자·전화의 난방 복구 확인입니다. ` + CURTXT(`${T.f}「중복」 종료 뒤 재접수가 가장 많은 것은 이미 여러 세대가 신고 중인 건물이라는 표시로 보입니다.`) + " " : "") +
         `${T.w}종료 문구가 재접수의 원인이라는 뜻이 아닙니다. 어떤 건물·상황에서 그 문구가 나오는지가 함께 작용합니다. 재접수는 해결 실패가 아닙니다.`;
@@ -1584,7 +1743,11 @@
       c5 = card({ id: "time-c5", cls: "fixed", q: `${esc(pNm(name))}: 아직 종료 기록이 없는 신고까지 넣으면 시간이 달라지나요?`,
         what: `<span class="fixtag">유형 조건만 반영</span> 위의 시간 값은 이미 종료 기록이 있는 신고만으로 계산합니다. 아직 종료 기록이 없는 신고까지 넣은 계산(생존 분석) ${help("survival")}은 ${YR.obs}까지 종료 기록이 없던 신고도 「그때까지는 끝나지 않았다」로 넣어 계산합니다.`,
         meta: meta("시간", "종료 건만 vs 아직 종료 기록이 없는 신고까지 넣은 계산", "자치구가 있는 신고 · 이 표의 「종료 건만」은 접수와 같은 시각에 종료 처리된 0시간 기록까지 넣어 계산합니다. 위 KPI의 「절반이 종료 기록에 도달한 시간」은 0시간 기록과 상태·날짜가 맞지 않는 기록을 빼고 계산해 더 길게 나옵니다(예: 도로 상태 KPI 51시간 vs 이 표 36시간, 0시간 종료가 약 14%). 같은 이름이지만 계산 대상이 다릅니다."),
-        body: table(["자치구", "신고", "마감 때 종료 기록 없는 비율", "절반 시점: 종료 건만 (0시간 포함)", "절반 시점: 생존 분석", "90% 시점: 종료 건만", "90% 시점: 생존 분석"], rows, { num: [1, 2, 3, 4, 5, 6] }),
+        body: dumbLog(ck.filter(r => r.problem === name).map(r => ({ label: r.borough === "(전체)" ? "뉴욕시 전체" : (BKO[r.borough] || r.borough), hl: r.borough === "(전체)",
+          a: r.closed_only_p90_h, b: r.km_p90_h, side: `종료 기록 없음 ${r.open_pct.toFixed(1)}%`, sideShort: `${r.open_pct.toFixed(1)}%`,
+          tip: `<b>${esc(r.borough === "(전체)" ? "뉴욕시 전체" : (BKO[r.borough] || r.borough))}</b><br>신고 ${fmtN(r.n)}건 · 마감 때 종료 기록 없음 ${r.open_pct.toFixed(1)}%<br><b>90% 시점: 종료 건만 ${fh(r.closed_only_p90_h)} → 생존 분석 ${fh(r.km_p90_h)}</b><br>절반 시점: 종료 건만 ${fh(r.closed_only_median_h)} → 생존 분석 ${fh(r.km_median_h)}` })),
+          { w: wOf("time-body") - 40, aName: "90% 시점: 종료 건만", bName: "90% 시점: 종료 기록 없는 신고까지 (생존 분석)", aria: "자치구별 두 계산 방법의 90% 시점" }) +
+          details("표로 보기 (정확한 값)", table(["자치구", "신고", "마감 때 종료 기록 없는 비율", "절반 시점: 종료 건만 (0시간 포함)", "절반 시점: 생존 분석", "90% 시점: 종료 건만", "90% 시점: 생존 분석"], rows, { num: [1, 2, 3, 4, 5, 6] })),
         read: `${T.f}${bo ? (bo.spearman >= 0.99 ? "자치구 순서는 두 방법에서 같습니다." : `자치구 순서 상관 ${bo.spearman.toFixed(1)} — 일부 순서가 바뀌지만 가장 오래 걸리는 자치구는 ${bo.slowest_closed === bo.slowest_km ? "같습니다" : "다릅니다"}.`) : ""} 종료 기록이 없는 신고가 많은 유형일수록 「종료 건만」의 값, 특히 90% 시점이 실제보다 짧게 나옵니다.` });
     } else if (!name) {
       const rows = ck.filter(r => r.borough === "(전체)").map(r => ({ attr: pIdx(r.problem) >= 0 ? ` data-setp="${pIdx(r.problem)}"` : "",
@@ -1592,8 +1755,12 @@
       c5 = card({ id: "time-c5", cls: "fixed", q: "아직 종료 기록이 없는 신고까지 넣으면 시간이 달라지나요?",
         what: `<span class="fixtag">위 조건과 관계없는 전체 결과</span> 종료 기록이 있는 신고만으로 계산한 값과, ${YR.obs}까지 종료 기록이 없던 신고도 넣은 계산(생존 분석) ${help("survival")} 값을 비교합니다.`,
         meta: meta("시간", "종료 건만 vs 아직 종료 기록이 없는 신고까지 넣은 계산", "신고가 많은 15개 유형 · 행을 누르면 자치구별 비교"),
-        body: table(["유형", "마감 때 종료 기록 없는 비율", "절반: 종료 건만 (0시간 포함)", "절반: 생존 분석", "90%: 종료 건만", "90%: 생존 분석"], rows, { num: [1, 2, 3, 4, 5] }),
-        read: CURTXT(`${T.f}경찰 출동 유형은 종료 기록이 없는 신고가 거의 없어 차이가 없습니다. 도로 상태·배관·비위생 상태처럼 오래 걸리는 업무는 「종료 건만」의 값이 짧게 나오고, 특히 90% 시점 차이가 큽니다(도로 상태 270 → 625시간). 15개 유형 중 13개는 자치구 순서가 두 방법에서 완전히 같습니다.`) });
+        body: dumbLog(ck.filter(r => r.borough === "(전체)").map(r => ({ label: pNm(r.problem), a: r.closed_only_p90_h, b: r.km_p90_h,
+            side: `종료 기록 없음 ${r.open_pct.toFixed(1)}%`, sideShort: `${r.open_pct.toFixed(1)}%`, attr: pIdx(r.problem) >= 0 ? ` data-setp="${pIdx(r.problem)}"` : "",
+            tip: `<b>${esc(pNm(r.problem))}</b><br>마감 때 종료 기록 없음 ${r.open_pct.toFixed(1)}%<br><b>90% 시점: 종료 건만 ${fh(r.closed_only_p90_h)} → 생존 분석 ${fh(r.km_p90_h)}</b><br>절반 시점: 종료 건만 ${fh(r.closed_only_median_h)} → 생존 분석 ${fh(r.km_median_h)}<br><small>누르면 자치구별 비교</small>` })),
+            { w: wOf("time-body") - 40, aName: "90% 시점: 종료 건만", bName: "90% 시점: 종료 기록 없는 신고까지 (생존 분석)", aria: "유형별 두 계산 방법의 90% 시점" }) +
+          details("표로 보기 (정확한 값)", table(["유형", "마감 때 종료 기록 없는 비율", "절반: 종료 건만 (0시간 포함)", "절반: 생존 분석", "90%: 종료 건만", "90%: 생존 분석"], rows, { num: [1, 2, 3, 4, 5] })),
+        read: CURTXT(`${T.f}도로 상태·배관·비위생 상태처럼 오래 걸리는 업무는 「종료 건만」으로 계산하면 짧게 나오며, 90% 시점은 도로 상태가 270시간에서 625시간으로 늘어납니다. 경찰 출동 유형은 종료 기록이 없는 신고가 거의 없어 차이가 없습니다. 15개 유형 중 13개는 자치구 순서가 두 방법에서 완전히 같습니다.`) });
     }
     return c4 + c5;
   }
@@ -1623,10 +1790,16 @@
     if (st.p < 0) {
       const tops = [...rows.reduce((m, r) => m.set(r[3], (m.get(r[3]) || 0) + r[8]), new Map()).entries()].sort((x, y) => y[1] - x[1]).slice(0, 8);
       const tbl = tops.map(([p, n]) => { const qp = qGet(s.m, s.b, s.a, p, s.x); return { cls: qp && qp[5] < SMALL_N ? "small" : "", attr: ` data-setp="${p}"`, cells: [esc(pShort(p)), fmtN(n), qp ? fmtHtxt(qp[6]) : "-", qp ? fmtHtxt(qp[7]) : "-", qp ? fmtN(qp[5]) : "0"] }; });
+      // 2026-12-01: the same 8 types as a log-scale dot plot (busiest first, not a speed ranking); the table stays folded below
+      const tItems = tops.map(([p, n]) => { const qp = qGet(s.m, s.b, s.a, p, s.x); if (!qp) return null; const d = delaySum(Object.assign({}, s, { p }));
+        return { label: pShort(p), med: qp[6], p90: qp[7], small: qp[5] < SMALL_N, attr: ` data-setp="${p}"`,
+          side: `7일 내 종료 기록 없음 ${d[0] ? pctF(d[1], d[0]) : "-"}`, sideShort: d[0] ? pctF(d[1], d[0]) : "-",
+          tip: `<b>${esc(pShort(p))}</b><br>신고 ${fmtN(n)}건<br>절반 ${fmtHtxt(qp[6])} · 90% ${fmtHtxt(qp[7])}<br>계산 대상 ${fmtN(qp[5])}건<br><small>누르면 이 유형을 선택</small>` }; }).filter(Boolean);
       c2 = card({ id: "time-c2", q: "같은 업무끼리 비교하려면 유형을 고르세요",
         what: "민원 유형마다 걸리는 시간이 크게 다릅니다(예: 경찰 출동 유형은 몇 시간, 주택 수리 유형은 며칠). 그래서 지역·기관 비교는 같은 유형 안에서 하는 것이 해석하기 쉽습니다.",
-        meta: meta("시간", "", "현재 조건의 신고가 많은 8개 유형 · 행을 누르면 그 유형을 선택"),
-        body: table(["유형", "신고 수", "절반이 종료 기록", "90%가 종료 기록", "계산 대상(종료 건)"], tbl, { num: [1, 2, 3, 4] }),
+        meta: meta("시간 (로그 눈금: 눈금 한 칸마다 시간이 몇 배씩 길어짐) · 오른쪽 % = 7일 안에 종료 기록이 없는 비율", "", "현재 조건의 신고가 많은 8개 유형(많은 순, 빠른 순 아님) · 줄을 누르면 그 유형을 선택"),
+        body: (tItems.length ? dotLog(tItems, { w: wOf("time-body") - 40, aria: "유형별 종료 기록까지 걸린 시간" }) : emptyBox(NO_DATA)) +
+          details("표로 보기 (정확한 값)", table(["유형", "신고 수", "절반이 종료 기록", "90%가 종료 기록", "계산 대상(종료 건)"], tbl, { num: [1, 2, 3, 4] })),
         read: `${T.w}유형 사이의 시간 차이는 업무의 성격(현장 출동, 점검, 수리) 차이이지 기관의 효율 차이가 아닙니다.` });
     } else {
       const items = [];
@@ -1668,7 +1841,15 @@
     const c3 = card({ id: "time-c3", cls: "fixed", q: "비슷한 업무끼리 맞추면 자치구 차이가 남나요?",
       what: `<span class="fixtag">위 조건과 관계없는 전체 결과</span> 각 자치구를 나머지 네 곳과 비교합니다. 「맞춘 비교」는 민원 유형·세부 유형·접수 월·담당 기관이 같은 것끼리, 두 쪽이 같은 업무 구성이 되도록 가중한 값입니다 ${help("matched")}.`,
       meta: meta("시간, %", "해당 자치구 / 나머지 네 곳 (자치구마다 비교 상대가 달라 순위로 읽지 않음)", `관찰 마감 가정 ${YR.obs} · 시간 값은 이 분석의 종료 기준(마감 전 종료 시각이 있으면 종료, 같은 초 종료 포함)이라 위 카드의 값과 다름`),
-      body: table(["자치구", "절반 시점: 단순 (시간)", "절반 시점: 맞춤", "30일 안 종료 기록 없음: 단순", "맞춤", "비교에 포함된 신고", "기준을 바꿔도 방향"], rowsL1, { num: [1, 2, 3, 4, 5] }) +
+      body: (() => { // 2026-12-01: each borough's median time as a multiple of the other four, before (hollow) and after (filled) matching
+          const bItems = ["BRONX", "BROOKLYN", "MANHATTAN", "QUEENS", "STATEN ISLAND"].map(b => { const x = gm[b]; if (!x) return null; const r0 = x.raw_t / x.raw_o;
+            return { label: BKO[b], ref: r0, v: x.eff_main, lo: x.eff_min, hi: x.eff_max, color: x.eff_min >= 0.9 && x.eff_max <= 1.11 ? "var(--s1-soft)" : "var(--s1)",
+              side: `단순 ×${r0.toFixed(2)} → 맞춤 ×${x.eff_main.toFixed(2)}`, sideShort: `×${r0.toFixed(2)}→×${x.eff_main.toFixed(2)}`,
+              tip: `<b>${esc(BKO[b])}</b> (나머지 네 곳 대비 절반 시점)<br>단순: ${x.raw_t.toFixed(1)} / ${x.raw_o.toFixed(1)}시간 = ×${r0.toFixed(2)}<br>맞춤: ${x.adj_t_main.toFixed(1)} / ${x.adj_o_main.toFixed(1)}시간 = ×${x.eff_main.toFixed(2)}<br>기준을 바꾼 범위 ×${x.eff_min.toFixed(2)} ~ ×${x.eff_max.toFixed(2)}` }; }).filter(Boolean);
+          return `<h4 class="minih">절반 시점: 나머지 네 곳의 몇 배인가 (×1 = 같음)</h4>` +
+            legend([["var(--surface);border:2px solid var(--muted);border-radius:50%;box-sizing:border-box", "단순 비교"], ["var(--s1);border-radius:50%", "맞춘 비교"], ["rgba(42,120,214,0.3)", "기준을 바꾼 범위 (신뢰구간 아님)"], ["var(--s1-soft);border-radius:50%", "맞춘 뒤 차이 작음 (×0.9~1.11 안)"]]) + `<p class="note legendnote">「기준을 바꾼 범위」는 분석 기준(비교 기간, 중복 기록 처리 등. 「자세한 기준 보기」 참고)을 바꿔 다시 계산했을 때 값이 움직인 폭입니다. 통계적 신뢰구간이 아닙니다.</p>` +
+            rangePlot(bItems, { log: true, w: wOf("time-body") - 40, fmt: v => v === 1 ? (W < 560 ? "×1" : "×1 같음") : `×${+v.toFixed(2)}`, leftText: "← 나머지보다 빠름", rightText: "나머지보다 오래 걸림 →", leftShort: "← 빠름", rightShort: "느림 →", aria: "자치구별 단순·맞춘 비교의 절반 시점 배수" }); })() +
+        details("표로 보기 (정확한 값)", table(["자치구", "절반 시점: 단순 (시간)", "절반 시점: 맞춤", "30일 안 종료 기록 없음: 단순", "맞춤", "비교에 포함된 신고", "기준을 바꿔도 방향"], rowsL1, { num: [1, 2, 3, 4, 5] })) +
         `<h4 class="minih">비슷한 업무끼리 비교해도 차이가 남아 더 조사할 대상 (기준을 바꿔도 크기가 유지된 것만)</h4>` +
         (keptT.length ? `<ul class="cand">${keptT.map(c => `<li><b>${cLabel(c)}</b> — ${cVal(c)}</li>`).join("")}</ul>` : `<p class="note">없음</p>`) +
         (keptD.length ? details(`세부 유형 단위로 본 조사 대상 ${keptD.length}개`, `<ul class="cand">${keptD.map(c => `<li><b>${cLabel(c)}</b> — ${cVal(c)}</li>`).join("")}</ul>`) : "") +
@@ -1813,10 +1994,40 @@
   function closeHelp() { $("help").hidden = true; $("help-shade").hidden = true; }
 
   // ======================= frame =======================
+  // 2026-12-01: long explore screens show their first two cards in full; the rest fold to their headline (question + answer)
+  // and open on click. Cards a viewer opened stay open while conditions change.
+  const OPEN_CARDS = new Set(), FOLD_KEEP = 2;
+  const cardKey = c => c.id || (c.querySelector(".cq") || c).textContent.slice(0, 60);
+  function foldCards(view) {
+    if (!view) return;
+    view.querySelectorAll(".foldbar").forEach(x => x.remove());
+    const cards = [...view.querySelectorAll("figure.card")].filter(c => !c.closest("details") && c.offsetParent !== null);
+    let folded = 0, firstFolded = null;
+    cards.forEach((c, i) => {
+      const fig = c.querySelector(":scope > figcaption"); if (!fig) return;
+      if (i < FOLD_KEEP) { c.classList.remove("fold", "folded"); const old = fig.querySelector(".cardtoggle"); if (old) old.remove(); return; }
+      if (!fig.querySelector(".cardtoggle")) fig.insertAdjacentHTML("beforeend", '<button type="button" class="cardtoggle"></button>');
+      c.classList.add("fold");
+      const shut = i >= FOLD_KEEP && !OPEN_CARDS.has(cardKey(c));
+      c.classList.toggle("folded", shut); if (shut) { folded++; firstFolded = firstFolded || c; }
+      const b = fig.querySelector(".cardtoggle"); b.textContent = shut ? "펼치기" : "접기"; b.setAttribute("aria-expanded", String(!shut));
+    });
+    if (folded && firstFolded) firstFolded.insertAdjacentHTML("beforebegin", `<div class="foldbar"><span>아래 카드 ${folded}개는 제목(질문과 답)만 보입니다. 누르면 펼쳐집니다.</span><button type="button" class="ghost" data-unfold="1">모두 펼치기</button></div>`);
+  }
+  document.addEventListener("click", e => {
+    const all = e.target.closest("[data-unfold]");
+    if (all) { const v = $("v-" + st.v); v.querySelectorAll("figure.card.fold").forEach(c => OPEN_CARDS.add(cardKey(c))); foldCards(v); return; }
+    const fig = e.target.closest("figure.card.fold > figcaption"); if (!fig) return;
+    if (e.target.closest("button, a, select, input") && !e.target.closest(".cardtoggle")) return;
+    const c = fig.parentElement, k = cardKey(c);
+    if (c.classList.contains("folded")) OPEN_CARDS.add(k); else OPEN_CARDS.delete(k);
+    foldCards($("v-" + st.v));
+  });
   function render() {
-    $("fstate").innerHTML = stateText(); fillFilters();
+    $("fstate").innerHTML = stateText(); fillFilters(); updFilterUi(); if (window.__fOnScroll) window.__fOnScroll();
     const fn = { story: renderStory, proposal: renderHome, about: renderHome, where: renderWhere, when: renderWhen, places: renderPlaces, time: renderTime, more: () => { if ($("more-rel").hidden === false && window.RELATIONS) window.RELATIONS.render(); else renderAgencyCharts(); } }[st.v];
     fn && fn();
+    if (["where", "when", "places", "time"].includes(st.v)) foldCards($("v-" + st.v));
     const h = toHash();
     try { if (location.hash !== h) history.replaceState(null, "", h); } catch (e) { /* srcdoc iframe */ }
     if (EMBED) { try { window.parent.history.replaceState(null, "", shareUrl()); } catch (e) { } }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NYC 311 신고 살펴보기</title>
-<link rel="stylesheet" href="style.css?v=h5">
+<link rel="stylesheet" href="style.css?v=h13">
 </head>
 <body>
 <header class="top">
@@ -32,23 +32,32 @@
     <button data-tab="time"><span class="tn">4</span>종료까지 얼마나?</button>
     <button data-tab="more"><span class="tn">+</span>더 깊이 (관계·기관)</button>
   </nav>
+  <div class="wrap fmini" id="fmini" hidden><span class="fmini-t" id="fmini-t"></span><button type="button" class="ghost" id="fmini-go">조건 바꾸기</button></div>
 </header>
 
 <div class="filters" id="filters" hidden>
   <div class="wrap">
-    <div class="frow">
-      <label><span>자치구</span><select id="f-b"></select></label>
-      <label><span>세부 지역 <small>(1·2번 화면)</small></span><select id="f-cd"></select></label>
-      <label class="wide"><span>민원 유형</span><select id="f-p"></select></label>
-      <label><span>기관</span><select id="f-a"></select></label>
-      <label><span>기간</span><select id="f-m"></select></label>
-      <label><span>집중 주소 <button class="hbtn" data-help="focus" type="button">?</button></span><select id="f-x"><option value="0">포함</option><option value="1">제외</option></select></label>
+    <!-- 2026-12-01: phones see one summary line first; the panel opens on tap -->
+    <button type="button" id="f-toggle" class="ftoggle" aria-expanded="false" aria-controls="f-panel"><span class="ft-l">조건</span><span class="ft-sum" id="f-sum"></span><span class="ft-go">바꾸기</span></button>
+    <div id="f-panel" class="fpanel">
+      <div class="frow">
+        <label><span>자치구</span><select id="f-b"></select></label>
+        <label class="wide"><span>민원 유형</span><select id="f-p"></select></label>
+        <label><span>기간</span><select id="f-m"></select></label>
+        <details id="f-more" class="fmore"><summary>조건 더 보기 <span id="f-more-n" class="fmore-n"></span></summary>
+          <div class="frow frow-adv">
+            <label><span>세부 지역 <small>(1·2번 화면)</small></span><select id="f-cd"></select></label>
+            <label><span>기관</span><select id="f-a"></select></label>
+            <label><span>집중 주소 <button class="hbtn" data-help="focus" type="button">?</button></span><select id="f-x"><option value="0">포함</option><option value="1">제외</option></select></label>
+          </div>
+          <p class="fhint">선택한 조건은 화면을 옮겨도 유지됩니다. 세부 지역은 1·2번 화면에서만 쓰이고, 주소 순위는 「유형 + 기간」을 함께 고르면 쓸 수 없습니다. 각 화면 위에 적용 여부를 표시합니다.</p>
+        </details>
+      </div>
+      <div class="frow2">
+        <div class="fstate" id="fstate"></div>
+        <div class="fbtns"><button id="f-copy" type="button" class="ghost">이 화면 링크 복사</button><button id="f-reset" type="button" class="ghost">조건 초기화</button></div>
+      </div>
     </div>
-    <div class="frow2">
-      <div class="fstate" id="fstate"></div>
-      <div class="fbtns"><button id="f-copy" type="button" class="ghost">이 화면 링크 복사</button><button id="f-reset" type="button" class="ghost">조건 초기화</button></div>
-    </div>
-    <p class="fhint">선택한 조건은 화면을 옮겨도 유지됩니다. 세부 지역은 1·2번 화면에서만 쓰이고, 주소 순위는 「유형 + 기간」을 함께 고르면 쓸 수 없습니다. 각 화면 위에 적용 여부를 표시합니다.</p>
   </div>
 </div>
 
@@ -209,32 +218,20 @@
 <script src="data/nycha_data.js?v=25"></script>
 <script src="data/revalidation_data.js?v=r3"></script>
 <!-- Previous year (2024-11 ~ 2025-10) data and the year switch (2026-11-26) -->
-<script src="data/prev/dashboard_data.js?v=y1"></script>
-<script src="data/prev/explore_data.js?v=y1"></script>
-<script src="data/prev/relations_data.js?v=y1"></script>
-<script src="data/prev/rereport_data.js?v=y1"></script>
-<script src="data/prev/weather_data.js?v=y2"></script>
-<script src="data/prev/surge_data.js?v=y3"></script>
-<script src="data/prev/building_data.js?v=y1"></script>
-<script src="data/prev/poi_data.js?v=y1"></script>
-<script src="data/prev/place_data.js?v=y1"></script>
-<script src="data/prev/repeat_profile_data.js?v=y4"></script>
-<script src="data/prev/nycha_data.js?v=y4"></script>
 <!-- Spike-day clues, two-year view and side-by-side tables (2026-11-27) -->
 <script src="data/spike_data.js?v=y2"></script>
-<script src="data/prev/spike_data.js?v=y2"></script>
-<script src="data/both/dashboard_data.js?v=y2"></script>
-<script src="data/both/explore_data.js?v=y2"></script>
-<script src="data/both/relations_data.js?v=y2"></script>
-<script src="data/both/spike_data.js?v=y2"></script>
 <script src="data/compare_data.js?v=y6"></script>
 <script src="data/proposal_data.js?v=p11"></script>
 <script src="data/map_data.js?v=m2"></script>
-<script src="year.js?v=y2"></script>
-<script src="relations.js?v=29"></script>
-<script src="app.js?v=66"></script>
+<!-- Other years load only when needed (2026-12-01): this year needs just last year's monthly counts -->
+<script src="datayear.js?v=l1"></script>
+<script src="year.js?v=y3"></script>
+<script src="relations.js?v=t1"></script>
+<script src="app.js?v=t20"></script>
 <!-- Independent permitted-events module -->
 <script src="data/events_data.js?v=events-20261126"></script>
 <script src="events.js?v=events-20261128"></script>
+<!-- Reading emphasis: conclusion / caution boxes and bold numbers (2026-12-01) -->
+<script src="emphasis.js?v=e2"></script>
 </body>
 </html>

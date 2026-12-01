@@ -33,21 +33,33 @@ def files_stamp() -> str:
     return h.hexdigest()
 
 
-@st.cache_data(show_spinner="대시보드를 불러오는 중…", max_entries=2)
-def build_page(stamp: str) -> str:
+def year_key(state: str) -> str:
+    """Year chosen in the dashboard state (y=2024 / y=both), as dashboard/datayear.js reads it."""
+    y = dict(p.split("=", 1) for p in (state.split("?", 1)[1] if "?" in state else "").split("&") if "=" in p).get("y", "")
+    return "prev" if y == "2024" else "both" if y == "both" else "cur"
+
+
+@st.cache_data(show_spinner="대시보드를 불러오는 중…", max_entries=6)
+def build_page(stamp: str, year: str) -> str:
     html = (DASH / "index.html").read_text(encoding="utf-8")
     css = (DASH / "style.css").read_text(encoding="utf-8")
     html = re.sub(r'<link rel="stylesheet" href="style\.css[^"]*">', lambda m: f"<style>{css}</style>", html)
 
+    def code_of(src: str) -> str:
+        return "<script>" + (DASH / src.split("?")[0]).read_text(encoding="utf-8").replace("</script", "<\\/script") + "</script>"
+
     def inline(m):
-        src = m.group(1).split("?")[0]
-        code = (DASH / src).read_text(encoding="utf-8").replace("</script", "<\\/script")
-        return f"<script>{code}</script>"
+        src = m.group(1)
+        if src.split("?")[0] == "datayear.js":   # 2026-12-01: inline only the other-year files this year needs (the page has no file URLs)
+            loader = (DASH / "datayear.js").read_text(encoding="utf-8")
+            files = json.loads(re.search(r"window\.YEAR_FILES = (\{.*?\});", loader).group(1))
+            return code_of(src) + "".join(code_of(f) for f in files[year])
+        return code_of(src)
     return re.sub(r'<script src="([^"]+)"></script>', inline, html)
 
 
-page = build_page(files_stamp())
 state = st.query_params.get("s", "")
+page = build_page(files_stamp(), year_key(state))
 boot = f"<script>window.STREAMLIT_EMBED = true; window.INITIAL_STATE = {json.dumps(state)};</script>"
 page = page.replace("<head>", "<head>" + boot, 1)
 # the host page Streamlit builds says lang="en"; mark it Korean where the browser allows it (2026-11-28)

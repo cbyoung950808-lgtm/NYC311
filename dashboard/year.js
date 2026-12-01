@@ -42,9 +42,13 @@
   }
   if (key !== "prev" && key !== "both") key = "cur";
   const prevData = window.YEAR_PREV || {}, bothData = window.YEAR_BOTH || {};
-  const hasPrev = NAMES.every(n => n === "RELATIONS_DATA" || n === "SPIKE_DATA" || n in prevData) && !!prevData.DASHBOARD_DATA;
-  const hasBoth = !!bothData.DASHBOARD_DATA && !!bothData.EXPLORE_DATA;
-  if ((key === "prev" && !hasPrev) || (key === "both" && !hasBoth)) key = "cur";
+  // loaded = the files are on this page; available = the selector may offer the year (2026-12-01: other years load only
+  // when chosen, see datayear.js, so "this year" pages carry only last year's DASHBOARD_DATA)
+  const prevLoaded = NAMES.every(n => n === "RELATIONS_DATA" || n === "SPIKE_DATA" || n in prevData) && !!prevData.DASHBOARD_DATA;
+  const bothLoaded = !!bothData.DASHBOARD_DATA && !!bothData.EXPLORE_DATA;
+  const AV = window.YEAR_AVAILABLE || {};
+  const hasPrev = prevLoaded || !!AV.prev, hasBoth = bothLoaded || !!AV.both;
+  if ((key === "prev" && !prevLoaded) || (key === "both" && !(bothLoaded && prevLoaded))) key = "cur";
 
   // Two-year view: the additive count cubes are not stored twice. They are the exact sum (here: union, since the two
   // years have different months) of the two years' cubes, re-indexed to the two-year dimension order. Quantiles,
@@ -69,7 +73,7 @@
     });
     return out;
   }
-  if (bothData.DASHBOARD_DATA && bothData.EXPLORE_DATA && !bothData.DASHBOARD_DATA.counts && hasPrev) {
+  if (bothData.DASHBOARD_DATA && bothData.EXPLORE_DATA && !bothData.DASHBOARD_DATA.counts && prevLoaded) {
     const bd = bothData.DASHBOARD_DATA, bx = bothData.EXPLORE_DATA, cur0 = {}, prev0 = prevData;
     NAMES.forEach(n => { cur0[n] = window[n]; });
     const g = mergeAdditive(bd, bx, prev0, cur0);

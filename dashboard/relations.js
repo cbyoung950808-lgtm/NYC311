@@ -116,14 +116,14 @@
     const x0 = Math.min(xt[0], ...xs), x1 = Math.max(xt[xt.length - 1], ...xs), y0 = Math.min(yt[0], ...ys), y1 = Math.max(yt[yt.length - 1], ...ys);
     const X = v => L + (v - x0) / (x1 - x0 || 1) * (W - L - Rm), Y = v => T + (1 - (v - y0) / (y1 - y0 || 1)) * (H - T - B);
     let g = "";
-    xt.forEach(v => { g += `<line class="gridl" x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H - B}"/><text x="${X(v)}" y="${H - B + 16}" text-anchor="middle" font-size="11">${esc(tickLabel(xId, v))}</text>`; });
-    yt.forEach(v => { g += `<line class="gridl" x1="${L}" x2="${W - Rm}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 6}" y="${Y(v)}" text-anchor="end" dominant-baseline="middle" font-size="11">${esc(tickLabel(yId, v))}</text>`; });
+    xt.forEach(v => { g += `<line class="gridl" x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H - B}"/><text x="${X(v)}" y="${H - B + 16}" text-anchor="middle" font-size="12">${esc(tickLabel(xId, v))}</text>`; });
+    yt.forEach(v => { g += `<line class="gridl" x1="${L}" x2="${W - Rm}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 6}" y="${Y(v)}" text-anchor="end" dominant-baseline="middle" font-size="12">${esc(tickLabel(yId, v))}</text>`; });
     g += `<text x="${(L + W - Rm) / 2}" y="${H - 6}" text-anchor="middle" class="lab" font-weight="600">${esc(opt.xLabel || featInfo(xId).label)} →</text>`;
     g += `<text transform="translate(13 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" class="lab" font-weight="600">${esc(opt.yLabel || featInfo(yId).label)} →</text>`;
     if (opt.hline != null) g += `<line x1="${L}" x2="${W - Rm}" y1="${Y(opt.hline)}" y2="${Y(opt.hline)}" stroke="var(--ink2)" stroke-dasharray="4 4"/>`;
     pts.forEach(p => {
       g += `<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.r || 6}" fill="${p.c}" fill-opacity="0.85" stroke="#fff" stroke-width="1.5" data-tip="${esc(p.tip)}"/>`;
-      if (p.label) g += `<text x="${X(p.x) + 8}" y="${Y(p.y) - 8}" font-size="11" class="lab">${esc(p.label)}</text>`;
+      if (p.label) g += `<text x="${X(p.x) + 8}" y="${Y(p.y) - 8}" font-size="12" class="lab">${esc(p.label)}</text>`;
     });
     $(el).innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
   }
@@ -137,7 +137,7 @@
     const W = Math.max(300, $(el).clientWidth), lw = opt.labelW || Math.min(170, W * 0.32), top = opt.top || 100;
     const cw = (W - lw - 4) / cols.length, ch = opt.ch || Math.max(22, Math.min(34, cw)), H = top + rows.length * ch + 4;
     let g = "";
-    cols.forEach((c, j) => { const x = lw + j * cw + cw / 2; g += `<text transform="translate(${x} ${top - 6}) rotate(-50)" font-size="11.5" class="lab">${esc(c)}</text>`; });
+    cols.forEach((c, j) => { const x = lw + j * cw + cw / 2; g += `<text transform="translate(${x} ${top - 6}) rotate(-50)" font-size="12" class="lab">${esc(c)}</text>`; });
     rows.forEach((r, i) => {
       const y = top + i * ch;
       g += `<text x="${lw - 6}" y="${y + ch / 2}" text-anchor="end" dominant-baseline="middle" font-size="12" class="lab">${esc(r)}</text>`;
@@ -156,12 +156,12 @@
     const W = Math.max(280, $(el).clientWidth), H = opt.h || 200, L = 44, T = 18, B = 30;
     const max = opt.max || Math.max(...items.map(d => d.v)) * 1.1, step = (W - L - 8) / items.length, bw = Math.min(40, step * 0.6);
     let g = "";
-    niceTicks(0, max, 4).forEach(v => { const y = T + (1 - v / max) * (H - T - B); if (y >= T - 1) g += `<line class="gridl" x1="${L}" x2="${W - 8}" y1="${y}" y2="${y}"/><text x="${L - 6}" y="${y}" text-anchor="end" dominant-baseline="middle" font-size="11">${opt.fmt ? opt.fmt(v) : v}</text>`; });
+    niceTicks(0, max, 4).forEach(v => { const y = T + (1 - v / max) * (H - T - B); if (y >= T - 1) g += `<line class="gridl" x1="${L}" x2="${W - 8}" y1="${y}" y2="${y}"/><text x="${L - 6}" y="${y}" text-anchor="end" dominant-baseline="middle" font-size="12">${opt.fmt ? opt.fmt(v) : v}</text>`; });
     items.forEach((d, i) => {
       const h = Math.max(0, d.v) / max * (H - T - B), x = L + i * step + (step - bw) / 2, y = T + (H - T - B) - h;
       g += `<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="3" fill="${d.c}" data-tip="${esc(d.tip)}"/>`;
-      g += `<text x="${x + bw / 2}" y="${y - 5}" text-anchor="middle" font-size="11" class="val">${esc(d.t)}</text>`;
-      g += `<text x="${x + bw / 2}" y="${H - B + 16}" text-anchor="middle" font-size="11.5"${d.hl ? ' font-weight="700" class="lab"' : ""}>${esc(d.label)}</text>`;
+      g += `<text x="${x + bw / 2}" y="${y - 5}" text-anchor="middle" font-size="12" class="val">${esc(d.t)}</text>`;
+      g += `<text x="${x + bw / 2}" y="${H - B + 16}" text-anchor="middle" font-size="12"${d.hl ? ' font-weight="700" class="lab"' : ""}>${esc(d.label)}</text>`;
     });
     $(el).innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
   }
@@ -370,7 +370,7 @@
     let g = "";
     [[1 / 60, "1분"], [1, "1시간"], [24, "1일"], [168, "1주"], [720, "30일"], [8760, "1년"]].forEach(([h, t]) => {
       const x = L + (Math.log10(h) - edges[0]) / (edges[edges.length - 1] - edges[0]) * (W - L - 10);
-      g += `<line class="gridl" x1="${x}" x2="${x}" y1="${T - 4}" y2="${Hh - 22}"/><text x="${x}" y="${Hh - 8}" text-anchor="middle" font-size="11">${t}</text>`;
+      g += `<line class="gridl" x1="${x}" x2="${x}" y1="${T - 4}" y2="${Hh - 22}"/><text x="${x}" y="${Hh - 8}" text-anchor="middle" font-size="12">${t}</text>`;
     });
     sums.forEach((s, c) => {
       const tot = s.reduce((a, b) => a + b, 0), mx = Math.max(...s) / tot, y0 = T + c * rowH;
@@ -403,18 +403,18 @@
     const W = Math.max(300, $("d4-hist").clientWidth), H = 250, L = 36, T = 10, B = 40, maxC = Math.max(...binCnt.map(b => b.reduce((a, c) => a + c, 0)));
     const xb = b => L + b / nb * (W - L - 10), yv = c => T + (1 - c / maxC) * (H - T - B);
     let g = "";
-    niceTicks(0, maxC, 4).forEach(c => { g += `<line class="gridl" x1="${L}" x2="${W - 10}" y1="${yv(c)}" y2="${yv(c)}"/><text x="${L - 6}" y="${yv(c)}" text-anchor="end" dominant-baseline="middle" font-size="11">${c}</text>`; });
+    niceTicks(0, maxC, 4).forEach(c => { g += `<line class="gridl" x1="${L}" x2="${W - 10}" y1="${yv(c)}" y2="${yv(c)}"/><text x="${L - 6}" y="${yv(c)}" text-anchor="end" dominant-baseline="middle" font-size="12">${c}</text>`; });
     binCnt.forEach((cnts, b) => {
       let acc = 0; cnts.forEach((c, gi) => { if (!c) return; g += `<rect x="${xb(b) + 1}" y="${yv(acc + c)}" width="${(W - L - 10) / nb - 2}" height="${yv(acc) - yv(acc + c)}" fill="${groups[gi]}" data-tip="${esc(`${fmtVal(id, lo + b * bwv)} ~ ${fmtVal(id, lo + (b + 1) * bwv)}<br>${col.legend[gi][1]}: ${c}개`)}"/>`; acc += c; });
     });
-    for (let b = 0; b <= nb; b += Math.ceil(nb / 5)) g += `<text x="${xb(b)}" y="${H - B + 16}" text-anchor="middle" font-size="11">${esc(tickLabel(id, lo + b * bwv))}</text>`;
+    for (let b = 0; b <= nb; b += Math.ceil(nb / 5)) g += `<text x="${xb(b)}" y="${H - B + 16}" text-anchor="middle" font-size="12">${esc(tickLabel(id, lo + b * bwv))}</text>`;
     g += `<text x="${(L + W) / 2}" y="${H - 6}" text-anchor="middle" class="lab" font-weight="600">${esc(featInfo(id).label)} →</text>`;
     $("d4-hist").innerHTML = legendHTML(col.legend) + `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
     // box plot per colour group
     const gl = col.legend.map(([c, t]) => ({ c, t, vals: v.filter(([x, i]) => col.of(i) === c).map(p => p[0]), idx: v.filter(([x, i]) => col.of(i) === c).map(p => p[1]) })).filter(gr => gr.vals.length);
     const W2 = Math.max(300, $("d4-box").clientWidth), rowH = 34, L2 = 110, H2 = 14 + gl.length * rowH + 30, X = x => L2 + (x - lo) / (hi - lo || 1) * (W2 - L2 - 14);
     let g2 = "";
-    ticksFor(id, lo, hi).forEach(t => { if (t >= lo && t <= hi) g2 += `<line class="gridl" x1="${X(t)}" x2="${X(t)}" y1="8" y2="${H2 - 26}"/><text x="${X(t)}" y="${H2 - 10}" text-anchor="middle" font-size="11">${esc(tickLabel(id, t))}</text>`; });
+    ticksFor(id, lo, hi).forEach(t => { if (t >= lo && t <= hi) g2 += `<line class="gridl" x1="${X(t)}" x2="${X(t)}" y1="8" y2="${H2 - 26}"/><text x="${X(t)}" y="${H2 - 10}" text-anchor="middle" font-size="12">${esc(tickLabel(id, t))}</text>`; });
     gl.forEach((gr, k) => {
       const s = stats(gr.vals), y = 14 + k * rowH + rowH / 2;
       g2 += `<text x="${L2 - 8}" y="${y}" text-anchor="end" dominant-baseline="middle" font-size="12" class="lab">${esc(gr.t)} (${s.n})</text>`;
@@ -427,7 +427,7 @@
     const skewTxt = Math.abs(st.skew) < 0.5 ? "거의 대칭" : st.skew > 0 ? "오른쪽으로 긴 꼬리" : "왼쪽으로 긴 꼬리";
     $("d4-stats").innerHTML = [["개수", `${st.n}`, S.unit === "problem" ? "민원 유형" : "커뮤니티 보드"], ["중앙값", fmtVal(id, st.med), `${/^(med_log|log_n)$/.test(id) ? "기하평균" : "평균"} ${fmtVal(id, st.mean)}`],
       ["사분위 범위", `${fmtVal(id, st.q1)} ~ ${fmtVal(id, st.q3)}`, `최소 ${fmtVal(id, st.min)} · 최대 ${fmtVal(id, st.max)}`], ["모양", skewTxt, `치우침(왜도) ${st.skew.toFixed(2)}${/^(med_log|log_n)$/.test(id) ? " (로그 값 기준)" : ""} · 표준편차 ${st.sd.toFixed(3)}`]]
-      .map(([l, val, s]) => `<div class="kpi"><div class="lab">${l}</div><div class="val" style="font-size:20px">${esc(val)}</div><div class="sub">${esc(s)}</div></div>`).join("");
+      .map(([l, val, s]) => `<div class="kpi"><div class="lab">${l}</div><div class="val" style="font-size:var(--fs-xl)">${esc(val)}</div><div class="sub">${esc(s)}</div></div>`).join("");
     const iqr = st.q3 - st.q1, outs = v.filter(([x]) => x < st.q1 - 1.5 * iqr || x > st.q3 + 1.5 * iqr).sort((a, b) => b[0] - a[0]);
     $("d4-out").innerHTML = outs.length ? `<div class="cmem">${outs.map(([x, i]) => `<span>${esc(unitShort(i))} <b>${esc(fmtVal(id, x))}</b></span>`).join("")}</div>
       <p class="note">이상값은 오류가 아니라 「다른 것들과 크게 다른 값」입니다. 상관과 군집에 큰 영향을 줄 수 있어 따로 확인합니다.</p>` : `<p class="note">이상값이 없습니다.</p>`;
