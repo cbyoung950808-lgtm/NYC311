@@ -323,9 +323,9 @@
     const SIZE = new Set(["units_reported", "units_private", "units_all"]);
     const items = order.map(k => at(k, PROP_N)).filter(Boolean).map(r => ({ label: SHORT[r.rule] || r.label, value: r.share_days * 100,
       valueText: `${pc(r.share_days)}${r.buildings < PROP_N ? ` (${fmtN(r.buildings)}곳)` : ""}`, color: r.rule === "days" ? "var(--s1)" : r.rule === "random" ? GRAY : SIZE.has(r.rule) ? "#e0b48a" : "#9db9e0", hl: r.rule === "days",
-      tip: `<b>${esc(r.label)}</b><br>${fmtN(r.buildings)}곳 · 시즌 난방 신고일 ${pc(r.share_days)} · 신고 건수 ${pc(r.share_req)} · HPD 위반 ${pc(r.share_viol)}<br>목록 중 시즌에 10일+ 신고 ${pc(r.hit10)}` }));
+      tip: `<b>${esc(r.label)}</b><br>${fmtN(r.buildings)}곳 · 시즌 난방 신고일 ${pc(r.share_days)} · 신고 건수 ${pc(r.share_req)} · HPD 위반 ${pc(r.share_viol)}<br>목록 중 시즌에 10일 이상 신고 ${pc(r.hit10)}` }));
     const nSel = `<label class="tgl">점검할 필지 수 <select id="prop-n">${[500, 1000, 2000].map(n => `<option value="${n}"${n === PROP_N ? " selected" : ""}>${fmtN(n)}곳</option>`).join("")}</select></label>`;
-    const tbl = table(["목록 규칙 (시즌 전 자료로 만듦)", "필지", "시즌 난방 신고일", "신고 건수", "HPD 위반", "시즌에 10일+ 신고"], order.map(k => at(k, PROP_N)).filter(Boolean).map(r => ({ cls: r.rule === "days" ? "hlrow" : r.rule === "random" ? "small" : "",
+    const tbl = table(["목록 규칙 (시즌 전 자료로 만듦)", "필지", "시즌 난방 신고일", "신고 건수", "HPD 위반", "시즌에 10일 이상 신고"], order.map(k => at(k, PROP_N)).filter(Boolean).map(r => ({ cls: r.rule === "days" ? "hlrow" : r.rule === "random" ? "small" : "",
       cells: [esc(r.label), fmtN(r.buildings), `<b>${pc(r.share_days)}</b>`, pc(r.share_req), pc(r.share_viol), pc(r.hit10)] })), { num: [1, 2, 3, 4, 5] });
     const rr = PD.rough_range_1000 || {}, rrTxt = k => rr[k] ? `${(rr[k][0] * 100).toFixed(1)}~${(rr[k][1] * 100).toFixed(1)}%` : "-";
     const BKO2 = r => BKO[r.borough] || r.borough, newShare = 1 - PD.ceiling.days;
@@ -334,18 +334,18 @@
         ["대상", "9월 말 신고일 순 상위 2,000곳"],
         ["예비 몫 10%", "목록 자리의 10%는 9월 말 기준 90일 넘게 열린 난방 위반이 있고 그 뒤 신고일이 10일 이상인 목록 밖 필지(위반은 더, 소규모 건물도 더 잡음)"],
         ["위반 후속", "위반이 해소·기각으로 닫힌 뒤 7일 안에 같은 건물에서 다시 신고가 오면 세입자에게 전화로 확인하고, 안 되면 재점검. 사전 검증에서 표시된 건물의 새 위반이 약 4배(45% 대 11~12%, 두 해). 시즌 2,000~2,900건, 하루 11~16통"],
-        ["처치", "9~10월: 건물주에게 목록 포함을 알리고 보일러 점검 증빙 요청. 11~1월: 추운 날(바깥 13°C 미만)이나 밤에 맞춤 점검 1~2회, 세입자와 방문 시간을 미리 정함. 10월에는 낮 난방 기준이 적용되지 않는 날이 많아 10월 점검은 하지 않음"],
-        ["나누기", "자치구 × 세대 규모 안에서 무작위로 반씩: 1,000곳은 처치, 1,000곳은 지금처럼 신고가 오면 점검(비교군). 비교군은 다음 시즌에 처치(순차 도입). 배정은 건물주 묶음 단위(HPD 등록 자료로 1,196개 묶음, 찾을 수 있는 차이 약 3.6일)"],
+        ["하는 일", "9~10월: 건물주에게 목록 포함을 알리고 보일러 점검 증빙 요청. 11~1월: 추운 날(바깥 13°C 미만)이나 밤에 맞춤 점검 1~2회, 세입자와 방문 시간을 미리 정함. 10월에는 낮 난방 기준이 적용되지 않는 날이 많아 10월 점검은 하지 않음"],
+        ["나누기", "자치구 × 세대 규모 안에서 무작위로 반씩: 1,000곳은 시범 점검, 1,000곳은 지금처럼 신고가 오면 점검(비교군). 비교군은 다음 시즌에 점검(순차 도입). 배정은 건물주 단위(HPD 등록 자료로 1,196개 단위, 찾을 수 있는 차이 약 3.6일)"],
         ["점검 방식·제외", "기본: 세입자와 방문 시간을 미리 정하는 예약 점검(추운 날 낮 또는 밤). 선택지: 세입자가 원할 때 건물주 통보 없는 밤 점검(규정 확인 필요). 난방 센서 프로그램 대상 건물은 제외"],
-        ["주 성과 지표 (공동)", "① 11~5월 필지당 난방·온수 신고가 있었던 날 수(처치가 없는 10월 제외) ② 표본 세대 실내 온도: 두 군의 표본 필지에 같은 방식으로 센서를 달고 기준 온도에 못 미친 시간의 비율. 두 지표가 같은 방향일 때만 효과로 봄"],
+        ["핵심 지표 (두 가지)", "① 11~5월 필지당 난방·온수 신고가 있었던 날 수(시범 점검이 없는 10월 제외) ② 표본 세대 실내 온도: 두 집단의 표본 필지에 같은 방식으로 센서를 달고 기준 온도에 못 미친 시간의 비율. 두 지표가 같은 방향일 때만 효과로 봄"],
         ["온수 지표 (함께 보고)", "센서는 공기 온도만 재므로 온수를 따로 봄: 온수 관련 신고일 + 예약 점검 때 표본 세대 수도꼭지 온수 온도(120°F 기준). 목록 필지 신고의 34.5%가 온수 관련, 위반의 62%가 온수 위반. 온수가 나빠지면 확대하지 않음"],
-        ["센서 동의", "세입자는 센서를 거부할 수 있어, 두 군 같은 절차로 동의를 받고 군별 동의율을 보고"],
-        ["보조 지표", "위반 해소, 위반 발부에서 해소까지 걸린 날, 시즌 첫 신고까지 걸린 날, 명시적 출입 실패 비율. 처치를 받은 세입자가 신고 방법을 더 잘 알게 되면 신고일이 오히려 늘 수 있어(측정 반응성) 실내 온도를 공동 주 지표로 둠"],
+        ["센서 동의", "세입자는 센서를 거부할 수 있어, 두 집단 같은 절차로 동의를 받고 군별 동의율을 보고"],
+        ["보조 지표", "위반 해소, 위반 발부에서 해소까지 걸린 날, 시즌 첫 신고까지 걸린 날, 명시적 출입 실패 비율. 시범 점검을 받은 세입자가 신고 방법을 더 잘 알게 되면 신고일이 오히려 늘 수 있어(신고 습관 변화) 실내 온도를 핵심 지표(두 가지)로 둠"],
         ["의미 있는 차이 (예시)", "11~5월 신고일 평균 15%(약 4.1일) 이상 줄고 기준 미달 시간도 줄면 확대 검토. 실제 값은 시범 전에 HPD와 정함"],
-        ["필요 인력 (가정)", "맞춤 점검 1,000~2,000회 = 100~400 점검관-일. 1차(11월 둘째 주~12월 셋째 주, 1,000곳)에 몰려 점검관 4~8명(밤 점검을 섞으면 3~6명), 2차(1~2월 초, 약 500곳) 2~4명. 하루 5~10필지 처리는 가정"],
-        ["규모의 감", "상위 2,000곳의 11~5월 신고일은 필지당 평균 27.4일(표준편차 26.0). 1,000 대 1,000이면 약 3.3일(평균의 약 12%) 차이를 찾을 수 있는 규모. 건물주 묶음 단위로 나누면 약 3.6일. 실내 온도 표본 크기는 센서 비용에 달려 HPD와 정할 항목"],
-        ["중단 기준", "목록 밖 일반 난방 신고의 종결 시간(주별 중앙값, 평소 약 47~48시간)이 지난해 같은 주보다 19시간 넘게 늦은 주가 2주 연속이면 멈춤. 지난 두 해 비교에서는 한 번도 없던 일"],
-        ["지키는 것", "비교군도 지금의 신고 대응을 그대로 받음. 목록 비공개, 건물주 평가에 쓰지 않음"]]) +
+        ["필요 인력 (가정)", "맞춤 점검 1,000~2,000회 = 점검관 1명 기준 100~400일. 1차(11월 둘째 주~12월 셋째 주, 1,000곳)에 몰려 점검관 4~8명(밤 점검을 섞으면 3~6명), 2차(1~2월 초, 약 500곳) 2~4명. 하루 5~10필지 처리는 가정"],
+        ["규모 가늠", "상위 2,000곳의 11~5월 신고일은 필지당 평균 27.4일(표준편차 26.0). 1,000 대 1,000이면 약 3.3일(평균의 약 12%) 차이를 찾을 수 있는 규모. 건물주 단위로 나누면 약 3.6일. 실내 온도 표본 크기는 센서 비용에 달려 HPD와 정할 항목"],
+        ["중단 기준", "목록 밖 일반 난방 신고의 종료 시간(주별 중앙값, 평소 약 47~48시간)이 지난해 같은 주보다 19시간 넘게 늦은 주가 2주 연속이면 멈춤. 지난 두 해 비교에서는 한 번도 없던 일"],
+        ["보호 장치", "비교군도 지금의 신고 대응을 그대로 받음. 목록 비공개, 건물주 평가에 쓰지 않음"]]) +
       `<p class="note">위반 수는 효과 지표로 쓰지 않습니다(선제 점검을 받으면 위반이 더 발견될 수 있음). 신고일이 줄어도 문제가 줄었는지, 덜 신고하게 됐는지는 구분할 수 없어 세입자 설문 같은 자료를 함께 봐야 합니다.</p>`);
     const prior = details("이미 있는 제도·연구와 무엇이 다른가요?", table(["", "HPD 난방 센서 프로그램", "이 제안"], [
         ["규모", "매년 50개 건물", "500 / 1,000 / 2,000곳 (필지)"],
@@ -356,9 +356,9 @@
     const equity = details("누가 빠지나요? 형평성 점검", table(["확인할 것", "지금 자료로 본 것"], [
         ["공공임대주택(NYCHA)", "난방 신고 35만 건 중 NYCHA 필지는 70건. 이 목록은 사실상 민간 건물만 봅니다"],
         ["신고가 없던 필지", `시즌 신고일의 약 ${pc(newShare)}는 직전 1년 신고가 없던 필지에서 나왔습니다. 목록 밖 신고 대응은 줄이지 않습니다`],
-        ["위반은 있지만 신고가 적은 필지", "위반 기록이 있고 신고일이 2일 이하인 필지 1,943곳(시즌 신고일의 1.7%). 1,000곳 중 100곳을 이런 필지에 배정해 보면 시즌 신고일 몫은 18.6% → 17.6%, 위반 몫은 14.4% → 14.3%로 거의 같았습니다"],
+        ["위반은 있지만 신고가 적은 필지", "위반 기록이 있고 신고일이 2일 이하인 필지 1,943곳(시즌 신고일의 1.7%). 1,000곳 중 100곳을 이런 필지에 배정해 보면 시즌 신고일 비중은 18.6% → 17.6%, 위반 비중은 14.4% → 14.3%로 거의 같았습니다"],
         ["소득 수준 (구역 단위)", (() => { const L = ((PD.income || {}).list || []); if (L.length < 5) return "-"; const lo = L[0], hi = L[4];
-          return `저·중소득 비율이 가장 높은 묶음에 목록의 ${fmtN(hi.days_lots)}곳(${Math.round(hi.days_lots / 10)}%)이 있고, 이 묶음 시즌 위반의 ${hi.days_viol_capture_pct.toFixed(1)}%를 잡았습니다(가장 낮은 묶음 ${lo.days_viol_capture_pct.toFixed(1)}%). 신고 기반 목록이 저소득 구역을 덜 잡지는 않았습니다. 다만 기록된 위반 기준이라 숨은 문제는 보지 못합니다`; })()],
+          return `저·중소득 비율이 가장 높은 구간에 목록의 ${fmtN(hi.days_lots)}곳(${Math.round(hi.days_lots / 10)}%)이 있고, 이 구간 시즌 위반의 ${hi.days_viol_capture_pct.toFixed(1)}%를 잡았습니다(가장 낮은 구간 ${lo.days_viol_capture_pct.toFixed(1)}%). 신고 기반 목록이 저소득 구역을 덜 잡지는 않았습니다. 다만 기록된 위반 기준이라 숨은 문제는 보지 못합니다`; })()],
         ["과소 신고 지역", "NYU 연구: 영어 사용 제한·노인·아동 가구·임대료·투표 참여율과 관련된 과소 신고. 신고 기반 목록은 이 편향을 물려받습니다"],
         ["지역 분포", "1,000곳 중 브롱크스 418곳(42%). 세대 대비 지표와 나란히 봐야 합니다"]]));
     return card({ id: "home-prop", cls: "proposal", q: "제안 1: 지난 신고 기록으로 시즌 전에 목록을 만들고, 겨울에 예약 맞춤 점검하기",
@@ -372,9 +372,9 @@
         hbars(items, { w: wOf("home-proposal") - 40, labelW: 250, valW: 120, aria: "목록 규칙별 포괄 비율" }) +
         details("규칙별 자세한 값", tbl + `<p class="note">분모: 시즌 중 BBL이 있는 난방 신고의 필지·날짜 ${fmtN(PD.totals.days)}개(BBL 없는 신고 ${fmtN(PD.no_bbl_eval_requests)}건 제외). 직전 1년 신고가 있었던 필지 전체가 시즌 신고일의 ${pc(PD.ceiling.days)}를 차지했습니다(어떤 목록도 이보다 높을 수 없음). 세 조건(10일 반복·세대 대비 상위 10%·위반 기록)을 모두 만족하는 필지는 ${fmtN(PD.three_all.buildings)}곳이고 ${pc(PD.three_all.share_days)}였습니다. 같은 수를 신고일 순으로 고르면 ${pc(PD.days_same_size.share_days)}입니다. 「HPD가 열어 둔 신고」 규칙은 그 문구가 목록 작성 시점에 보였는지 확인할 수 없어 비교에서 뺐습니다.</p>`) +
         prior + pilot + equity + details("신고일 순 필지 1,000곳 목록의 모습 (주소는 싣지 않음)", table(["자치구", "필지", "세대"], PD.by_borough.map(r => [esc(BKO2(r)), fmtN(r.buildings), fmtN(r.units)]), { num: [1, 2] }) +
-          `<p class="note">필지(BBL)는 건물 하나와 같지 않습니다. 이 목록에는 200세대 이상 필지 ${fmtN(PD.lots_200plus_units_in_list)}곳(여러 동일 수 있음)과 콘도 대표 필지로 보이는 ${fmtN(PD.condo_billing_lots_in_list)}곳이 있습니다. 실제 점검 건수·비용은 추정하지 않았습니다(시범 설계의 필요 인력은 가정에 기댄 범위).</p>`),
+          `<p class="note">필지(BBL)는 건물 하나와 같지 않습니다. 이 목록에는 200세대 이상 필지 ${fmtN(PD.lots_200plus_units_in_list)}곳(여러 동일 수 있음)과 콘도 대표 필지로 보이는 ${fmtN(PD.condo_billing_lots_in_list)}곳이 있습니다. 실제 점검 건수·비용은 추정하지 않았습니다(시범 설계의 필요 인력은 가정을 바탕으로 한 범위).</p>`),
       read: `${T.f}직전 1년의 신고 이력으로 만든 규칙(신고일 순 ${pc(best.share_days)}, 신고 건수 순 ${pc(vol.share_days)})은 비슷한 수준으로 무작위의 약 ${Math.round(best.share_days / rnd.share_days)}배였습니다. 두 규칙의 대략적인 범위(${rrTxt("days")}, ${rrTxt("volume")})가 겹쳐 어느 쪽이 낫다고 말할 수 없고, 한 시즌만 비교했습니다. 신고일 순은 같은 날 여러 건을 하루로 세어 몰아치기 접수의 영향을 줄이려고 고른 방식입니다. 세 조건을 모두 만족하는 목록은 이보다 낮았습니다. 단순히 세대 수가 많은 필지를 고르면(NYCHA 제외) ${up ? pc(up.share_days) : "-"}로, 신고 이력 목록이 「큰 건물 목록」보다 약 ${up ? Math.round(best.share_days / up.share_days) : "-"}배 더 짚었습니다. ${T.m}난방 문제는 보일러·배관처럼 건물에 붙은 원인이 많아 같은 곳에서 반복되는 것으로 보입니다(원인은 확인하지 않음). ${T.w}이 비율은 목록에 들어간 비중이지 문제 감소 효과가 아니며, 선제 점검의 효과는 검증하지 않았습니다. 시즌 신고일의 약 ${Math.round(newShare * 100)}%는 직전 1년 신고가 없던 필지에서 나와 목록으로 못 잡고, 덜 신고하는 곳과 311에 거의 없는 공공임대주택(NYCHA)은 빠집니다. 건물주·기관 평가가 아닙니다.`,
-      more: `시간 기준: 목록 작성일 2025-09-30(난방 시즌 전날). 선정 자료 = 2024-11-01 ~ 2025-09-30 신고와 그 기간 점검일의 HPD 위반. 평가 = 2025-10-01 ~ 2026-05-31 난방 시즌(10월은 지난해 파일, 11~5월은 올해 파일). 주 지표 = 시즌 중 난방 신고가 있었던 필지·날짜 중 목록 필지의 비중(같은 날 여러 건은 1). HPD 위반 = 같은 시즌 점검일의 난방·온수 위반(신고 없던 필지 포함). 무작위 = 같은 수를 200번 뽑은 평균. 대략적인 범위 = 시즌 필지를 다시 뽑아(300번) 목록은 그대로 두고 계산한 2.5~97.5% 구간으로, 다른 해의 결과를 보장하지 않습니다. 「세대 수 많은 순」 = 311 기록 없이 PLUTO 주거 세대 수만으로 고른 비교 기준(모든 주거 필지 / NYCHA 필지 제외 / 선정 기간에 신고가 있던 필지 중). 모든 주거 필지 상위 1,000곳에는 NYCHA 필지가 ${fmtN((PD.size_baselines || {}).nycha_in_units_all_1000 || 0)}곳 들어갑니다. 세대 수는 현재 PLUTO 값. 자세한 내용: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=heat_priority_proposal" target="_blank" rel="noopener">제안 보고서</a>` });
+      more: `시간 기준: 목록 작성일 2025-09-30(난방 시즌 전날). 선정 자료 = 2024-11-01 ~ 2025-09-30 신고와 그 기간 점검일의 HPD 위반. 평가 = 2025-10-01 ~ 2026-05-31 난방 시즌(10월은 지난해 파일, 11~5월은 올해 파일). 핵심 지표 = 시즌 중 난방 신고가 있었던 필지·날짜 중 목록 필지의 비중(같은 날 여러 건은 1). HPD 위반 = 같은 시즌 점검일의 난방·온수 위반(신고 없던 필지 포함). 무작위 = 같은 수를 200번 뽑은 평균. 대략적인 범위 = 시즌 필지를 다시 뽑아(300번) 목록은 그대로 두고 계산한 2.5~97.5% 구간으로, 다른 해의 결과를 보장하지 않습니다. 「세대 수 많은 순」 = 311 기록 없이 PLUTO 주거 세대 수만으로 고른 비교 기준(모든 주거 필지 / NYCHA 필지 제외 / 선정 기간에 신고가 있던 필지 중). 모든 주거 필지 상위 1,000곳에는 NYCHA 필지가 ${fmtN((PD.size_baselines || {}).nycha_in_units_all_1000 || 0)}곳 들어갑니다. 세대 수는 현재 PLUTO 값. 자세한 내용: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=heat_priority_proposal" target="_blank" rel="noopener">제안 보고서</a>` });
   }
   // second proposal (added 2026-11-28; rewritten the same day: explicit no-access wording only, see the report section 1)
   function proposal2Card() {
@@ -385,46 +385,46 @@
     const sv = (y, c) => (NA.survival || []).find(r => r.year === YL[y] && r.rcat === c) || {};
     const f1 = v => v == null ? "-" : `${(+v).toFixed(1)}%`, mt = y => NA.matched.find(r => r.year === y) || {}, sg = v => `${v > 0 ? "+" : ""}${v}%p`;
     const sc = NA.scale, nore = (y, c) => lp(y, c, "(30일 안 재접수 없음)");
-    const tbl = table(["해", "앞 신고의 종결", "7일 안 재신고", "30일 안 재신고 없음", "다음 신고도 출입 실패", "그 주소 복구·위반 확인까지 (중앙값)"],
+    const tbl = table(["해", "앞 신고의 종료", "7일 안 재접수", "30일 안 재접수 없음", "다음 신고도 출입 실패", "그 주소 복구·위반 확인까지 (중앙값)"],
       ["prev", "cur"].flatMap(y => [NAC, ACT].map(c => ({ cls: c === NAC ? "hlrow" : "", cells: [c === NAC ? YL[y] : "", c === NAC ? "출입 실패 (명시)" : "복구 확인·위반 발부", f1(tm(y, c).within_7d), `<b>${f1(nore(y, c))}</b>`, f1(lp(y, c, NAC)), `<b>${sv(y, c).restored_or_viol_median_days ?? "-"}일</b>`] }))), { num: [2, 3, 4, 5] });
     const pilot = table(["항목", "설계"], [
       ["대상", "「그 세대만」 신고의 명시적 출입 실패를 먼저(올해 시즌 23,523건, 주소 13,878곳). 이 유형은 출입 실패 비율이 20.7%로 건물 전체 신고(7.1%)의 약 3배이고, 그 집에 들어가야만 확인됨. 건물 전체 신고는 같은 건물의 다른 점검으로 확인될 수 있어 2단계로 미룸"],
       ["배정 단위", "주소 단위로 무작위 배정(처음 출입 실패가 나온 날 정하고 시즌 끝까지 유지)"],
       ["나누기", "자치구 안에서 반씩: 2근무일 안 확인 전화 + 7일 안 예약 재방문 vs 지금처럼(다시 신고가 오면 점검). 주당 시범군 상한 전화 250건"],
-      ["주 성과 지표", "두 군 모두에 같은 전화로 묻는 30일째 확인: 난방이 돌아왔는지, 온수가 나오는지(따로 물음). HPD 점검 기록은 보조로만 씀(시범군은 재방문 때문에 점검 기록이 더 많이 생겨 두 군의 확인 경로가 달라짐). 311 종결 기록만 쓰면 시범군의 확인 전화가 「복구 확인」 기록을 만들어 효과가 부풀려짐"],
-      ["보조 지표", `처음 복구·위반 확인까지 걸린 날(생존 분석, 지금 기준값 30일 안 ${f1(sv("cur", NAC).restored_or_viol_by_30d_pct)}), 30일 안 재신고, 또 출입 실패 비율`],
+      ["핵심 지표", "두 집단 모두에 같은 전화로 묻는 30일째 확인: 난방이 돌아왔는지, 온수가 나오는지(따로 물음). HPD 점검 기록은 보조로만 씀(시범군은 재방문 때문에 점검 기록이 더 많이 생겨 두 집단의 확인 경로가 달라짐). 311 종료 기록만 쓰면 시범군의 확인 전화가 「복구 확인」 기록을 만들어 효과가 부풀려짐"],
+      ["보조 지표", `처음 복구·위반 확인까지 걸린 날(생존 분석, 지금 기준값 30일 안 ${f1(sv("cur", NAC).restored_or_viol_by_30d_pct)}), 30일 안 재접수, 또 출입 실패 비율`],
       ["제안 1과의 분리", `제안 1 상위 2,000곳 필지의 주소는 제외(올해 시즌 출입 실패의 ${NA.pilot.cur.pct_in_top2000}%)`],
-      ["규모의 감", `올해 시즌 명시적 출입 실패 전체 ${fmtN(NA.pilot.cur.season_na)}건(주소 ${fmtN(NA.pilot.cur.addresses)}곳) 중 「그 세대만」 23,523건(주소 13,878곳). 주당 상한(전화 250건)을 두면 시범군 주소 약 4,000곳, 기준값 38%에서 약 3%p 차이까지 찾을 수 있음(상한 없이 각 약 5,700곳이면 2.5%p)`],
-      ["측정 방법", "30일째 확인은 점검팀과 분리된 사람이 두 군에 같은 질문으로. 「다시 신고하지 않았다면 그 이유」도 물음. 응답률을 보조 지표로 보고, 무응답 처리 규칙을 미리 정함"],
+      ["규모 가늠", `올해 시즌 명시적 출입 실패 전체 ${fmtN(NA.pilot.cur.season_na)}건(주소 ${fmtN(NA.pilot.cur.addresses)}곳) 중 「그 세대만」 23,523건(주소 13,878곳). 주당 상한(전화 250건)을 두면 시범군 주소 약 4,000곳, 기준값 38%에서 약 3%p 차이까지 찾을 수 있음(상한 없이 각 약 5,700곳이면 2.5%p)`],
+      ["측정 방법", "30일째 확인은 점검팀과 분리된 사람이 두 집단에 같은 질문으로. 「다시 신고하지 않았다면 그 이유」도 물음. 응답률을 보조 지표로 보고, 무응답 처리 규칙을 미리 정함"],
       ["의미 있는 차이 (예시)", "30일째 복구 확인 비율이 5%p 이상 높으면 확대 검토. 실제 값은 시범 전에 HPD와 정함"],
       ["필요 인력 (가정)", "「그 세대만」 대상: 확인 전화 약 9,500통(하루 평균 약 56통), 2명. 예약 재방문 약 3,800~5,800건. 1월 말~2월 중순에 평균의 2~3배가 몰려, 주당 상한(전화 250건)을 두고 전화 2명·점검관 2~5명으로 운영. 전체 출입 실패로 하면 전화 1.6만 통, 점검관 4~9명. 하루 처리량(전화 40통, 재방문 6~10건)과 전화 복구율 40~60%는 HPD와 확인할 가정"],
       ["현장 기록", "시범 첫 달에 출입 실패 사유(부재, 출입문, 연락처)를 기록"],
       ["처음 신고한 주소 안내", "직전 1년 신고가 없던 주소에서 신고가 오면 접수 때 점검 방식·방문 예약 방법을 안내(하루 약 94곳). 이런 주소의 출입 실패율은 같은 조건끼리 맞춰도 약 1.44배(35.6% 대 24.8%), 두 해 모두 재현. 효과는 안내를 무작위로 나눠 보내 확인"],
-      ["중단 기준", "제안 1과 같음: 목록 밖 일반 난방 신고의 주별 종결 시간이 지난해 같은 주보다 19시간 넘게 늦은 주가 2주 연속이면 멈춤"]]);
+      ["중단 기준", "제안 1과 같음: 목록 밖 일반 난방 신고의 주별 종료 시간이 지난해 같은 주보다 19시간 넘게 늦은 주가 2주 연속이면 멈춤"]]);
     return card({ id: "home-prop2", cls: "proposal", q: "제안 2: 「출입 실패」로 닫힌 난방 신고를 확인 전화와 예약 재방문으로 마무리하기",
-      what: `<span class="fixtag">두 해 자료로 확인 · 기준 연도와 무관</span> HPD가 집에 들어가지 못해 닫은 난방·온수 신고를 재신고에 맡기지 말고, <b>2근무일 안에 신고자에게 복구 여부를 전화로 묻고, 복구되지 않았으면 세입자와 시간을 정해 재방문</b>하자는 제안입니다.`,
-      meta: meta("%, 일", "명시적 출입 실패 종결 vs 복구 확인·위반 발부 종결", "주소가 있는 난방·온수 신고 · 같은 주소·유형의 다음 신고 · 대상 사용자: HPD 난방 점검팀, 311 안내"),
+      what: `<span class="fixtag">두 해 자료로 확인 · 기준 연도와 무관</span> HPD가 집에 들어가지 못해 닫은 난방·온수 신고를 세입자가 다시 신고하기를 기다리지 말고, <b>2근무일 안에 신고자에게 복구 여부를 전화로 묻고, 복구되지 않았으면 세입자와 시간을 정해 재방문</b>하자는 제안입니다.`,
+      meta: meta("%, 일", "명시적 출입 실패 종료 vs 복구 확인·위반 발부 종료", "주소가 있는 난방·온수 신고 · 같은 주소·유형의 다음 신고 · 대상 사용자: HPD 난방 점검팀, 311 안내"),
       body: `<div class="kpis">
-        <div class="kpi"><div class="lab">문제의 크기</div><div class="val">${fmtN(sc.cur.no_access)}건</div><div class="sub">올해 난방 종결의 ${sc.cur.no_access_share_pct}%가 「들어가지 못해 닫음」 (지난해 ${fmtN(sc.prev.no_access)}건, ${sc.prev.no_access_share_pct}%) · 뉴욕시 감사관 보고 13~17%와 비슷</div></div>
+        <div class="kpi"><div class="lab">문제의 크기</div><div class="val">${fmtN(sc.cur.no_access)}건</div><div class="sub">올해 난방 종료의 ${sc.cur.no_access_share_pct}%가 「들어가지 못해 닫음」 (지난해 ${fmtN(sc.prev.no_access)}건, ${sc.prev.no_access_share_pct}%) · 뉴욕시 감사관 보고 13~17%와 비슷</div></div>
         <div class="kpi"><div class="lab">30일 안 다시 신고하지 않음</div><div class="val">${f1(nore("cur", NAC))}</div><div class="sub">복구 확인 뒤 ${f1(nore("cur", ACT))} · 지난해 ${f1(nore("prev", NAC))} vs ${f1(nore("prev", ACT))}</div></div>
-        <div class="kpi"><div class="lab">30일 안 그 주소에서 복구·위반 확인</div><div class="val">${f1(sv("cur", NAC).restored_or_viol_by_30d_pct)}</div><div class="sub">복구 확인 뒤 ${f1(sv("cur", ACT).restored_or_viol_by_30d_pct)} · 지난해 ${f1(sv("prev", NAC).restored_or_viol_by_30d_pct)} vs ${f1(sv("prev", ACT).restored_or_viol_by_30d_pct)}. 이 기록은 다음 311 신고가 닫힐 때만 남아, 재신고가 없으면 「확인 안 됨」으로 셉니다</div></div></div>` +
-        tbl + `<p class="note">각 비율은 그 기간을 끝까지 지켜볼 수 있는 종결만 분모로 씁니다. 「복구 확인·위반 발부」 묶음은 약 89%가 세입자·전화의 난방 복구 확인, 약 11%가 위반 발부입니다. 세부 유형·증상·접수 월·자치구를 맞춘 7일 재신고 차이(출입 실패 − 복구 확인): 지난해 ${sg(mt("prev").request_7d)}, 올해 ${sg(mt("cur").request_7d)}.</p>` +
-        details("효과는 어떻게 확인하나요? 시범 운영 설계 (제안, 실행하지 않음)", pilot + `<p class="note">재신고가 없는 것이 복구 때문인지 포기 때문인지 자료로는 알 수 없습니다. 시범의 30일째 확인이 그 답을 주는 첫 자료가 됩니다. 필요 인력은 위 표의 가정에 기댄 범위이고, 비용(달러)은 단가 자료가 없어 추정하지 않았습니다.</p>`) +
+        <div class="kpi"><div class="lab">30일 안 그 주소에서 복구·위반 확인</div><div class="val">${f1(sv("cur", NAC).restored_or_viol_by_30d_pct)}</div><div class="sub">복구 확인 뒤 ${f1(sv("cur", ACT).restored_or_viol_by_30d_pct)} · 지난해 ${f1(sv("prev", NAC).restored_or_viol_by_30d_pct)} vs ${f1(sv("prev", ACT).restored_or_viol_by_30d_pct)}. 이 기록은 다음 311 신고가 닫힐 때만 남아, 재접수가 없으면 「확인 안 됨」으로 셉니다</div></div></div>` +
+        tbl + `<p class="note">각 비율은 그 기간을 끝까지 지켜볼 수 있는 종료만 분모로 씁니다. 「복구 확인·위반 발부」 종료는 약 89%가 세입자·전화의 난방 복구 확인, 약 11%가 위반 발부입니다. 세부 유형·증상·접수 월·자치구를 맞춘 7일 재접수 차이(출입 실패 − 복구 확인): 지난해 ${sg(mt("prev").request_7d)}, 올해 ${sg(mt("cur").request_7d)}.</p>` +
+        details("효과는 어떻게 확인하나요? 시범 운영 설계 (제안, 실행하지 않음)", pilot + `<p class="note">재접수가 없는 것이 복구 때문인지 포기 때문인지 자료로는 알 수 없습니다. 시범의 30일째 확인이 그 답을 주는 첫 자료가 됩니다. 필요 인력은 위 표의 가정을 바탕으로 한 범위이고, 비용(달러)은 단가 자료가 없어 추정하지 않았습니다.</p>`) +
         (() => { const O = PD.no_access_other; if (!O) return "";
-          const CY = "2025-11 ~ 2026-10", KO = {"UNSANITARY CONDITION": "위생", "WATER LEAK": "누수", "PAINT/PLASTER": "칠·회벽", "PLUMBING": "배관", "DOOR/WINDOW": "문·창문", "HEAT/HOT WATER": "난방·온수 (이 제안)"};
+          const CY = "2025-11 ~ 2026-10", KO = {"UNSANITARY CONDITION": "비위생 상태", "WATER LEAK": "누수", "PAINT/PLASTER": "페인트·벽면", "PLUMBING": "배관", "DOOR/WINDOW": "문·창문", "HEAT/HOT WATER": "난방·온수 (이 제안)"};
           const ORD = ["HEAT/HOT WATER", "UNSANITARY CONDITION", "PLUMBING", "PAINT/PLASTER", "DOOR/WINDOW", "WATER LEAK"];
           const sc = p => O.scale.find(r => r.year === CY && r.problem === p) || {};
           const md = (p, ref, y) => (O.matched7.find(r => r.year === y && r.problem === p && r.ref === ref) || {}).diff_pp;
           const cf = (p, rc) => (O.confirm90.find(r => r.year === CY && r.problem === p && r.rcat === rc) || {}).violation_by_90d_pct;
           const sgn = v => v == null ? "-" : `${v > 0 ? "+" : ""}${Number(v).toFixed(1)}`;
           const tot = O.scale.filter(r => r.year === CY && r.problem !== "HEAT/HOT WATER").reduce((a, r) => a + r.no_access, 0);
-          return details("난방 외 주거 민원으로 넓힐 수 있나요? (같은 분석, 2026-11-30 추가)", table(["유형 (올해)", "출입 실패", "들어간 종결 중 위반 발부", "출입 실패 뒤 7일 재신고 차이 (vs 위반 발부, 지난해 / 올해)", "90일 안 위반 확인 (출입 실패 뒤 / 위반 없음 뒤)"],
+          return details("난방 외 주거 민원으로 넓힐 수 있나요? (같은 분석, 2026-11-30 추가)", table(["유형 (올해)", "출입 실패", "들어간 종료 중 위반 발부", "출입 실패 뒤 7일 재접수 차이 (vs 위반 발부, 지난해 / 올해)", "90일 안 위반 확인 (출입 실패 뒤 / 위반 없음 뒤)"],
             ORD.map(p => ({ cls: p === "HEAT/HOT WATER" ? "hlrow" : "", cells: [esc(KO[p]), `${fmtN(sc(p).no_access || 0)} (${Number(sc(p).no_access_pct).toFixed(1)}%)`, `${Number(sc(p).violation_pct_of_entered).toFixed(1)}%`,
               `${sgn(md(p, "조치·위반 발부 기록", "2024-11 ~ 2025-10"))} / ${sgn(md(p, "조치·위반 발부 기록", CY))}%p`, `${Number(cf(p, "출입 실패(명시)")).toFixed(1)}% / ${Number(cf(p, "위반·문제 없음")).toFixed(1)}%`] })), { num: [1, 2, 3, 4] }) +
-            `<p class="note">${T.f}난방 외 10개 유형의 출입 실패는 올해 ${fmtN(tot)}건으로 난방의 약 ${Math.round(tot / (sc("HEAT/HOT WATER").no_access || 1))}배이고, 들어가면 위반이 자주 나옵니다. 그러나 이 제안의 핵심 근거인 「출입 실패 뒤 재신고가 줄어든다」는 난방에서만 나타났습니다(난방 외 차이 -2 ~ +7%p). 그래서 난방 외 민원으로 넓힌다고 주장하지 않고, 시범에서 위생·누수를 추가 비교 묶음으로 넣는 정도를 제안합니다. 들어가지 못한 집이 들어간 집과 같다는 보장은 없습니다. 자세한 내용: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=no_access_other_types_report" target="_blank" rel="noopener">난방 외 출입 실패 보고서</a></p>`); })() +
-        details("처음 계산에서 바뀐 점", `<p class="note">처음 계산은 「점검을 했거나 시도했다. 결과는 HPD 웹사이트에서」로 닫힌 ${fmtN(sc.cur.ambiguous_attempted)}건(올해)까지 출입 실패로 셌습니다. 이 묶음은 하루 안 재신고가 약 55%로 매우 빨라, 「출입 실패 뒤 더 빨리 재접수된다」는 결론을 만들었습니다. 명시적 출입 실패만 보면 반대라서 그 결론을 철회했습니다.</p>`),
-      read: `${T.f}두 해 모두 명시적 출입 실패로 닫힌 뒤에는 다시 신고하는 일이 오히려 적었고(맞춘 7일 차이 ${sg(mt("prev").request_7d)} / ${sg(mt("cur").request_7d)}), 다시 신고해도 또 출입 실패로 끝나는 일이 더 잦았으며, 그 주소에서 복구·위반이 확인되기까지 훨씬 오래 걸렸습니다. ${T.m}재신고에 맡기면 문제가 확인되지 않은 채 남을 수 있습니다. ${T.w}재신고가 없는 것은 난방이 돌아왔기 때문일 수도 있습니다. 같은 세입자인지, 왜 들어가지 못했는지는 자료에 없습니다.`,
-      more: `출입 실패 = 「was not able to gain access …」, 「unable to complete the inspection」 문구로 닫힌 신고. 종결 = 접수 뒤 닫히고 관찰 마감(다음 해 11-11) 전. 다음 신고 = 같은 자치구·주소 비교 키·유형으로 종결 뒤 처음 들어온 신고(그해 파일 안). 맞춘 비교 = 출입 실패의 세부 유형·증상·접수 월·자치구 구성에 맞춘 직접 표준화. 바깥 근거: <a href="https://comptroller.nyc.gov/reports/turn-up-the-heat-2025-update/" target="_blank" rel="noopener">뉴욕시 감사관 Turn Up the Heat 2025</a>. 자세한 내용: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=no_access_revisit_proposal" target="_blank" rel="noopener">제안 2 보고서</a>` });
+            `<p class="note">${T.f}난방 외 10개 유형의 출입 실패는 올해 ${fmtN(tot)}건으로 난방의 약 ${Math.round(tot / (sc("HEAT/HOT WATER").no_access || 1))}배이고, 들어가면 위반이 난방보다 훨씬 자주 나옵니다. 그러나 이 제안의 핵심 근거인 「출입 실패 뒤 재접수가 줄어든다」는 난방에서만 나타났습니다(난방 외 차이 -2 ~ +7%p). 그래서 난방 외 민원으로 넓힌다고 주장하지 않고, 시범에서 위생·누수를 추가 비교 대상으로 넣는 정도를 제안합니다. 들어가지 못한 집이 들어간 집과 같다는 보장은 없습니다. 자세한 내용: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=no_access_other_types_report" target="_blank" rel="noopener">난방 외 출입 실패 보고서</a></p>`); })() +
+        details("처음 계산에서 바뀐 점", `<p class="note">처음 계산은 「점검을 했거나 시도했다. 결과는 HPD 웹사이트에서」로 닫힌 ${fmtN(sc.cur.ambiguous_attempted)}건(올해)까지 출입 실패로 셌습니다. 이 종료 뒤에는 하루 안 재접수가 약 55%로 매우 빨라, 「출입 실패 뒤 더 빨리 재접수된다」는 결론을 만들었습니다. 명시적 출입 실패만 보면 반대라서 그 결론을 철회했습니다.</p>`),
+      read: `${T.f}두 해 모두 명시적 출입 실패로 닫힌 뒤에는 다시 신고하는 일이 오히려 적었고(맞춘 7일 차이 ${sg(mt("prev").request_7d)} / ${sg(mt("cur").request_7d)}), 다시 신고해도 또 출입 실패로 끝나는 일이 더 잦았으며, 그 주소에서 복구·위반이 확인되기까지 훨씬 오래 걸렸습니다. ${T.m}세입자가 다시 신고하기를 기다리면 문제가 확인되지 않은 채 남을 수 있습니다. ${T.w}재접수가 없는 것은 난방이 돌아왔기 때문일 수도 있습니다. 같은 세입자인지, 왜 들어가지 못했는지는 자료에 없습니다.`,
+      more: `출입 실패 = 「was not able to gain access …」, 「unable to complete the inspection」 문구로 닫힌 신고. 종료 = 접수 뒤 닫히고 관찰 마감(다음 해 11-11) 전. 다음 신고 = 같은 자치구·주소 비교 키·유형으로 종료 뒤 처음 들어온 신고(그해 파일 안). 맞춘 비교 = 출입 실패의 세부 유형·증상·접수 월·자치구 구성에 맞춘 직접 표준화. 바깥 근거: <a href="https://comptroller.nyc.gov/reports/turn-up-the-heat-2025-update/" target="_blank" rel="noopener">뉴욕시 감사관 Turn Up the Heat 2025</a>. 자세한 내용: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=no_access_revisit_proposal" target="_blank" rel="noopener">제안 2 보고서</a>` });
   }
   // first screen: one-page story, problem -> proposal -> check -> how to run -> expected effect (2026-11-28, final review)
   function storyCard() {
@@ -438,23 +438,23 @@
       `<span class="big">상위 1%</span>난방 신고가 있었던 필지 중 상위 1%가 신고의 약 24%. 같은 곳이 해마다 다시 나옵니다`,
       `9월 말에 직전 1년 <b>신고가 있었던 날이 많은 필지 1,000곳</b>을 뽑아, 9~10월 건물주 통지·보일러 확인, 11~1월 추운 날·밤 맞춤 점검(방문 시간 예약)`,
       `<span class="big">${pc(best.share_days)}</span>시즌 전 목록이 2025-26 시즌 난방 신고일을 미리 포함. 무작위 ${pc(rnd.share_days)}, 세대 수 많은 순 ${up ? pc(up.share_days) : "-"}`,
-      `상위 2,000곳을 건물주 묶음 단위로 무작위 반씩(비교군은 다음 시즌에 처치). 공동 주 지표 = 11~5월 필지당 신고일 + 표본 세대 실내 온도, 온수는 따로 측정. 1차 점검 때 점검관 약 4~8명(가정)`,
+      `상위 2,000곳을 건물주 단위로 무작위 반씩(비교군은 다음 시즌에 점검). 핵심 지표(두 가지) = 11~5월 필지당 신고일 + 표본 세대 실내 온도, 온수는 따로 측정. 1차 점검 때 점검관 약 4~8명(가정)`,
       `시즌 신고일의 약 5분의 1이 나오는 필지에 먼저 닿음. <b>문제 감소 효과는 시범으로 확인</b>`]);
     const YC = "2025-11 ~ 2026-10", NAC = "출입 실패(명시)", ACT = "조치·위반 발부 기록";
     const nc = NA ? NA.scale.cur : null, nore = c => (NA.loop.find(r => r.year === YC && r.rcat === c && r.next_cat === "(30일 안 재접수 없음)") || {}).share_pct;
     const sv30 = c => ((NA.survival || []).find(r => r.year === YC && r.rcat === c) || {}).restored_or_viol_by_30d_pct;
     const mt = y => (NA.matched.find(r => r.year === y) || {}).request_7d;
     const r2 = NA ? row("제안 2", "시즌 중", [
-      `<span class="big">${fmtN(nc.no_access)}건</span>올해 난방 종결의 ${nc.no_access_share_pct}%가 「들어가지 못해 닫음」. 30일 안 다시 신고하지 않음 ${nore(NAC)}% (복구 확인 뒤 ${nore(ACT)}%)`,
+      `<span class="big">${fmtN(nc.no_access)}건</span>올해 난방 종료의 ${nc.no_access_share_pct}%가 「들어가지 못해 닫음」. 30일 안 다시 신고하지 않음 ${nore(NAC)}% (복구 확인 뒤 ${nore(ACT)}%)`,
       `출입 실패로 닫히면 재신고를 기다리지 않고 <b>2근무일 안 확인 전화</b>, 복구 안 됐으면 <b>세입자와 시간을 정해 재방문</b>`,
-      `<span class="big">${sv30(NAC)}%</span>30일 안 그 주소에서 복구·위반이 확인된 비율 (복구 확인 뒤 ${sv30(ACT)}%). 재신고가 없으면 기록도 없어 「확인 안 됨」에 섞입니다. 두 해 모두 재신고가 적고 늦음(맞춘 7일 ${mt("prev")} / ${mt("cur")}%p)`,
-      `1단계는 「그 세대만」 출입 실패 주소(출입 실패의 61%)를 무작위로 반씩: 전화+예약 재방문 vs 지금처럼. 주 지표 = 두 군 공통 30일째 전화 확인. 주당 상한 전화 250건, 전화 2명 + 점검관 2~5명(가정)`,
+      `<span class="big">${sv30(NAC)}%</span>30일 안 그 주소에서 복구·위반이 확인된 비율 (복구 확인 뒤 ${sv30(ACT)}%). 재접수가 없으면 기록도 없어 「확인 안 됨」에 섞입니다. 두 해 모두 재접수가 적고 늦음(맞춘 7일 ${mt("prev")} / ${mt("cur")}%p)`,
+      `1단계는 「그 세대만」 출입 실패 주소(출입 실패의 61%)를 무작위로 반씩: 전화+예약 재방문 vs 지금처럼. 핵심 지표 = 두 집단 공통 30일째 전화 확인. 주당 상한 전화 250건, 전화 2명 + 점검관 2~5명(가정)`,
       `확인되지 않은 채 남는 출입 실패를 줄일 수 있는지 확인. <b>효과는 아직 검증 안 됨</b>`]) : "";
     return `<figure class="card story" id="home-story-card">
       <figcaption><span class="cq">한 장 요약: 겨울 난방 점검을 시즌 전과 시즌 중에 돕는 두 제안</span></figcaption>
       <p class="lead">대상 사용자: 뉴욕시 주택보존개발국(HPD) 난방 점검팀, 311 안내. 세입자 단체에는 필지 목록이 아니라 세입자 권리 안내와 지역 집계만 줍니다. 두 해(2024-11 ~ 2026-10) 311 자료로 확인했고, 기준 연도 선택과 관계없이 같습니다.</p>
       <div class="story-grid">${["", ...COLS].map(c => `<div class="sh">${c}</div>`).join("")}${r1}${r2}</div>
-      <p class="flow"><b>두 시범 합계 (가정)</b>: 가장 바쁜 11~12월에 점검관 약 6~13명(HPD 점검관 396명의 1.5~3.3%, 밤 점검을 섞으면 5~11명) + 전화 담당 2명. 제안 1은 11~2월 초, 제안 2는 10~5월(2월 초에 가장 몰림). 확대 판단: 시즌 끝에 미리 정한 지표(제안 1은 신고일과 실내 온도가 같은 방향, 제안 2는 30일째 복구 확인 +5%p)를 넘으면 다음 시즌 확대, 일반 신고 첫 점검이 늦어지면 중단.</p>
+      <p class="flow"><b>두 시범 합계 (가정)</b>: 가장 바쁜 11~12월에 점검관 약 6~13명(HPD 점검관 396명의 1.5~3.3%, 밤 점검을 섞으면 5~11명) + 전화 담당 2명. 제안 1은 11~1월(2차 점검은 2월 첫째 주까지), 제안 2는 10~5월(2월 초에 가장 몰림). 확대 판단: 시즌 끝에 미리 정한 지표(제안 1은 신고일과 실내 온도가 같은 방향, 제안 2는 30일째 복구 확인 +5%p)를 넘으면 다음 시즌 확대, 일반 신고 첫 점검이 늦어지면 중단.</p>
       <p class="flow"><b>시즌 전</b> 반복 필지 목록·통지 → <b>겨울</b> 예약 맞춤 점검 → <b>시즌 중</b> 출입 실패 신고 확인 전화·예약 재방문. 둘 다 HPD 난방 점검 한 가지 업무라 함께 시범할 수 있습니다(대상은 겹치지 않게).</p>
       <div class="read">${T.w}수치는 「목록에 들어간 비중」과 「다시 접수된 비율」입니다. 문제가 줄어든 비율이 아니며, 신고 수는 문제의 양이 아닙니다. 목록은 공개하지 않고 건물주·기관 평가에 쓰지 않습니다.</div>
       <div class="gobar"><button class="ghost" data-open="fold-prop1">제안 1 자세히 ↓</button><button class="ghost" data-open="fold-prop2">제안 2 자세히 ↓</button>${goBtn("places", "근거: 3번 화면 반복 필지")}${goBtn("time", "근거: 4번 화면 재접수")}</div>
@@ -469,32 +469,32 @@
     if (q.length < 5 || h.length < 5 || L.length < 5) return "";
     const NM = ["가장 낮음", "2", "3", "4", "가장 높음"], x = (a, b) => (a / b).toFixed(1);
     const items = L.map((r, i) => ({ label: `${NM[i]} (${q[i].lomod_range})`, value: r.days_viol_capture_pct, valueText: `${r.days_viol_capture_pct.toFixed(1)}%`,
-      color: i === 4 ? "var(--s1)" : "#9db9e0", hl: i === 4, tip: `<b>저·중소득 비율 ${esc(q[i].lomod_range)}</b><br>목록 필지 ${fmtN(r.days_lots)}곳 · 이 묶음 시즌 위반 ${r.season_viol_pct.toFixed(1)}% · 그중 목록이 잡은 몫 ${r.days_viol_capture_pct.toFixed(1)}%<br>세대 수 순 목록이었다면 ${r.units_private_viol_capture_pct.toFixed(1)}%` }));
-    const tbl = table(["저·중소득 비율 묶음", "거리 소음 (1천 명당)", "주거 소음 (1천 명당)", "난방 위반 1건당 신고", "시즌 난방 위반 비중", "제안 1 목록 필지", "묶음 위반 중 목록 몫", "(비교) 세대 수 순 목록"],
+      color: i === 4 ? "var(--s1)" : "#9db9e0", hl: i === 4, tip: `<b>저·중소득 비율 ${esc(q[i].lomod_range)}</b><br>목록 필지 ${fmtN(r.days_lots)}곳 · 이 구간 시즌 위반 ${r.season_viol_pct.toFixed(1)}% · 그중 목록이 잡은 비중 ${r.days_viol_capture_pct.toFixed(1)}%<br>세대 수 순 목록이었다면 ${r.units_private_viol_capture_pct.toFixed(1)}%` }));
+    const tbl = table(["저·중소득 비율 구간", "거리 소음 (1,000명당)", "주거 소음 (1,000명당)", "난방 위반 1건당 신고", "시즌 난방 위반 비중", "제안 1 목록 필지", "구간 위반 중 목록 비중", "(비교) 세대 수 순 목록"],
       q.map((r, i) => ({ cls: i === 4 ? "hlrow" : "", cells: [`${NM[i]} (${esc(r.lomod_range)})`, r.st_per1k.toFixed(1), r.res_per1k.toFixed(1), h[i].reports_per_violation.toFixed(1),
         `${L[i].season_viol_pct.toFixed(1)}%`, fmtN(L[i].days_lots), `<b>${L[i].days_viol_capture_pct.toFixed(1)}%</b>`, `${L[i].units_private_viol_capture_pct.toFixed(1)}%`] })), { num: [1, 2, 3, 4, 5, 6, 7] });
     return card({ id: "home-equity-card", cls: "proposal", q: "저소득 구역에서는 신고가 어떻게 다른가요? 제안 1 목록은 그곳에도 닿나요?",
-      what: `<span class="fixtag">두 해 자료 · 기준 연도와 무관</span> 뉴욕시 센서스 구역 2,204곳을 저·중소득 주민 비율 순으로 늘어놓고, 주민 수가 같은 다섯 묶음으로 나눠 비교했습니다.`,
-      meta: meta("주민 1,000명당 신고, 위반 1건당 신고, 목록이 잡은 위반 몫", "저·중소득 비율이 가장 낮은 묶음 ↔ 가장 높은 묶음", "주민 500명 이상 구역 · 소득 자료 HUD(2016~2020 ACS) · 주거 소음은 브롱크스 집중 주소 제외"),
+      what: `<span class="fixtag">두 해 자료 · 기준 연도와 무관</span> 뉴욕시 센서스 구역 2,204곳을 저·중소득 주민 비율 순으로 늘어놓고, 주민 수가 같은 다섯 구간으로 나눠 비교했습니다.`,
+      meta: meta("주민 1,000명당 신고, 위반 1건당 신고, 목록이 잡은 위반 비중", "저·중소득 비율이 가장 낮은 구간 ↔ 가장 높은 구간", "주민 500명 이상 구역 · 소득 자료 HUD(2016~2020 ACS) · 주거 소음은 브롱크스 집중 주소 제외"),
       body: `<div class="kpis">
-        <div class="kpi"><div class="lab">소음 신고 (주민 수 대비)</div><div class="val">약 ${x(q[4].st_per1k, q[0].st_per1k)}배</div><div class="sub">거리 소음, 가장 높은 묶음 ÷ 가장 낮은 묶음. 주거 소음 ${x(q[4].res_per1k, q[0].res_per1k)}배. 지난해 ${x(qp[4].st_per1k, qp[0].st_per1k)}배 · ${x(qp[4].res_per1k, qp[0].res_per1k)}배</div></div>
-        <div class="kpi"><div class="lab">난방: 위반 1건당 신고</div><div class="val">${h[0].reports_per_violation.toFixed(1)} → ${h[4].reports_per_violation.toFixed(1)}</div><div class="sub">가장 낮은 묶음 → 가장 높은 묶음. 덜 신고해서일 수도, 건물 상태가 나빠 점검마다 위반이 더 나와서일 수도 있습니다. 지난해 ${hp[0].reports_per_violation.toFixed(1)} → ${hp[4].reports_per_violation.toFixed(1)}</div></div>
-        <div class="kpi"><div class="lab">제안 1 목록이 잡은 시즌 위반</div><div class="val">${L[4].days_viol_capture_pct.toFixed(1)}%</div><div class="sub">저·중소득 비율이 가장 높은 묶음의 2025-26 시즌 위반 중 목록 필지 몫. 가장 낮은 묶음은 ${L[0].days_viol_capture_pct.toFixed(1)}%</div></div></div>
-        <h4 class="minih">제안 1의 1,000곳 목록이 각 묶음의 시즌 난방 위반을 얼마나 잡았나</h4>` +
-        hbars(items, { w: wOf("home-equity") - 40, labelW: 200, valW: 70, aria: "소득 묶음별 목록이 잡은 위반 몫" }) +
+        <div class="kpi"><div class="lab">소음 신고 (주민 수 대비)</div><div class="val">약 ${x(q[4].st_per1k, q[0].st_per1k)}배</div><div class="sub">거리 소음, 가장 높은 구간 ÷ 가장 낮은 구간. 주거 소음 ${x(q[4].res_per1k, q[0].res_per1k)}배. 지난해 ${x(qp[4].st_per1k, qp[0].st_per1k)}배 · ${x(qp[4].res_per1k, qp[0].res_per1k)}배</div></div>
+        <div class="kpi"><div class="lab">난방: 위반 1건당 신고</div><div class="val">${h[0].reports_per_violation.toFixed(1)} → ${h[4].reports_per_violation.toFixed(1)}</div><div class="sub">가장 낮은 구간 → 가장 높은 구간. 덜 신고해서일 수도, 건물 상태가 나빠 점검마다 위반이 더 나와서일 수도 있습니다. 지난해 ${hp[0].reports_per_violation.toFixed(1)} → ${hp[4].reports_per_violation.toFixed(1)}</div></div>
+        <div class="kpi"><div class="lab">제안 1 목록이 잡은 시즌 위반</div><div class="val">${L[4].days_viol_capture_pct.toFixed(1)}%</div><div class="sub">저·중소득 비율이 가장 높은 구간의 2025-26 시즌 위반 중 목록 필지 비중. 가장 낮은 구간은 ${L[0].days_viol_capture_pct.toFixed(1)}%</div></div></div>
+        <h4 class="minih">제안 1의 1,000곳 목록이 각 구간의 시즌 난방 위반을 얼마나 잡았나</h4>` +
+        hbars(items, { w: wOf("home-equity") - 40, labelW: 200, valW: 70, aria: "소득 구간별 목록이 잡은 위반 비중" }) +
         (() => { if (!I.speed || !I.burden || !I.dup_index) return "";
           const sp = I.speed.filter(r => r.year === CUR), di = (p, y, k) => (I.dup_index.find(r => r.problem === p && r.year === y && r.grp === k) || {}).index_adjusted;
           const DT = [["HEAT/HOT WATER", "난방·온수"], ["UNSANITARY CONDITION", "위생"], ["Noise - Street/Sidewalk", "거리 소음"], ["Noise - Residential", "주거 소음"], ["Street Condition", "도로 상태"]];
           const bz = I.burden.filter(r => r.by === "건물 규모");
-          const t1 = table(["묶음", "절반 종료 시간: 단순", "맞춘 값 (이 묶음 vs 가장 낮은 묶음)", "7일 안 종료 없음: 맞춘 차이"], sp.map((r, i) => ({ cls: i === 4 ? "hlrow" : "",
+          const t1 = table(["구간", "절반 종료 시간: 단순", "맞춘 값 (이 구간 vs 가장 낮은 구간)", "7일 안 종료 없음: 맞춘 차이"], sp.map((r, i) => ({ cls: i === 4 ? "hlrow" : "",
             cells: [`${NM[i]} (${esc(r.lomod_range)})`, `${(+r.median_h).toFixed(1)}시간`, r.matched_median_h == null ? "-" : `${(+r.matched_median_h).toFixed(1)} vs ${(+r.ref_matched_median_h).toFixed(1)}시간`, r.diff7_pp == null ? "-" : `${r.diff7_pp > 0 ? "+" : ""}${(+r.diff7_pp).toFixed(1)}%p`] })), { num: [1, 2, 3] });
           const t2 = table(["건물 규모", "시즌 난방 위반 비중", "제안 1 목록 비중", "주거 세대 비중"], bz.map(r => [esc(r.value), `${(+r.viol_share_pct).toFixed(1)}%`, `<b>${(+r.list_share_pct).toFixed(1)}%</b>`, `${(+r.units_share_pct).toFixed(1)}%`]), { num: [1, 2, 3] });
           const t3 = table(["유형 (올해)", ...NM], DT.map(([p, ko]) => ({ cls: p === "HEAT/HOT WATER" ? "hlrow" : "", cells: [ko, ...[1, 2, 3, 4, 5].map(k => (di(p, CUR, k) ?? 0).toFixed(2))] })), { num: [1, 2, 3, 4, 5] });
           return details("다른 311 연구의 방법으로 더 확인한 것 (2026-11-30 추가)",
-            `<h4 class="minih">① 같은 업무끼리 맞추면 처리가 느린가</h4>` + t1 + `<p class="note">${T.f}단순 비교로는 저소득 비율이 가장 높은 묶음의 절반 종료 시간이 약 2.4배지만, 같은 업무(기관 × 유형 × 월)끼리 맞추면 약 1.3배로 줄고, 7일 안 종료 비율은 차이가 없습니다(두 해). 기관별로는 경찰·위생국이 조금 느리고 HPD는 오히려 빠릅니다. 종료 기록은 수리 완료가 아닙니다.</p>` +
-            `<h4 class="minih">② 신고로 시작된 난방 점검의 부담은 어디로 가나</h4>` + t2 + `<p class="note">${T.f}제안 1 목록의 소득 분포는 지금의 위반 분포와 비슷하고(가장 높은 묶음 34% vs 37%), 건물 규모로는 50세대 이상에 몰립니다. 1~5세대 소규모 건물은 위반의 16%인데 목록에는 2.5%뿐입니다. HPD 등록 자료로 건물주를 묶어 보니, 목록 필지 중 한 채만 가진 건물주의 것은 18%였습니다. 작은 건물이 곧 작은 건물주는 아닙니다.</p>` +
-            `<h4 class="minih">③ 같은 문제에 추가 신고가 붙는 정도 (1 = 비슷한 사안의 시 평균)</h4>` + t3 + `<p class="note">${T.f}난방은 소득 묶음 간 차이가 거의 없어(0.96~1.07, 지난해도 같음) 「저소득 구역 세입자가 덜 신고한다」는 근거는 이 지표에서 보이지 않습니다. ${T.w}사안은 「7일 만의 첫 신고」, 추가 신고는 24시간 안 같은 장소·유형 신고이고, 같은 사람의 재신고와 문제의 지속 시간이 섞여 있어 신고율이 아닙니다.</p>`); })() +
-        details("묶음별 자세한 값", tbl + `<p class="note">「10% 따로 두기」(900곳은 신고일 순, 100곳은 위반은 있지만 신고일이 2일 이하인 필지)를 해도 묶음별 필지 수와 위반 몫은 거의 같았습니다. 이 몫은 소득 형평성보다 신고가 적은 개별 필지를 챙기는 보완입니다.</p>`),
+            `<h4 class="minih">① 같은 업무끼리 맞추면 처리가 느린가</h4>` + t1 + `<p class="note">${T.f}단순 비교로는 저소득 비율이 가장 높은 구간의 절반 종료 시간이 약 2.4배지만, 같은 업무(기관 × 유형 × 월)끼리 맞추면 약 1.3배로 줄고, 7일 안 종료 비율은 차이가 없습니다(두 해). 기관별로는 경찰·위생국이 조금 느리고 HPD는 오히려 빠릅니다. 종료 기록은 수리 완료가 아닙니다.</p>` +
+            `<h4 class="minih">② 신고로 시작된 난방 점검의 부담은 어디로 가나</h4>` + t2 + `<p class="note">${T.f}제안 1 목록의 소득 분포는 지금의 위반 분포와 비슷하고(가장 높은 구간 34% vs 37%), 건물 규모로는 50세대 이상에 몰립니다. 1~5세대 소규모 건물은 위반의 16%인데 목록에는 2.5%뿐입니다. HPD 등록 자료로 건물주를 묶어 보니, 목록 필지 중 한 채만 가진 건물주의 것은 18%였습니다. 작은 건물이 곧 작은 건물주는 아닙니다.</p>` +
+            `<h4 class="minih">③ 같은 문제에 추가 신고가 붙는 정도 (1 = 비슷한 사안의 시 평균)</h4>` + t3 + `<p class="note">${T.f}난방은 소득 구간 간 차이가 거의 없어(0.96~1.07, 지난해도 같음) 「저소득 구역 세입자가 덜 신고한다」는 근거는 이 지표에서 보이지 않습니다. ${T.w}사안은 「7일 만의 첫 신고」, 추가 신고는 24시간 안 같은 장소·유형 신고이고, 같은 사람의 재신고와 문제의 지속 시간이 섞여 있어 신고율이 아닙니다.</p>`); })() +
+        details("구간별 자세한 값", tbl + `<p class="note">「10% 따로 두기」(900곳은 신고일 순, 100곳은 위반은 있지만 신고일이 2일 이하인 필지)를 해도 구간별 필지 수와 위반 비중은 거의 같았습니다. 이 비중은 소득 형평성보다 신고가 적은 개별 필지를 챙기는 보완입니다.</p>`),
       read: `${T.f}저·중소득 주민이 많은 구역일수록 소음 신고가 많고, 밀도·술집 수·자치구를 맞춰도 두 해 모두 같았습니다. 난방은 위반 1건당 신고가 오히려 적습니다(덜 신고해서인지, 건물 상태 차이인지는 구분 못 함). 그래도 신고일 순 목록은 저소득 구역의 기록된 위반을 덜 잡지 않았습니다. 이 구역들은 위반 자체가 많아 목록 위쪽에 들어오기 때문입니다. ${T.w}구역 단위의 관계이며 개인의 행동이 아닙니다. 위반도 대부분 신고에서 시작된 점검에서 나오므로, 신고조차 없는 숨은 문제는 이 표로 알 수 없습니다. 동네 순위나 낙인으로 쓰지 않습니다.`,
       more: `구역 = 2020 센서스 구역(NYC Open Data 63ge-mke6). 저·중소득 비율 = 지역 중위소득 80% 미만 가구에 사는 주민의 비율(HUD LMISD, 2016~2020 ACS, NYC Open Data qmcw-ur37). 신고는 좌표로 구역에 연결. 필지는 그 필지의 311 신고가 가장 많이 들어온 구역에 놓음(시즌 신고일·위반의 99.9%). 시즌 = 2025-10-01 ~ 2026-05-31, 위반 = 그 기간 점검일의 HPD 난방·온수 위반. 소음·난방 위반 1건당 신고는 각 해(11월 ~ 10월) 기준. 자세한 내용: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=income_noise_report" target="_blank" rel="noopener">저소득 지역 보고서</a>` });
   }
@@ -510,27 +510,27 @@
         cells: [lab, ...[10, 25, 50, 100].map(n => `${f(at(2025, 3, n, k).hit_rate_pct)} / ${f(at(2026, 3, n, k).hit_rate_pct)}`)] })), { num: [1, 2, 3, 4] });
     const L = H.review_list || {}, P = H.patterns || [];
     return card({ id: "home-hydrant-card", cls: "proposal", q: "보조 제안: 여름에 여러 날 신고된 소화전 주소를 당일 확인하고 더위 대응 자원을 먼저 보내기 (조건부)",
-      what: `<span class="fixtag">두 해 여름 검증 · 기준 연도와 무관</span> 매일 08시, 그때까지 7일 동안 물 흐름 신고(일반 + 긴급)가 <b>여러 날 들어온 주소·교차로</b>를 10 ~ 25곳 골라 <b>당일</b> 현장 상태를 확인하고, 반복 장소에는 잠금과 함께 <b>스프레이 캡·냉방 안내</b>를 먼저 보내자는 보조 제안입니다. 반복 주소의 약 4분의 3이 저·중소득 주민이 많은 구역이라, 단속 목록으로 쓰지 않습니다. 목록의 정확도는 아직 모르므로 시범으로 먼저 잽니다.`,
+      what: `<span class="fixtag">두 해 여름 검증 · 기준 연도와 무관</span> 매일 08시, 그때까지 7일 동안 물 흐름 신고(일반 + 긴급)가 <b>여러 날 들어온 주소·교차로</b>를 10~25곳 골라 <b>당일</b> 현장 상태를 확인하고, 반복 장소에는 잠금과 함께 <b>스프레이 캡·냉방 안내</b>를 먼저 보내자는 보조 제안입니다. 반복 주소의 약 4분의 3이 저·중소득 주민이 많은 구역이라, 단속 목록으로 쓰지 않습니다. 목록의 정확도는 아직 모르므로 시범으로 먼저 잽니다.`,
       meta: meta("목록 장소 중 다음 3일(달력) 안 다시 신고된 비율", "같은 수를 후보 중 무작위로 고른 목록", "6/1 ~ 9/15 매일 08시 목록, 두 해 각 107회 · 장소 = 주소·교차로(소화전 한 대가 아님)"),
       body: `<div class="kpis">
         <div class="kpi"><div class="lab">25곳 목록 → 다음 3일</div><div class="val">${f(d25(2025).hit_rate_pct)} / ${f(d25(2026).hit_rate_pct)}</div><div class="sub">2025 / 2026 여름. 무작위 ${f(r25(2025).hit_rate_pct)} / ${f(r25(2026).hit_rate_pct)}. <b>다시 신고됐다는 뜻이지 물이 흐르고 있었다는 뜻이 아닙니다</b></div></div>
         <div class="kpi"><div class="lab">목록에 없던 새 장소</div><div class="val">${f(d25(2026).new_place_pct)}</div><div class="sub">다음 3일 신고 장소 중 그 7일 동안 신고가 없던 곳(2026). 목록은 신규 신고 대응을 대신하지 못합니다</div></div>
-        <div class="kpi"><div class="lab">긴급 분류(FHE)</div><div class="val">${H.fhe_days}일</div><div class="sub">신고가 몰린 날에만 운영. 종결 문구 「잠갔음」은 접수와 동시에 기록돼(중앙값 0시간) 현장 조치 시각이 아닙니다</div></div></div>` +
+        <div class="kpi"><div class="lab">긴급 분류(FHE)</div><div class="val">${H.fhe_days}일</div><div class="sub">신고가 몰린 날에만 운영. 종료 문구 「잠갔음」은 접수와 동시에 기록돼(중앙값 0시간) 현장 조치 시각이 아닙니다</div></div></div>` +
         details("규칙과 목록 크기별 결과", tbl + `<p class="note">한 해 동안 2일 이상 신고된 주소는 ${P.map(p => f(p.places_2plus_days_pct)).join(" / ")}(지난해 / 올해). 같은 주소 6시간 안 추가 신고 ${P.map(p => f(p.report_with_prev_within_6h_pct)).join(" / ")}는 여러 사람의 같은 신고일 수 있습니다. 「2일 이상 + 최근 순」 50곳 목록은 하루에 중앙값 ${H.churn.new_in}곳이 바뀌었습니다.</p>`) +
-        details("반복 주소는 어디에 있나요? 저·중소득 비율 묶음별", (() => { const B = H.by_income || []; const g = (y, k) => B.find(r => r.year === y && r.grp === k) || {};
-          return table(["저·중소득 비율 묶음", "주민 1천 명당 신고 (올해)", "5일 이상 신고된 주소의 몫 (올해 / 지난해)"], [1, 2, 3, 4, 5].map(k => ({ cls: k === 5 ? "hlrow" : "",
+        details("반복 주소는 어디에 있나요? 저·중소득 비율 구간별", (() => { const B = H.by_income || []; const g = (y, k) => B.find(r => r.year === y && r.grp === k) || {};
+          return table(["저·중소득 비율 구간", "주민 1,000명당 신고 (올해)", "5일 이상 신고된 주소의 비중 (올해 / 지난해)"], [1, 2, 3, 4, 5].map(k => ({ cls: k === 5 ? "hlrow" : "",
             cells: [`${["가장 낮음", "2", "3", "4", "가장 높음"][k - 1]} (${esc(g("2025-11 ~ 2026-10", k).lomod_range || "")})`, (g("2025-11 ~ 2026-10", k).per1k ?? 0).toFixed(1), `${f(g("2025-11 ~ 2026-10", k).share_of_5plus_pct)} / ${f(g("2024-11 ~ 2025-10", k).share_of_5plus_pct)}`] })), { num: [1, 2] }) +
             `<p class="note">${T.m}반복 개방은 더위를 피하려는 수요일 수 있습니다(확인 안 됨). 그래서 반복 장소에는 잠금만 반복하기보다 스프레이 캡·냉방 안내 같은 대안을 함께 보내는 쪽을 제안합니다. 동네 순위나 단속 목록으로 쓰지 않습니다.</p>`; })()) +
         details("시범 운영 설계 (제안, 실행하지 않음)", table(["항목", "설계"], [
-          ["대상", "집중 구간 2 ~ 3주 동안 매일 08시 목록 25곳"],
+          ["대상", "집중 구간 2~3주 동안 매일 08시 목록 25곳"],
           ["나누기", "매일 절반을 무작위로 골라 당일 현장 확인(물이 흐르면 잠그고 스프레이 캡·냉방 안내를 함께 제시), 나머지는 지금처럼(신규 신고 대응은 둘 다 그대로)"],
           ["현장 기록", "물이 흐름 / 문제 없음 / 현장 조치 / 다시 열린 흔적 / 다른 수리·업무 / 위치 불명 / 다른 후보와 같은 시설 / 스프레이 캡 요청·설치"],
-          ["주 지표 (두 군 같은 방식)", "목록에 오른 날 다음 7일 동안 그 주소의 물 흐름 신고일 수(311, 두 군 동일 규칙)"],
-          ["목록 정확도 (시범군만, 설명용)", "현장에서 물이 흐르고 있던 비율. 확인하러 간 군에서만 잴 수 있어 무작위 비교의 주 지표가 아님"],
+          ["핵심 지표 (두 집단 같은 방식)", "목록에 오른 날 다음 7일 동안 그 주소의 물 흐름 신고일 수(311, 두 집단 동일 규칙)"],
+          ["목록 정확도 (시범군만, 설명용)", "현장에서 물이 흐르고 있던 비율. 확인하러 간 군에서만 잴 수 있어 무작위 비교의 핵심 지표가 아님"],
           ["보조 지표", "문제 확인 1건당 시간, 같은 시설 중복 방문, 스프레이 캡 설치 수, 신규 신고 첫 대응 시간, 저소득 구역에 방문이 몰리는 정도"],
-          ["주의", "기온·폭염 시기를 맞춰 비교. 재신고 감소만으로 해결을 주장하지 않음. 절감 시간·비용은 현장 기록 전에는 추정하지 않음"]])),
-      read: `${T.f}신고일 수 순 목록은 두 해 모두 무작위의 약 4배로 다음 재신고 장소를 짚었습니다. 검토용 예시(${esc(String(L.cutoff || "").slice(0, 10))} 08시, 후보 ${fmtN(L.candidates_that_day || 0)}곳 중 25곳)는 3일 안 ${L.next_3d}곳이 다시 신고됐습니다. ${T.c}다시 신고된 이유(아직 열림, 다시 열림, 추가 신고, 같은 주소의 다른 소화전)는 구분할 수 없고, 주소 목록은 공개하지 않습니다. DEP의 실제 운영(스프레이 캡·잠금장치)은 공식 자료로 확인하지 않았습니다.`,
-      more: `물 흐름 = Hydrant Running (WC3), Running Full (WA4), Fire Hydrant Emergency (FHE)와 2026-07-29 이후 새 이름. 불법 사용·고장·소화전 앞 주차는 제외. 장소 = 자치구 + 주소, 또는 교차로(신고 좌표는 소화전 위치가 아님). 15m 좌표 묶음으로 다시 계산해도 순서와 배율은 같음. 자세한 내용: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=hydrant_followup_review" target="_blank" rel="noopener">소화전 후속 확인 보고서</a>` });
+          ["주의", "기온·폭염 시기를 맞춰 비교. 재접수 감소만으로 해결을 주장하지 않음. 절감 시간·비용은 현장 기록 전에는 추정하지 않음"]])),
+      read: `${T.f}신고일 수 순 목록은 두 해 모두 무작위의 약 4배로 다음 재접수 장소를 짚었습니다. 검토용 예시(${esc(String(L.cutoff || "").slice(0, 10))} 08시, 후보 ${fmtN(L.candidates_that_day || 0)}곳 중 25곳)는 3일 안 ${L.next_3d}곳이 다시 신고됐습니다. ${T.c}다시 신고된 이유(아직 열림, 다시 열림, 추가 신고, 같은 주소의 다른 소화전)는 구분할 수 없고, 주소 목록은 공개하지 않습니다. DEP의 실제 운영(스프레이 캡·잠금장치)은 공식 자료로 확인하지 않았습니다.`,
+      more: `물 흐름 = Hydrant Running (WC3), Running Full (WA4), Fire Hydrant Emergency (FHE)와 2026-07-29 이후 새 이름. 불법 사용·고장·소화전 앞 주차는 제외. 장소 = 자치구 + 주소, 또는 교차로(신고 좌표는 소화전 위치가 아님). 15m 안 좌표를 한 장소로 합쳐 다시 계산해도 순서와 배율은 같음. 자세한 내용: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=hydrant_followup_review" target="_blank" rel="noopener">소화전 후속 확인 보고서</a>` });
   }
   function renderHome() {
     if ($("home-hydrant")) $("home-hydrant").innerHTML = hydrantCard();
@@ -555,19 +555,19 @@
       </div>
       ${details("화면마다 계산 대상 건수가 다릅니다", table(["무엇을 계산하나", "대상", "건수"], [
         ["신고 수·비중 (자치구)", "자치구가 있는 신고", fmtN(o.rows_base - sum(C.filter(x => x[1] === UNK)))],
-        ["세부 지역(커뮤니티 보드) 구성", "표준 커뮤니티 보드 59곳에 연결된 신고", fmtN(nCD)],
+        ["세부 지역(커뮤니티 보드) 구성", "표준 세부 지역 59곳에 연결된 신고", fmtN(nCD)],
         ["처리 시간 (절반·90%가 종료 기록에 도달한 시간)", "종료 기록이 있고 처리 시간이 0보다 큰 신고 (상태·날짜가 맞는 것)", fmtN(r.resolved_rows)],
         ["주소 반복 (전체 참고 결과)", "번지가 있는 주소의 신고", rep ? fmtN(rep.reports) : "연도별 (각 해 화면)"]], { num: [2] }), "readmore")}`;
     const F = [
       { v: "where", s: { b: B.indexOf("QUEENS") }, t: "지역마다 많이 들어오는 신고 종류가 다릅니다",
-        fact: "퀸스·브루클린은 신고의 19.9%가 불법주차입니다(5개 자치구 전체 15.6%). 브롱크스는 주거 소음 17.3%, 난방·온수 14.3%로 전체(10.5%, 8.9%)보다 높고, 맨해튼은 차고 앞 주차가 0.6%뿐입니다.",
+        fact: "퀸스·브루클린은 신고의 19.9%가 불법주차입니다(5개 자치구 전체 15.6%). 브롱크스는 주거 소음 17.3%, 난방·온수 14.3%로 전체(10.5%, 8.9%)보다 높고, 맨해튼은 진입로 막음 주차가 0.6%뿐입니다.",
         lim: "비중이 높다고 그 지역에 문제가 더 많거나 심하다는 뜻은 아닙니다. 기록된 신고의 구성입니다." },
       { v: "places", s: { b: FOCUS_B, p: P.indexOf("Noise - Residential") }, t: "한 주소가 지역 결과를 바꿉니다",
         fact: `브롱크스 한 주소(브롱크스 집중 주소)에 신고 47,105건이 들어왔습니다. 브롱크스 주거 소음 ${fmtN(fNR[0])}건 중 ${pct(fNR[0] - fNR[1], fNR[0])}가 이 주소이고, 빼면 ${fmtN(fNR[1])}건으로 줄어 자치구 순위가 바뀝니다.`,
         lim: "신고가 많다는 사실만으로 특정 주민의 행동이나 실제 소음 수준을 판단할 수 없습니다." + (window.REVALIDATION_DATA ? ` 이 주소는 지난해(2024-11 ~ 2025-10)에도 1위였고 신고가 ${fmtN(window.REVALIDATION_DATA.focus_A)}건으로 더 많았습니다.` : "") },
       { v: "places", s: {}, t: "신고는 같은 주소에서 여러 번 들어오는 경우가 대부분입니다",
         fact: `번지가 있는 주소의 신고 중 ${rep ? rep.reports_at_ge2_pct.toFixed(1) : "-"}%는 1년 동안 2건 이상 신고된 주소에서 나왔습니다. 같은 주소·같은 유형의 반복은 같은 날 하루에 몰리기보다 여러 달에 걸쳐 들어옵니다.`,
-        lim: "다시 신고됐다는 것이 해결 실패나 재발이라는 뜻은 아닙니다. 세대(호실) 정보가 없어 큰 건물의 여러 세대 신고도 같은 주소로 셉니다." + (RRo ? ` 종결 뒤 같은 주소·유형으로 다시 접수된 비율은 7일 ${RRo.rate_7d.toFixed(1)}%, 30일 ${RRo.rate_30d.toFixed(1)}%입니다(4번 화면 「종결 뒤 재접수」).` : "") },
+        lim: "다시 신고됐다는 것이 해결 실패나 재발이라는 뜻은 아닙니다. 세대(호실) 정보가 없어 큰 건물의 여러 세대 신고도 같은 주소로 셉니다." + (RRo ? ` 종료 뒤 같은 주소·유형으로 다시 접수된 비율은 7일 ${RRo.rate_7d.toFixed(1)}%, 30일 ${RRo.rate_30d.toFixed(1)}%입니다(4번 화면 「종료 뒤 재접수」).` : "") },
       { v: "when", s: { p: P.indexOf("HEAT/HOT WATER") }, t: "계절과 특정 날짜에 따라 신고가 크게 달라집니다",
         fact: "난방·온수 신고는 겨울(11~2월)에 몰립니다. 하루 신고가 가장 많았던 2026-02-24에는 22,793건이 들어왔고, 그중 눈·얼음이 11,370건입니다." +
           (WXs ? ` 센트럴파크 날씨와 대조하면 2/22~23에 눈 50cm가 내린 직후이고, 눈이 온 날부터 2일 동안 눈·얼음 신고는 평소의 약 ${Math.round(WXs.rel_main)}배였습니다(2번 화면 날씨 카드).` : ""),
@@ -579,7 +579,7 @@
           : "자치구마다 맡는 민원이 달라, 전체 값만 비교하면 업무 구성 차이가 섞입니다.",
         lim: "맞춘 비교도 지역의 순수한 영향이나 기관의 성과를 뜻하지 않습니다. 「종료 기록」은 실제 해결·수리 완료의 증거가 아닙니다. 지난해(2024-11 ~ 2025-10)에는 결과가 반만 같았습니다. 「7일 안에 종료 기록 없음」 비율은 맞추면 차이가 ±1%p 안팎으로 줄었지만, 절반 시점은 맞춘 뒤에도 브롱크스 9.2시간 vs 나머지 5.2시간(약 1.75배)이었습니다. 이 차이는 주로 경찰 신고에서, 2024-11 ~ 2025-04에 컸고 2025-06부터 줄었습니다(보고서 「대시보드 지난해 화면」 4-1절). 왜 줄었는지는 확인하지 못했습니다." },
     ].concat(BDb ? [{ v: "places", s: {}, t: "세대 수로 나눠도 브롱크스의 난방 신고가 가장 많습니다",
-        fact: `모든 주거 세대 1,000곳당 난방 신고가 있었던 날은 브롱크스 ${Math.round(BDb.BRONX)}일, 브루클린 ${Math.round(BDb.BROOKLYN)}일, 맨해튼 ${Math.round(BDb.MANHATTAN)}일, 퀸스 ${Math.round(BDb.QUEENS)}일입니다. 20~99세대 필지와 1946년 이전 건물이 있는 필지에서 많고, 1년에 10일 이상 신고가 반복된 필지(15%)가 난방 신고의 71%를 차지합니다. 지난해에도 세대 대비 상위 5개 세부 지역(브롱크스 7·4·5, 맨해튼 10·12)이 같았습니다.`,
+        fact: `모든 주거 1,000세대당 난방 신고가 있었던 날은 브롱크스 ${Math.round(BDb.BRONX)}일, 브루클린 ${Math.round(BDb.BROOKLYN)}일, 맨해튼 ${Math.round(BDb.MANHATTAN)}일, 퀸스 ${Math.round(BDb.QUEENS)}일입니다. 6~99세대 필지와 1946년 이전 건물이 있는 필지에서 많고, 1년에 10일 이상 신고가 반복된 필지(15%)가 난방 신고의 71%를 차지합니다. 지난해에도 세대 대비 상위 세 곳(브롱크스 7·4, 맨해튼 12)은 같았습니다.`,
         lim: "세대 수는 현재 시점의 건물 정보(PLUTO)입니다. 신고가 많다고 건물 상태가 나쁘다고 확정할 수 없고, 건물주·기관 평가가 아닙니다." }] : []);
     if (PREV || BOTH) {   // the findings were verified on this year's data; the two-year card below is the check for the previous year
       const fp = sum(C.filter(x => x[4] === 1)), heat = P.indexOf("HEAT/HOT WATER");
@@ -646,7 +646,7 @@
       unit = `건 / 주민 1,000명${st.m >= 0 ? " (한 달)" : per === 2 ? " (1년 평균)" : " (1년)"}`; what = "현재 조건(유형·기관·기간·집중 주소)의 신고를 2020년 인구로 나눈 값입니다. 2020년 이후의 인구 변화는 반영하지 않았습니다. 주민이 아닌 사람(통근자·관광객)의 신고도 들어 있어 맨해튼 중심가는 높게 나옵니다."; }
     else if (MAP_M === "share") { const n = byCb(cbRows(cond)), d = byCb(cbRows(Object.assign({}, cond, { p: -1 }))); Object.keys(CEN).forEach(k => { val[k] = d[k] ? (n[k] || 0) / d[k] * 100 : null; });
       unit = `% (그 지역 신고 중 ${esc(pShort(st.p))})`; what = "각 세부 지역의 신고 중 고른 유형의 비중입니다(분모 = 그 지역의 모든 유형 신고)."; }
-    else if (MAP_M === "heat") { BDc.forEach(r => { val[r.cb] = r.days_per_1000; }); unit = "난방 신고일 / 주거 세대 1,000곳 (1년)"; what = "필지마다 난방 신고가 있었던 날을 더해 PLUTO 주거 세대 수로 나눈 1년 값입니다(3번 화면 건물 카드와 같은 값). 위에서 고른 유형·기관·기간·집중 주소 조건은 이 값에 적용되지 않습니다."; }
+    else if (MAP_M === "heat") { BDc.forEach(r => { val[r.cb] = r.days_per_1000; }); unit = "난방 신고일 / 주거 1,000세대 (1년)"; what = "필지마다 난방 신고가 있었던 날을 더해 PLUTO 주거 세대 수로 나눈 1년 값입니다(3번 화면 건물 카드와 같은 값). 위에서 고른 유형·기관·기간·집중 주소 조건은 이 값에 적용되지 않습니다."; }
     else { Object.keys(CEN).forEach(k => { val[k] = CEN[k].renter_pct; }); unit = "% (거주 가구 중 임차 가구)"; what = "2020년 인구조사(전수)의 거주 가구 중 임차 가구 비율입니다. 2020년 이후의 변화는 반영하지 않았습니다. 311 자료가 아니며, 신고하는 사람의 주거 형태를 뜻하지도 않습니다."; }
     const vs = Object.values(val).filter(v => v != null).sort((a, b) => a - b);
     const qs = [0.2, 0.4, 0.6, 0.8].map(q => vs[Math.floor(q * (vs.length - 1))]);
@@ -718,7 +718,7 @@
       body: body1,
       read: cmp ? `${T.w}×2.0은 「이 지역 신고에서 그 유형의 비중이 전체의 2배」라는 뜻입니다. 실제 문제 발생률이나 위험도가 2배라는 뜻이 아닙니다. 그래프에 12개만 보여도 비중의 분모는 모든 유형입니다.`
         : `${T.w}위의 「지역」에서 자치구나 세부 지역을 고르면 그 지역과 전체를 나란히 비교합니다.`,
-      more: `자치구 비교의 기준은 자치구가 있는 신고(자치구 미상 제외), 세부 지역 비교의 기준은 표준 커뮤니티 보드 59곳에 연결된 신고입니다(공원·공항 같은 공동 관리 구역과 보드 미기재 제외). 커뮤니티 보드는 311 자료에 적힌 값 그대로입니다(신고 좌표 대조 일치율 약 99.6%).` +
+      more: `자치구 비교의 기준은 자치구가 있는 신고(자치구 미상 제외), 세부 지역 비교의 기준은 표준 세부 지역 59곳에 연결된 신고입니다(공원·공항 같은 공동 관리 구역과 보드 미기재 제외). 커뮤니티 보드는 311 자료에 적힌 값 그대로입니다(신고 좌표 대조 일치율 약 99.6%).` +
         (R.lvl === "cd" ? `<br>현재 조건에서 보드에 연결되지 않은 신고: ${fmtN(UNL.filter(fltBAPMX(noRegion(noP()), 0, 1, 2, 3, 4)).reduce((t, r) => t + r[5], 0))}건` : "") });
     // chart 2: heatmap of relative share across regions
     const rowsDef = (R.lvl === "all")
@@ -742,7 +742,7 @@
     }
     const c2 = card({ id: "where-c2", q: R.lvl === "all" ? "자치구끼리 비교하면 어떤 유형의 비중이 다른가요?" : `${esc(bLabel(st.b))}의 세부 지역끼리 비교하면?`,
       what: "각 칸은 「그 지역 안에서 그 유형의 비중」을 「전체의 같은 유형 비중」으로 나눈 값입니다. 행(지역)이나 열(유형) 이름을 누르면 선택됩니다.",
-      meta: meta("배수 (×)", R.lvl === "all" ? "5개 자치구 전체의 같은 유형 비중" : "커뮤니티 보드 59곳 전체의 같은 유형 비중", `열 = 전체에서 신고가 많은 10개 유형${st.p >= 0 ? " + 선택 유형" : ""} · ${esc(recNote)}`),
+      meta: meta("배수 (×)", R.lvl === "all" ? "5개 자치구 전체의 같은 유형 비중" : "세부 지역 59곳 전체의 같은 유형 비중", `열 = 전체에서 신고가 많은 10개 유형${st.p >= 0 ? " + 선택 유형" : ""} · ${esc(recNote)}`),
       body: body2,
       read: `${T.w}색은 0.25~4배로 제한한 로그 척도입니다(극단값 때문에 다른 차이가 묻히지 않게). * 표시는 그 칸이 200건 미만이라 값이 쉽게 튀는 경우입니다. 높은 배수는 소수 주소의 반복 신고로 생길 수 있으니 ③ 화면에서 확인하세요.`,
       more: "구성비는 합이 100%라서 한 유형의 비중이 크면 다른 유형의 비중은 자동으로 작아집니다. 비중이 낮다고 건수가 적다는 뜻은 아닙니다." });
@@ -763,7 +763,7 @@
       const shown = lvlB ? items : items;
       c3 = card({ id: "where-c3", q: `${esc(pShort(st.p))} 신고는 어느 지역에 모여 있나요?`,
         what: `${lvlB ? "5개 자치구" : `${bLabel(st.b)}의 세부 지역`}별로, 이 유형 신고 전체 중 몇 %가 그 지역에서 나왔는지 보여 줍니다.`,
-        meta: meta("% (이 유형 신고 중 비중)", "회색 = 모든 신고 중 그 지역의 비중. 파란 막대가 회색보다 길면 이 유형이 그 지역에 상대적으로 많이 모였다는 뜻", `분모 = ${lvlB ? "자치구가 있는" : "커뮤니티 보드 59곳에 연결된"} ${esc(pShort(st.p))} 신고 ${fmtN(NT)}건${lvlB ? "" : " (59곳 전체 기준이라 이 자치구 막대의 합은 100%가 아님)"}`),
+        meta: meta("% (이 유형 신고 중 비중)", "회색 = 모든 신고 중 그 지역의 비중. 파란 막대가 회색보다 길면 이 유형이 그 지역에 상대적으로 많이 모였다는 뜻", `분모 = ${lvlB ? "자치구가 있는" : "세부 지역 59곳에 연결된"} ${esc(pShort(st.p))} 신고 ${fmtN(NT)}건${lvlB ? "" : " (59곳 전체 기준이라 이 자치구 막대의 합은 100%가 아님)"}`),
         body: NT ? legend([["var(--s1)", "이 유형 신고 중 비중"], ["#c9c8c3", "모든 신고 중 비중"]]) + hbars(shown, { series: [{ key: "value", color: "var(--s1)" }, { key: "value2", color: "#c9c8c3" }], w: wOf("where-body") - 40, labelW: 170, valW: 130, aria: "유형의 지역 분포" }) : emptyBox(NO_DATA),
         read: `${T.w}이 그래프는 건수의 분포입니다. 인구·주택 수를 반영하지 않았고, 한 주소의 반복 신고가 큰 몫을 차지할 수 있습니다.`,
         next: goBtn("places", "이 유형이 몇몇 주소에 몰렸는지 보기") + goBtn("when", "언제 늘어나는지 보기") + goBtn("time", "종료 기록까지 걸린 시간 보기") });
@@ -840,8 +840,8 @@
       const v = r.rel_main, cls = /많음/.test(r.status) ? "up" : /적음/.test(r.status) ? "down" : "flat";
       return `<span class="wxc ${cls}" data-tip="${esc(`<b>${r.label} · ${r.event_label}</b><br>평소의 ×${v.toFixed(2)} · ${r.status}`)}">×${v >= 10 ? v.toFixed(0) : v.toFixed(1)}</span>`; };
     const rows = W.groups.filter(g => g.id !== "all").map(g => [esc(g.label), ...EVO.map(e => cell(W.compare.find(x => x.group === g.id && x.event === e && x.related)))]);
-    return `<h4 class="minih">민원 묶음 × 날씨 한눈에 (관련 있는 날씨만)</h4>` + table(["민원 묶음", ...EVO.map(e => esc(EV[e].label.replace(/ \(.*\)$/, "")))], rows, { num: [1, 2, 3, 4, 5] }) +
-      `<p class="note"><span class="wxc up">붉은색</span> = 기준을 바꿔도 많음, <span class="wxc down">파란색</span> = 기준을 바꿔도 적음, 회색 = 차이 작음, · = 관련 날씨로 정하지 않음. 아래에서 묶음을 고르면 하루 단위 그래프와 표를 봅니다.</p>`;
+    return `<h4 class="minih">신고 분야 × 날씨 한눈에 (관련 있는 날씨만)</h4>` + table(["신고 분야", ...EVO.map(e => esc(EV[e].label.replace(/ \(.*\)$/, "")))], rows, { num: [1, 2, 3, 4, 5] }) +
+      `<p class="note"><span class="wxc up">붉은색</span> = 기준을 바꿔도 많음, <span class="wxc down">파란색</span> = 기준을 바꿔도 적음, 회색 = 차이 작음, · = 관련 날씨로 정하지 않음. 아래에서 신고 분야를 고르면 하루 단위 그래프와 표를 봅니다.</p>`;
   }
   function weatherCard() {
     if (BOTH) return cmpCard("weather"); const W = window.WEATHER_DATA; if (!W) return "";
@@ -873,26 +873,26 @@
     const top = W.top.filter(r => r.group === g);
     const topT = details("평소보다 가장 크게 늘어난 5일과 그날 날씨 (평소 대비 배율 순, 건수 순이 아님)", table(["날짜", "신고 (평소)", "눈 (전날)", "쌓인 눈", "강수·녹은 눈 포함 (전날)", "최고 / 최저", "날씨 사건"],
       top.map(r => [`${r.date} (${r.dow})`, `${fmtN(r.n)} (${fmtN(Math.round(r.usual))})`, `${r.snow_mm} (${r.snow_prev_mm})mm`, `${r.snow_depth_mm ?? "-"}mm`, `${r.prcp_mm} (${r.prcp_prev_mm})mm`, `${r.tmax} / ${r.tmin}°C`, esc(r.events || "-")]), { num: [1] }));
-    const sel = `<label class="tgl">민원 묶음 <select id="wx-g">${W.groups.map(x => `<option value="${x.id}"${x.id === g ? " selected" : ""}>${esc(x.label)}</option>`).join("")}</select></label>`;
+    const sel = `<label class="tgl">신고 분야 <select id="wx-g">${W.groups.map(x => `<option value="${x.id}"${x.id === g ? " selected" : ""}>${esc(x.label)}</option>`).join("")}</select></label>`;
     // previous year: the sentence is built from that year's table (the fixed sentences below describe this year)
     const readPrev = () => { const rel = cmp.filter(r => r.related);
       return rel.length ? `${T.f}지난해 ${esc(G.label)}: ` + rel.map(r => `${esc(r.event_label)} 때 평소의 ${fx(r.rel_main)}(${esc(r.status)})`).join(", ") + ". 올해 결과와의 차이는 따로 검증하지 않았습니다." : ""; };
     const READ = PREV ? readPrev() : {
       snow_ice: `${T.f}눈이 온 날부터 2일 동안 평소의 약 14배, 혹한 때 약 12배였습니다.`,
       heat: `${T.f}최저 -7°C 이하인 날에는 평소의 약 1.9배였습니다. 10월 중순의 급증은 날씨 사건이 아니라 난방 시즌 시작 무렵입니다.`,
-      pothole: `${T.f}눈·추위가 온 날에는 오히려 평소보다 적었습니다(약 0.8배). 큰비 때는 평소와 비슷했습니다. 가장 많았던 날은 2월 폭설이 녹던 2/26~28입니다. ${T.m}3월 집중은 그날 날씨보다 겨울 뒤 한꺼번에 드러나는 모습에 가까워 보입니다(확인 안 됨).`,
-      hydrant: `${T.f}최고 32°C 이상인 날 평소의 약 3.4배였습니다. 단순 비교로는 이때 빨리 종료 기록이 남았지만, 즉시 종결되는 소화전 긴급 신고가 몰린 영향입니다. 세부 유형·자치구·월을 맞추면 신고가 몰릴 때 오히려 조금 늦어졌습니다(+3%p, surge_delay_report).`,
+      pothole: `${T.f}눈·추위가 온 날에는 오히려 평소보다 적었습니다(약 0.8배). 큰비 때는 평소와 비슷했습니다. 평소보다 가장 크게 늘어난 날은 2월 폭설이 녹던 2/26~28(평소의 2~2.6배)이고, 건수가 가장 많은 날은 3월(3/13 1,133건)입니다. ${T.m}3월 집중은 그날 날씨보다 겨울 뒤 한꺼번에 드러나는 모습에 가까워 보입니다(확인 안 됨).`,
+      hydrant: `${T.f}최고 32°C 이상인 날 평소의 약 3.4배였습니다. 단순 비교로는 이때 빨리 종료 기록이 남았지만, 즉시 종료되는 소화전 긴급 신고가 몰린 영향입니다. 세부 유형·자치구·월을 맞추면 신고가 몰릴 때 오히려 조금 늦어졌습니다(+3%p, surge_delay_report).`,
       sewer_flood: `${T.f}큰비(강수 25mm 이상, 눈이 온 날 제외)가 온 날과 다음 날 평소의 약 3.2배였습니다.`,
       tree: `${T.f}큰비 때 약 2.0배, 바람 센 날 약 2배였습니다. 2026-06-07처럼 센트럴파크에 큰비가 없었던 급증은 국지적 폭풍일 수 있습니다.`,
       noise_street: `${T.f}더운 날에도 차이가 작고(약 1.2배), 비·추위·바람 센 날에는 적었습니다.`,
       noise_res: `${T.f}어느 날씨에서도 평소와 비슷했습니다.`,
       all: `${T.f}전체 신고는 추운 날에만 약 1.3배였고, 다른 날씨에서는 평소와 비슷했습니다.` }[g];
     return card({ id: "when-wx", cls: "fixed", q: "날씨가 궂은 날 관련 민원이 늘어나나요?",
-      what: `<span class="fixtag">현재 선택과 무관한 전체 참고 결과 (유형을 고르면 관련 묶음을 먼저 보여 줌)</span> 눈·추위·더위·큰비·강풍이 있던 날의 신고를 「같은 달·같은 요일의 평소 수준」과 비교합니다.`,
+      what: `<span class="fixtag">위 조건과 관계없는 전체 결과 (유형을 고르면 관련 분야를 먼저 보여 줌)</span> 눈·추위·더위·큰비·강풍이 있던 날의 신고를 「같은 달·같은 요일의 평소 수준」과 비교합니다.`,
       meta: meta("건 (로그 눈금), 배", "사건 기간 vs 같은 달의 다른 날", `뉴욕시 전체 · 하루 전체가 포함된 날 ${YR.first_full} ~ ${YR.last_full} · 날씨: NOAA 센트럴파크 관측소 1곳`),
       body: wxOverview(W) + sel + chart + tbl + cloT + topT,
       read: `${READ} ${T.w}관측소 1곳의 날씨로 뉴욕시 전체를 대신했고, 눈·비·바람·추위가 같은 날 겹친 경우가 많아 어느 날씨 때문인지 나눌 수 없습니다. 함께 움직였다는 관찰이지 원인이 아닙니다.`,
-      more: `날씨 사건: 눈 = 새로 내린 눈 25mm 이상(그날~2일 뒤), 큰비 = 강수 25mm 이상이고 새로 내린 눈 10mm 미만(그날~다음 날, NOAA 강수량에는 녹은 눈이 들어가므로 눈 온 날은 뺌, 2026-11-28 수정), 더운 날 = 최고 32°C 이상(그날), 추운 날 = 최저 -7°C 이하(그날~다음 날), 바람 센 날 = 하루 평균 풍속 상위 5%(${(+W.inputs.wind_top5_cut_ms).toFixed(1)} m/s 이상, 그날~다음 날). 「비교 기간 날 수」 = 사건이 있던 날과 그 뒤 비교 기간에 든 날의 수(예: 눈이 온 날 9일 → 그날~2일 뒤를 합쳐 20일). 하루 배율 = (신고+1) ÷ (평소+1), 평소 = 같은 달·같은 요일 중앙값. 판정: 기본·가장 큰 하루 제외·집중 주소 제외 모두 ×1.25 이상이면 「많음 (유지)」, 모두 ×0.8 이하이면 「적음 (유지)」. 「(참고)」 행은 관련이 적은 날씨로, 사건이 겹쳐서 생긴 차이일 수 있습니다. 자세한 내용: reports/weather_report.md` });
+      more: `날씨 사건: 눈 = 새로 내린 눈 25mm 이상(그날~2일 뒤), 큰비 = 강수 25mm 이상이고 새로 내린 눈 10mm 미만(그날~다음 날, NOAA 강수량에는 녹은 눈이 들어가므로 눈 온 날은 뺌, 2026-11-28 수정), 더운 날 = 최고 32°C 이상(그날), 추운 날 = 최저 -7°C 이하(그날~다음 날), 바람 센 날 = 하루 평균 풍속 상위 5%(${(+W.inputs.wind_top5_cut_ms).toFixed(1)} m/s 이상, 그날~다음 날). 「비교 기간 날 수」 = 사건이 있던 날과 그 뒤 비교 기간에 든 날의 수(예: 눈이 온 날 9일 → 그날~2일 뒤를 합쳐 20일). 하루 배율 = (신고+1) ÷ (평소+1), 평소 = 같은 달·같은 요일 중앙값. 판정: 기본·가장 큰 하루 제외·집중 주소 제외 모두 ×1.25 이상이면 「많음 (유지)」, 모두 ×0.8 이하이면 「적음 (유지)」. 「(참고)」 행은 관련이 적은 날씨로, 사건이 겹쳐서 생긴 차이일 수 있습니다. 자세한 내용: 날씨 보고서(reports/weather_report.md)` });
   }
   // ---------- two-year view: analysis cards shown side by side, not pooled (reports/year_dashboard_report.md) ----------
   function cmpCard(kind) {
@@ -908,7 +908,7 @@
       const r = CD.weather, k = r.filter(x => x.status_prev === x.status_cur).length;
       return card({ id: "when-wx", cls: "fixed", q: "날씨가 궂은 날 관련 민원이 늘어나나요? (두 해 나란히)", what: `${tag} 같은 달·같은 요일의 평소 수준과 비교한 배율입니다(센트럴파크 관측소).`,
         meta: meta("배", "날씨 사건 기간 vs 같은 달 다른 날", "각 해 하루 전체가 포함된 날"),
-        body: table(["민원 묶음", "날씨", "지난해", "올해"], r.map(x => [esc(x.label), esc(x.event_label), `${f2(x.rel_main_prev)} <small>${esc(x.status_prev)}</small>`, `${f2(x.rel_main_cur)} <small>${esc(x.status_cur)}</small>${same(x.status_prev, x.status_cur)}`]), { num: [2, 3] }),
+        body: table(["신고 분야", "날씨", "지난해", "올해"], r.map(x => [esc(x.label), esc(x.event_label), `${f2(x.rel_main_prev)} <small>${esc(x.status_prev)}</small>`, `${f2(x.rel_main_cur)} <small>${esc(x.status_cur)}</small>${same(x.status_prev, x.status_cur)}`]), { num: [2, 3] }),
         read: `${T.f}관련 날씨 ${r.length}개 조합 중 ${k}개는 두 해의 판정이 같았습니다. ${T.w}함께 움직였다는 관찰이지 원인이 아닙니다.`, more });
     }
     if (kind === "surge") {
@@ -921,15 +921,15 @@
     }
     if (kind === "rereport") {
       const o = CD.rereport.filter(x => x.unit === "request" && x.scope === "all"), g = y => o.find(x => x.year === y) || {};
-      return card({ id: "time-c4", cls: "fixed", q: "종결 뒤 같은 주소에서 다시 신고가 들어오나요? (두 해 나란히)", what: `${tag} 종결 뒤 N일 안에 같은 번지 주소·같은 유형으로 새 신고가 들어온 비율입니다(각 해 파일 안에서만 찾음).`,
-        meta: meta("%", "지난해 / 올해", "번지 주소의 종결 신고"),
+      return card({ id: "time-c4", cls: "fixed", q: "종료 뒤 같은 주소에서 다시 신고가 들어오나요? (두 해 나란히)", what: `${tag} 종료 뒤 N일 안에 같은 번지 주소·같은 유형으로 새 신고가 들어온 비율입니다(각 해 파일 안에서만 찾음).`,
+        meta: meta("%", "지난해 / 올해", "번지 주소의 종료 신고"),
         body: `<div class="kpis">${[["7일 안 재접수", g("prev").rate_7d, g("cur").rate_7d], ["30일 안 재접수", g("prev").rate_30d, g("cur").rate_30d]].map(([l, a, b]) => `<div class="kpi"><div class="lab">${l}</div><div class="val">${f1(a)}% <small>/ ${f1(b)}%</small></div><div class="sub">지난해 / 올해</div></div>`).join("")}</div>` +
           table(["유형", "지난해 7일 · 30일", "올해 7일 · 30일"], CD.rereport_type.map(x => [esc(pN(x.problem)), `${f1(x.rate_7d_prev)}% · ${f1(x.rate_30d_prev)}%`, `${f1(x.rate_7d_cur)}% · ${f1(x.rate_30d_cur)}%`]), { num: [1, 2] }) +
-          details("난방·온수: 종결 문구별", table(["종결 문구", "지난해 7일 · 30일", "올해 7일 · 30일"], CD.rereport_heat.map(x => [esc(x.rcat), `${f1(x.rate_7d_prev)}% · ${f1(x.rate_30d_prev)}%`, `${f1(x.rate_7d_cur)}% · ${f1(x.rate_30d_cur)}%`]), { num: [1, 2] })),
+          details("난방·온수: 종료 문구별", table(["종료 문구", "지난해 7일 · 30일", "올해 7일 · 30일"], CD.rereport_heat.map(x => [esc(x.rcat), `${f1(x.rate_7d_prev)}% · ${f1(x.rate_30d_prev)}%`, `${f1(x.rate_7d_cur)}% · ${f1(x.rate_30d_cur)}%`]), { num: [1, 2] })),
         read: `${T.w}재접수는 해결 실패가 아닙니다. 같은 건물의 다른 세대, 새 문제, 같은 사람의 재신고를 구분할 수 없습니다.`, more });
     }
     if (kind === "building") {
-      return card({ id: "places-bld", cls: "fixed", q: "건물 규모를 감안해도 난방 신고가 많은 곳은? (두 해 나란히)", what: `${tag} 모든 주거 세대 1,000곳당 난방 신고가 있었던 날(PLUTO 세대 수, 현재 시점 값).`,
+      return card({ id: "places-bld", cls: "fixed", q: "건물 규모를 감안해도 난방 신고가 많은 곳은? (두 해 나란히)", what: `${tag} 모든 주거 1,000세대당 난방 신고가 있었던 날(PLUTO 세대 수, 현재 시점 값).`,
         meta: meta("신고일", "지난해 / 올해", "난방·온수 신고"),
         body: table(["자치구", "지난해", "올해"], CD.building.map(x => [esc(bN(x.borough)), f1(x.report_days_per_1000_units_prev), f1(x.report_days_per_1000_units_cur)]), { num: [1, 2] }) +
           `<h4 class="minih">세부 지역 상위 10곳 (올해 순)</h4>` + table(["지역", "지난해 (순위)", "올해 (순위)"], CD.building_cb.map(x => [esc(`${bN(x.cb.slice(3))} ${+x.cb.slice(0, 2)}`), `${f1(x.days_per_1000_prev)} (${x.rank_per_unit_prev}위)`, `${f1(x.days_per_1000_cur)} (${x.rank_per_unit_cur}위)`]), { num: [1, 2] }),
@@ -943,8 +943,8 @@
     }
     if (kind === "repeat_profile") {
       const r = CD.repeat_profile, k = r.filter(x => x.same_side).length;
-      return card({ id: "places-rpt", cls: "fixed", q: "어떤 주소가 「반복 신고 주소」가 되나요? (두 해 나란히)", what: `${tag} 모델의 오즈비 가운데 한 해라도 ×1.25 이상 또는 ×0.8 이하인 항목입니다(기준: 브루클린·엘리베이터 없는 아파트·1920~46년·6~19세대).`,
-        meta: meta("오즈비", "지난해 / 올해", "6개 유형"),
+      return card({ id: "places-rpt", cls: "fixed", q: "어떤 주소가 「반복 신고 주소」가 되나요? (두 해 나란히)", what: `${tag} 모델의 가능성 배수(오즈비) 가운데 한 해라도 ×1.25 이상 또는 ×0.8 이하인 항목입니다(기준: 브루클린·엘리베이터 없는 아파트·1920~46년·6~19세대).`,
+        meta: meta("가능성 배수(오즈비)", "지난해 / 올해", "6개 유형"),
         body: table(["유형", "항목", "지난해", "올해"], r.map(x => ({ cls: x.same_side ? "" : "small", cells: [esc(pN(x.type)), esc(x.term), f2(x.odds_ratio_prev), f2(x.odds_ratio_cur) + (x.same_side ? "" : ' <span class="tag warn">방향 다름</span>')] })), { num: [2, 3] }),
         read: `${T.f}이 ${r.length}개 항목 중 ${k}개가 두 해 모두 같은 쪽(1보다 큼/작음)입니다. 세대 수가 가장 큰 차이를 만드는 점이 같습니다. ${T.w}건물주·기관 평가가 아닙니다.`, more });
     }
@@ -991,7 +991,7 @@
       const n = boros.reduce((t, b) => t + ((day[b] && day[b].n) || 0), 0);
       const top = boros.flatMap(b => ((day[b] && day[b].top) || []).map(t => ({ b, t }))).sort((x, y) => (EVR[x.t[0]] || 9) - (EVR[y.t[0]] || 9)).slice(0, bo ? 4 : 3);
       if (!n) return `<small>${SD.events[d] ? "허가 기록 없음" : "자료 없음"}</small>`;
-      return `<small>비스포츠 허가 ${fmtN(n)}건${bo ? "" : " (5개 자치구)"}</small>` + (top.length ? "<br>" + top.map(({ b, t }) => `<small><b>${esc(EVK[t[0]] || t[0])}</b> ${esc(t[1])}${bo ? "" : ` (${esc(BKO[b] || b)})`} ${esc(t[3])}~</small>`).join("<br>") : "<br><small>퍼레이드·축제·집회 등은 없음</small>");
+      return `<small>스포츠 외 행사 허가 ${fmtN(n)}건${bo ? "" : " (5개 자치구)"}</small>` + (top.length ? "<br>" + top.map(({ b, t }) => `<small><b>${esc(EVK[t[0]] || t[0])}</b> ${esc(t[1])}${bo ? "" : ` (${esc(BKO[b] || b)})`} ${esc(t[3])}~</small>`).join("<br>") : "<br><small>퍼레이드·축제·집회 등은 없음</small>");
     };
     const rows = ds.map(d => {
       const e = E[d]; const wd = DOW[new Date(d + "T12:00:00").getDay()];
@@ -1002,7 +1002,7 @@
     });
     return `<h4 class="minih">그날 무슨 일이 있었나요? (위 5일)</h4>` +
       table(["날짜", "신고 / 평소", "평소보다 많았던 것", "집중 주소", "날씨 (센트럴파크)", "휴일", `허가 행사${bo ? ` (${esc(BKO[bo] || bo)})` : ""}`], rows, { num: [1, 3] }) +
-      `<p class="note">평소 = 같은 요일의 1~4주 전후 값의 중앙값(하루 전체가 있는 날만). ${key.startsWith("bp:") ? "지역과 유형을 모두 골라 「평소보다 많았던 것」은 더 나누지 않습니다." : `「평소보다 많았던 것」은 ${key === "c" ? "평소보다 늘어난 유형과 자치구" : key.startsWith("b:") ? "그 자치구 안에서 늘어난 유형" : "그 유형이 늘어난 자치구"}입니다.`} 행사는 NYC 허가 행사 자료에서 그날 열린 72시간 이하 비스포츠 허가이고, 퍼레이드·축제·달리기·집회·종교 행사·음악 행사 이름만 골라 보여 줍니다.</p>` +
+      `<p class="note">평소 = 같은 요일의 1~4주 전후 값의 중앙값(하루 전체가 있는 날만). ${key.startsWith("bp:") ? "지역과 유형을 모두 골라 「평소보다 많았던 것」은 더 나누지 않습니다." : `「평소보다 많았던 것」은 ${key === "c" ? "평소보다 늘어난 유형과 자치구" : key.startsWith("b:") ? "그 자치구 안에서 늘어난 유형" : "그 유형이 늘어난 자치구"}입니다.`} 행사는 NYC 허가 행사 자료에서 그날 열린 72시간 이하 스포츠 외 행사 허가이고, 퍼레이드·축제·달리기·집회·종교 행사·음악 행사 이름만 골라 보여 줍니다.</p>` +
       `<p class="warnline">${T.w}같은 날 일어난 일을 나란히 놓은 것입니다. 허가는 실제 개최·관객 수를 증명하지 않고, 행사나 날씨가 있었다고 그것이 신고 급증의 원인이라는 뜻이 아닙니다. 「집중 주소」 비중이 크면 한 주소의 연속 접수가 급증의 큰 몫입니다.</p>`;
   }
   // ---------- year-over-year change by type (review 2026-11-28) ----------
@@ -1119,8 +1119,8 @@
       c3 = card({ id: "when-c3", q: "하루 중 언제 신고가 들어오나요?", what: "각 시간대에 접수된 신고가 그 대상 전체의 몇 %인지 보여 줍니다.",
         meta: meta("% (하루 전체 = 100%)", "점선 = 전체 신고", `하루 전체가 포함된 날 · ${st.m >= 0 ? mLabel(st.m) : "전체 기간"}`),
         body: hs.some(v => v) ? lines(Array.from({ length: 24 }, (_, h) => `${h}시`), [{ color: "var(--s1)", values: hs }, { color: "#8a8984", values: ha, dash: true }],
-          { w: wOf("when-body") - 40, h: 200, fmtAxis: v => v.toFixed(0) + "%", tips: i => `<b>${i}시대</b><br>선택 대상 ${(hs[i] || 0).toFixed(1)}% · 전체 ${(ha[i] || 0).toFixed(1)}%`, aria: "시간대" }) : emptyBox(NO_DATA),
-        read: hs.some(v => v) ? `${T.f}가장 많은 시간대는 ${hp}시대(${hs[hp].toFixed(1)}%)입니다. 밤 10시~새벽 4시 접수 비중은 ${night.toFixed(1)}%(전체 ${nightA.toFixed(1)}%)입니다.` : "" });
+          { w: wOf("when-body") - 40, h: 200, fmtAxis: v => v.toFixed(0) + "%", tips: i => `<b>${i}시</b><br>선택 대상 ${(hs[i] || 0).toFixed(1)}% · 전체 ${(ha[i] || 0).toFixed(1)}%`, aria: "시간대" }) : emptyBox(NO_DATA),
+        read: hs.some(v => v) ? `${T.f}가장 많은 시간대는 ${hp}시(${hs[hp].toFixed(1)}%)입니다. 밤 10시~새벽 4시 접수 비중은 ${night.toFixed(1)}%(전체 ${nightA.toFixed(1)}%)입니다.` : "" });
     }
     // daily spikes
     let c4;
@@ -1179,14 +1179,14 @@
     const ex = PL.explore.filter(r => r.cat === PL_C).slice(0, 6);
     const sel = `<label class="tgl">장소 <select id="pl-c">${Object.entries(LBL).map(([k, v]) => `<option value="${k}"${k === PL_C ? " selected" : ""}>${v}</option>`).join("")}</select></label>`;
     return card({ id: "where-place", cls: "fixed", q: "장소 바로 옆에서는 어떤 신고가, 언제 더 많은가요?",
-      what: `<span class="fixtag">현재 선택과 무관한 전체 참고 결과</span> 술집·학교·공원·역·병원·자동차 정비소·묘지(OpenStreetMap) <b>100m 안</b>의 신고를 <b>100~400m</b>의 신고와 비교합니다. 같은 동네 안에서 「바로 옆 vs 조금 떨어진 곳」을 비교하므로 지역 차이가 줄어듭니다 ${help("poi")}.`,
+      what: `<span class="fixtag">위 조건과 관계없는 전체 결과</span> 술집·학교·공원·역·병원·자동차 정비소·묘지(OpenStreetMap) <b>100m 안</b>의 신고를 <b>100~400m</b>의 신고와 비교합니다. 같은 동네 안에서 「바로 옆 vs 조금 떨어진 곳」을 비교하므로 지역 차이가 줄어듭니다 ${help("poi")}.`,
       meta: meta("배, %p", "100m 안 vs 100~400m", `좌표가 있는 신고 ${fmtN(PL.meta.requests_with_coordinates)}건 · 장소 종류와 기대 유형·시간대는 결과를 보기 전에 정함`),
       body: table(["장소", "대표 기대 유형: 100m 안 비중 ÷ 100~400m 비중", "장소에 맞는 시간대: 100m 안 − 100~400m", "판단"], sumRows, {}) + `<p class="note">행을 누르거나 아래에서 장소를 고르면 자세한 표가 바뀝니다.</p>` +
         sel + `<h4 class="minih">${esc(LBL[PL_C])}: 기대 유형의 비중</h4>` + ct +
         `<h4 class="minih">${esc(LBL[PL_C])}: 장소에 맞는 시간대인가?</h4>` + tt +
         (ex.length ? details("예상하지 않았지만 바로 옆에서 많은 신고 (탐색용)", table(["유형", "100m 안 건수", "구성 비율"], ex.map(r => [esc(pName(r.problem)), fmtN(r.n_near), fx(r.ratio)]), { num: [1, 2] }) + `<p class="note">결과를 본 뒤 찾은 것이라 「발견」이 아니라 더 확인할 후보입니다.</p>`) : ""),
       read: CURTXT(`${T.f}술집 바로 옆은 상업시설 소음 비중이 약 4배이고 그 소음은 금·토 밤에 더 몰립니다. 역 바로 옆은 노숙인 지원 신고가 약 4.6배입니다. 학교·자동차 정비소 주변 불법 주차는 양은 비슷하지만 등하교·평일 낮에 더 몰립니다. 병원·묘지는 관계가 없습니다. 신고가 가장 많은 30개 주소를 빼도 결론은 같습니다(학교 주변 「교통」만 한 주소의 영향).`) + ` ${T.w}신고 좌표는 신고된 주소이며 소음·문제의 실제 발생원이 아닙니다. OSM에는 빠진 장소가 있을 수 있고, 장소 종류끼리 겹치는 영향(술집이 많은 곳에 역·식당도 많음)은 떼어 내지 않았습니다. 원인이 아니라 함께 나타나는 관계입니다.`,
-      more: "구성 비율 = 그 유형이 100m 안 신고에서 차지하는 비중 ÷ 100~400m에서의 비중. 상대 밀도 = (100m 안 밀도 ÷ 100~400m 밀도)를 그 유형과 모든 신고에 대해 각각 구해 나눈 값(합계 기준). 시간대 차이 = 그 시간대에 들어온 비율의 차이(100m 안 − 100~400m). 「그 밖의 유형」은 비교용. 자세한 내용: reports/place_centred_report.md" });
+      more: "구성 비율 = 그 유형이 100m 안 신고에서 차지하는 비중 ÷ 100~400m에서의 비중. 상대 밀도 = (100m 안 밀도 ÷ 100~400m 밀도)를 그 유형과 모든 신고에 대해 각각 구해 나눈 값(합계 기준). 시간대 차이 = 그 시간대에 들어온 비율의 차이(100m 안 − 100~400m). 「그 밖의 유형」은 비교용. 자세한 내용: 장소 중심 보고서(reports/place_centred_report.md)" });
   }
   // ---------- concentrated addresses: surroundings (OSM) and reporting pattern (reports/poi_report.md) ----------
   function poiCard() {
@@ -1200,20 +1200,20 @@
     const sm = table(["장소 (OSM)", "250m 안에 1곳 이상인 집중 주소", "비교 주소보다 두드러진 집중 주소", "백분위 중앙값 (50 = 중간)"],
       PD.summary.map(r => [esc(r.category), `${r.targets_with_any_250m} / ${PD.top.length}`, r.targets_notably_more, (+r.median_pctile).toFixed(0)]), { num: [1, 2, 3] });
     const cats = [["school", "학교"], ["bar", "술집·클럽"], ["park", "공원"], ["worship", "종교시설"], ["station", "역"], ["parking", "주차장"]];
-    const ct = table(["묶음 (비교 주소 수)", ...cats.map(c => c[1])], PD.corr.map(r => [`${esc(BKO[r.borough] || r.borough)} ${esc(KO[r.main_type] || r.main_type)} (${fmtN(r.addresses)})`, ...cats.map(([k]) => r[k] == null ? "-" : (+r[k]).toFixed(2))]), { num: [1, 2, 3, 4, 5, 6] });
+    const ct = table(["자치구·유형 (비교 주소 수)", ...cats.map(c => c[1])], PD.corr.map(r => [`${esc(BKO[r.borough] || r.borough)} ${esc(KO[r.main_type] || r.main_type)} (${fmtN(r.addresses)})`, ...cats.map(([k]) => r[k] == null ? "-" : (+r[k]).toFixed(2))]), { num: [1, 2, 3, 4, 5, 6] });
     const fg = PD.focus_gap.filter(r => r.gap !== "첫 신고"), fgT = fg.reduce((t, r) => t + r.n, 0);
     const order = ["10초 이내", "11~60초", "1~10분", "10~60분", "1시간 초과"];
     const fgt = table(["앞 신고와의 간격", "신고", "비중"], order.map(k => fg.find(r => r.gap === k)).filter(Boolean).map(r => [esc(r.gap), fmtN(r.n), pctF(r.n, fgT)]), { num: [1, 2] });
     return card({ id: "places-poi", cls: "fixed", q: "신고가 몰린 주소: 주변 장소 때문인가요?",
-      what: `<span class="fixtag">현재 선택과 무관한 전체 참고 결과 (신고 상위 30개 주소)</span> 집중 주소 반경 250m의 학교·술집·클럽·카지노·묘지·공원·쇼핑몰 등 13종 장소(OpenStreetMap)를, 같은 자치구·같은 유형 신고가 5건 이상인 다른 주소들과 비교하고, 신고가 들어온 방식도 함께 봅니다 ${help("poi")}.`,
+      what: `<span class="fixtag">위 조건과 관계없는 전체 결과 (신고 상위 30개 주소)</span> 집중 주소 반경 250m의 학교·술집·클럽·카지노·묘지·공원·쇼핑몰 등 13종 장소(OpenStreetMap)를, 같은 자치구·같은 유형 신고가 5건 이상인 다른 주소들과 비교하고, 신고가 들어온 방식도 함께 봅니다 ${help("poi")}.`,
       meta: meta("곳, %", "집중 주소 vs 같은 자치구·유형의 다른 주소", `OSM 장소 약 3만 2천 곳 (자료 기준 ${esc(PD.osm_timestamp.slice(0, 10))}) · 번지 주소`),
       body: `<h4 class="minih">주변 장소: 비교 주소 가운데 어디쯤인가?</h4>` + sm +
-        details("신고 수와 주변 장소 수의 관계 (순위 상관, 비교 주소 전체)", ct + `<p class="note">0에 가까우면 관계가 없다는 뜻입니다. 주소가 1,000곳 이상인 묶음만 보여 줍니다.</p>`) +
+        details("신고 수와 주변 장소 수의 관계 (순위 상관, 비교 주소 전체)", ct + `<p class="note">0에 가까우면 관계가 없다는 뜻입니다. 주소가 1,000곳 이상인 자치구·유형만 보여 줍니다.</p>`) +
         `<h4 class="minih">신고가 들어온 방식 (상위 30개 주소)</h4>` +
         details("30개 주소 모두 보기", table(["순위", "주소", "주된 유형", "신고", "신고가 있었던 날", "1분 안 연속 (비교)", "접수 경로", "패턴", "250m 안 두드러진 장소"], rows, { num: [0, 3, 4] }), "tbl") +
         details("브롱크스 집중 주소: 앞 신고와의 간격", fgt),
       read: CURTXT(`${T.f}집중 주소 주변의 장소 수는 비교 주소들 가운데 대체로 중간이고(백분위 중앙값 37~56), 비교 주소 전체에서도 신고 수와 주변 장소 수의 관계는 거의 없습니다(순위 상관 -0.12~+0.06). 대신 다수가 한 가지 접수 경로로만 들어오고, 「1분 안에 연속 접수」 또는 「1년 300일 이상 매일 접수」 패턴을 보입니다. 메트로폴리탄 미술관 앞 노점 신고처럼 장소 자체가 이유로 보이는 경우는 드뭅니다. ${T.m}적은 수의 신고자가 반복 접수했을 가능성이 있지만, 신고자 정보가 없어 확인할 수 없습니다.`) + ` ${T.w}특정 주민을 추정하는 근거로 쓰지 마세요. 장소가 가깝다고 원인이라는 뜻이 아니며, OSM은 빠진 장소가 있을 수 있습니다.`,
-      more: "장소: OpenStreetMap(© OpenStreetMap contributors, ODbL) 13종. 주소 좌표 = 그 주소 신고들의 위도·경도 중앙값. 두드러짐 = 250m 안의 수가 비교 주소의 90백분위 이상이고 1곳 이상. 1분 안 연속 = 같은 주소의 앞 신고와 60초 이내. 비교 = 같은 자치구·유형의 다른 주소 신고(상위 30곳 제외). 패턴 분류: 1분 안 연속 20% 이상 = 「몰아서 연속 접수」, 300일 이상·하루 10건 이상 = 「매일 꾸준히 접수」. 자세한 내용: reports/poi_report.md" });
+      more: "장소: OpenStreetMap(© OpenStreetMap contributors, ODbL) 13종. 주소 좌표 = 그 주소 신고들의 위도·경도 중앙값. 두드러짐 = 250m 안의 수가 비교 주소의 90백분위 이상이고 1곳 이상. 1분 안 연속 = 같은 주소의 앞 신고와 60초 이내. 비교 = 같은 자치구·유형의 다른 주소 신고(상위 30곳 제외). 패턴 분류: 1분 안 연속 20% 이상 = 「몰아서 연속 접수」, 300일 이상·하루 10건 이상 = 「매일 꾸준히 접수」. 자세한 내용: 주변 시설 보고서(reports/poi_report.md)" });
   }
   // ---------- which addresses become repeated-request addresses (reports/repeat_profile_report.md) ----------
   let RPT_T = null;
@@ -1229,27 +1229,27 @@
     const termLabel = t => { if (t.startsWith("p_")) return POIL[t.slice(2).split(" ")[0]] || t; const [k, v] = t.split("="); return `${BL[k] || k}: ${k === "borough" ? (BKO[v] || v) : v}${k === "units" ? "세대" : ""}`; };
     const M = RP.model.filter(r => r.type === T_);
     const mrow = r => { const sig = r.status === "유지"; return { cls: sig && (r.main >= 1.25 || r.main <= 0.8) ? "hlrow" : "", cells: [esc(termLabel(r.term)), `<b>${fx(r.main)}</b>`, `${fx(r.lo)} ~ ${fx(r.hi)}`, fx(r["10days"]), fx(r.excl_top30), esc(r.status)] }; };
-    const head = ["항목", "오즈비", "95% 구간", "10일 기준", "상위 30 주소 제외", "판정"];
+    const head = ["항목", "가능성 배수(오즈비)", "대략적 범위(95%)", "10일 기준", "상위 30 주소 제외", "판정"];
     const bld = M.filter(r => /^(cls|units|age)=/.test(r.term)).sort((a, b) => a.term.localeCompare(b.term));
     const poiM = M.filter(r => r.term.startsWith("p_"));
     const boro = M.filter(r => r.term.startsWith("borough="));
     const pr = RP.profile.filter(r => r.type === T_ && r.group !== "전체");
-    const prT = table(["묶음", "주소", "준공 연도 중앙값", "세대 수 중앙값", "층수 중앙값", "1~2가구 주택", "엘리베이터 없는 아파트", "엘리베이터 아파트", "주거+상가"],
+    const prT = table(["구분", "주소", "준공 연도 중앙값", "세대 수 중앙값", "층수 중앙값", "1~2가구 주택", "엘리베이터 없는 아파트", "엘리베이터 아파트", "주거+상가"],
       pr.map(r => [esc(r.group), fmtN(r.addresses), Math.round(r.median_year), (+r.median_units).toFixed(0), (+r.median_floors).toFixed(1), pc(r["cls_1~2가구 주택"]), pc(r["cls_엘리베이터 없는 아파트"]), pc(r["cls_엘리베이터 아파트"]), pc(r["cls_주거+상가"])]), { num: [1, 2, 3, 4, 5, 6, 7, 8] });
     const rateT = f => { const rr = RP.rates.filter(r => r.type === T_ && r.feature === f && r.addresses >= 30); const mx = Math.max(...rr.map(r => r.rep_rate), 1);
-      return table(["구간", "주소", "반복 주소 비율 (5일+)", "", "10일+"], rr.map(r => [esc(r.level), fmtN(r.addresses), `<b>${pc(r.rep_rate)}</b>`, `<span class="hbarc"><i style="width:${(r.rep_rate / mx * 100).toFixed(1)}%;background:var(--s1)"></i></span>`, pc(r.rep10_rate)]), { num: [1, 2, 4] }); };
+      return table(["구간", "주소", "반복 주소 비율 (5일 이상)", "", "10일 이상"], rr.map(r => [esc(r.level), fmtN(r.addresses), `<b>${pc(r.rep_rate)}</b>`, `<span class="hbarc"><i style="width:${(r.rep_rate / mx * 100).toFixed(1)}%;background:var(--s1)"></i></span>`, pc(r.rep10_rate)]), { num: [1, 2, 4] }); };
     const cov = RP.coverage.find(r => r.type === T_);
     const sel = `<label class="tgl">유형 <select id="rpt-t">${TYPES.map(t => `<option value="${esc(t)}"${t === T_ ? " selected" : ""}>${esc(tName(t))}</option>`).join("")}</select></label>`;
     return card({ id: "places-rpt", cls: "fixed", q: "어떤 주소가 「반복 신고 주소」가 되나요? (건물 연식·규모·유형과 주변 시설)",
-      what: `<span class="fixtag">유형 조건만 반영 (6개 유형)</span> 그 유형 신고가 1건 이상 있는 주소 가운데 1년에 <b>5일 이상</b> 신고된 주소(반복 주소)를, 건물 정보(PLUTO)와 250m 안 시설(OpenStreetMap)로 비교합니다. 자치구·건물 유형·연식·세대 수·주변 시설을 함께 넣은 모델로 각 특성의 몫을 따로 봅니다 ${help("building")}.`,
+      what: `<span class="fixtag">유형 조건만 반영 (6개 유형)</span> 그 유형 신고가 1건 이상 있는 주소 가운데 1년에 <b>5일 이상</b> 신고된 주소(반복 주소)를, 건물 정보(PLUTO)와 250m 안 시설(OpenStreetMap)로 비교합니다. 자치구·건물 유형·연식·세대 수·주변 시설을 함께 넣은 모델로 각 특성의 영향을 따로 봅니다 ${help("building")}.`,
       meta: meta("오즈비 (1보다 크면 반복 주소가 되기 쉬움), %", "기준: 브루클린 · 엘리베이터 없는 아파트 · 1920~46년 · 6~19세대 · 시설은 1 표준편차 늘 때", cov ? `${esc(tName(T_))} 신고 주소 ${fmtN(cov.addresses)}곳 중 PLUTO 연결 ${fmtN(cov.in_pluto)}곳 · 반복 주소 ${fmtN(cov.repeated)}곳` : ""),
       body: sel + `<h4 class="minih">반복 주소 vs 1일만 신고된 주소</h4>` + prT +
         `<h4 class="minih">건물 특성 (다른 특성을 함께 맞춘 값)</h4>` + table(head, bld.map(mrow), { num: [1, 2, 3, 4] }) +
         `<h4 class="minih">주변 시설 250m (1 표준편차 늘 때)</h4>` + table(head, poiM.map(mrow), { num: [1, 2, 3, 4] }) +
         details("자치구 (기준: 브루클린)", table(head, boro.map(mrow), { num: [1, 2, 3, 4] })) +
         details("단순 비율: 세대 수별", rateT("units")) + details("단순 비율: 건물 유형별", rateT("cls")) + details("단순 비율: 준공 연도별", rateT("age")),
-      read: CURTXT(`${T.f}반복 주소를 가장 잘 가르는 것은 세대 수입니다(주거 소음·난방·비위생 모두 100세대 이상이 6~19세대보다 약 2.9~3.5배). 같은 규모라도 엘리베이터 아파트는 약 1.35배, 1~2가구 주택은 0.5~0.8배이고, 규모를 맞추면 1947년 이후 건물은 난방 반복이 적습니다(0.57~0.66배). 건물 조건을 맞춰도 브롱크스는 1.3~1.5배입니다. 주변 시설은 대부분 0.8~1.15배로 영향이 작고, 술집이 많은 곳은 오히려 주거 관련 반복이 적습니다. `) + ` 강조 행은 기준을 바꿔도 유지되고 ×1.25 이상 또는 ×0.8 이하인 것입니다. ${T.w}세대가 많으면 신고할 사람도 많아 반복되기 쉬운 구조적 몫이 섞여 있습니다. 이미 신고된 주소 중에서의 비교이며, 소득·관리 상태는 자료에 없습니다. 공공임대주택(NYCHA) 여부를 넣어도 결과는 거의 같았고, 난방·비위생은 NYCHA 신고가 거의 없어 민간 건물에 대한 결과입니다. 건물주·기관 평가가 아닙니다.`,
-      more: "모델: 로지스틱 회귀(반복 여부 ~ 자치구 + 건물 유형 9묶음 + 준공 연도 5구간 + 세대 수 7구간 + 250m 안 시설 8종의 log(1+수) 표준화). 판정 「유지」 = 5일 기준·10일 기준·상위 30 주소 제외 모두 같은 방향이고 95% 구간이 1을 포함하지 않음. 드물거나 결과가 한쪽뿐인 범주는 모델에서 제외. 건물 유형: 1~2가구 주택 A·B, 엘리베이터 없는 아파트 C, 엘리베이터 아파트 D, 콘도 R, 주거+상가 S, 상가·사무실 K·O, 차고·주차 G, 공터 V. 자세한 내용: reports/repeat_profile_report.md" });
+      read: CURTXT(`${T.f}반복 주소를 가장 잘 가르는 것은 세대 수입니다(주거 소음·난방·비위생 모두 100세대 이상이 6~19세대보다 약 2.9~3.5배). 같은 규모라도 엘리베이터 아파트는 약 1.35배, 1~2가구 주택은 0.5~0.8배이고, 규모를 맞추면 1947년 이후 건물은 난방 반복이 적습니다(0.57~0.66배). 건물 조건을 맞춰도 브롱크스는 1.3~1.5배입니다. 주변 시설은 대부분 0.8~1.15배로 영향이 작고, 술집이 많은 곳은 오히려 주거 관련 반복이 적습니다. `) + ` 강조 행은 기준을 바꿔도 유지되고 ×1.25 이상 또는 ×0.8 이하인 것입니다. ${T.w}세대가 많으면 신고할 사람도 많아 반복되기 쉬운 구조적 요인이 섞여 있습니다. 이미 신고된 주소 중에서의 비교이며, 소득·관리 상태는 자료에 없습니다. 공공임대주택(NYCHA) 여부를 넣어도 결과는 거의 같았고, 난방·비위생은 NYCHA 신고가 거의 없어 민간 건물에 대한 결과입니다. 건물주·기관 평가가 아닙니다.`,
+      more: "모델: 로지스틱 회귀(반복 여부 ~ 자치구 + 건물 유형 9가지 + 준공 연도 5구간 + 세대 수 7구간 + 250m 안 시설 8종의 log(1+수) 표준화). 판정 「유지」 = 5일 기준·10일 기준·상위 30 주소 제외 모두 같은 방향이고 95% 구간이 1을 포함하지 않음. 드물거나 결과가 한쪽뿐인 범주는 모델에서 제외. 건물 유형: 1~2가구 주택 A·B, 엘리베이터 없는 아파트 C, 엘리베이터 아파트 D, 콘도 R, 주거+상가 S, 상가·사무실 K·O, 차고·주차 G, 공터 V, 그 밖. 자세한 내용: 반복 주소 특성 보고서(reports/repeat_profile_report.md)" });
   }
   // ---------- NYCHA public housing in the 311 data (reports/nycha_report.md) ----------
   function nychaCard() {
@@ -1264,22 +1264,22 @@
     const put = table(["자치구", ...["Noise - Residential", "Noise - Street/Sidewalk", "Illegal Parking", "HEAT/HOT WATER"].map(t => `${esc(pName(t))}: NYCHA / 그 밖`)],
       BOS.map(bo => ({ cls: st.b >= 0 && B[st.b] === bo ? "hlrow" : "", cells: [bo === "(전체)" ? "뉴욕시 전체" : esc(BKO[bo] || bo), ...["Noise - Residential", "Noise - Street/Sidewalk", "Illegal Parking", "HEAT/HOT WATER"].map(t => { const r = pu.find(x => x.problem === t && x.borough === bo); return r ? `<b>${f1(r.nycha)}</b> / ${f1(r.other)}` : "-"; })] })), { num: [1, 2, 3, 4] });
     const TT = ["Noise - Residential", "Noise - Street/Sidewalk", "Illegal Parking"];
-    const mt = table(["유형", "NYCHA (오즈비, 95% 구간)", "브롱크스: 기본 → NYCHA 포함", "엘리베이터 아파트: 기본 → NYCHA 포함", "100세대+: 기본 → NYCHA 포함"],
+    const mt = table(["유형", "NYCHA (가능성 배수, 대략적 범위 95%)", "브롱크스: 기본 → NYCHA 포함", "엘리베이터 아파트: 기본 → NYCHA 포함", "100세대 이상: 기본 → NYCHA 포함"],
       TT.map(t => { const g = (term, v) => N.model.find(r => r.type === t && r.term === term && r.variant === v); const ny = g("nycha_flag=예", "with_nycha");
         const pair = term => { const a = g(term, "main"), b = g(term, "with_nycha"); return a && b ? `${fx(a.odds_ratio)} → ${fx(b.odds_ratio)}` : "-"; };
         return [esc(pName(t)), ny ? `<b>${fx(ny.odds_ratio)}</b> <small>(${fx(ny.lo)} ~ ${fx(ny.hi)})</small>` : "-", pair("borough=BRONX"), pair("cls=엘리베이터 아파트"), pair("units=100+")]; }), { num: [] });
-    const hb = table(["자치구", "NYCHA 세대 비중", "세대 1,000곳당 난방 신고일 (모든 세대)", "NYCHA 세대 제외"],
+    const hb = table(["자치구", "NYCHA 세대 비중", "1,000세대당 난방 신고일 (모든 세대)", "NYCHA 세대 제외"],
       N.heat_borough.map(r => [esc(BKO[r.borough] || r.borough), pc(r.nycha_unit_pct), f1(r.per_1000_all), `<b>${f1(r.per_1000_excl_nycha)}</b>`]), { num: [1, 2, 3] });
     return card({ id: "places-nycha", cls: "fixed", q: "공공임대주택(NYCHA)에서는 어떤 신고가 들어오나요?",
-      what: `<span class="fixtag">현재 선택과 무관한 전체 참고 결과</span> NYCHA 주거 건물 필지 ${fmtN(S.nycha_lots)}곳(주거 세대 ${fmtN(S.nycha_units)}곳, 뉴욕시의 ${S.unit_share_pct.toFixed(1)}%)을 건물 번호(BBL)로 신고와 연결했습니다 ${help("nycha")}.`,
-      meta: meta("건, %, 세대 1,000곳당 신고일", "NYCHA 필지 vs 그 밖의 주거 필지", "NYC Open Data 「NYCHA Residential Addresses」 · 집중 주소(NYCHA 아님)는 세대 대비 계산에서 제외"),
+      what: `<span class="fixtag">위 조건과 관계없는 전체 결과</span> NYCHA 주거 건물 필지 ${fmtN(S.nycha_lots)}곳(주거 세대 ${fmtN(S.nycha_units)}곳, 뉴욕시의 ${S.unit_share_pct.toFixed(1)}%)을 건물 번호(BBL)로 신고와 연결했습니다 ${help("nycha")}.`,
+      meta: meta("건, %, 1,000세대당 신고일", "NYCHA 필지 vs 그 밖의 주거 필지", "NYC Open Data 「NYCHA Residential Addresses」 · 집중 주소(NYCHA 아님)는 세대 대비 계산에서 제외"),
       body: `<div class="caution">NYCHA 건물의 난방·배관·비위생 같은 주택 관리 신고는 이 데이터에 거의 없습니다(${PREV ? "올해 기준 " : ""}난방·온수 35만 건 중 70건${PREV ? ", 지난해 값은 아래 표" : ""}). 그래서 이 대시보드의 난방·비위생 결과는 <b>사실상 NYCHA를 뺀 민간 건물</b>에 대한 것이며, NYCHA 건물에 문제가 없다는 뜻이 아닙니다.</div>` +
         `<h4 class="minih">NYCHA 필지에 들어온 신고</h4>` + sh +
-        `<h4 class="minih">세대 1,000곳당 신고일</h4>` + put +
-        details("반복 주소 모델에 NYCHA를 넣으면? (오즈비)", mt + `<p class="note">건물 유형·연식·세대 수·자치구·주변 시설을 맞춘 값. 난방·비위생은 NYCHA 주소가 거의 없어 넣지 못했습니다.</p>`) +
+        `<h4 class="minih">1,000세대당 신고일</h4>` + put +
+        details("반복 주소 모델에 NYCHA를 넣으면? (가능성 배수)", mt + `<p class="note">건물 유형·연식·세대 수·자치구·주변 시설을 맞춘 값. 난방·비위생은 NYCHA 주소가 거의 없어 넣지 못했습니다.</p>`) +
         details("세대 대비 난방: NYCHA 세대를 분모에서 빼면?", hb + `<p class="note">세부 지역 순위는 순위 상관 ${S.rank_corr_cb_heat.toFixed(2)}로 거의 같습니다.</p>`),
-      read: CURTXT(`${T.f}NYCHA는 주거 세대의 ${S.unit_share_pct.toFixed(1)}%지만 주거 소음 신고의 11.2%를 차지하고(세대 대비 약 2.2배), 불법 주차는 적습니다. 반복 주소 모델에 NYCHA를 넣어도 브롱크스·엘리베이터 아파트·세대 수의 효과는 거의 그대로여서, 그 결과들은 NYCHA 때문이 아닙니다. ${T.m}NYCHA 세입자의 수리 요청은 NYCHA 자체 창구로 처리되어 HPD 311 기록에 남지 않는 것으로 보입니다(확인 안 됨).`) + ` ${T.w}NYCHA 목록은 현재 시점이며, NYCHA 평가가 아닙니다.`,
-      more: "NYCHA 건물 = NYCHA Residential Addresses(2,955개 출입구 주소)의 필지(BBL). 세대 수 = PLUTO 주거 세대. 세대 1,000곳당 신고일 = 필지마다 그 유형 신고가 있었던 날 수의 합 ÷ 세대 수 × 1,000. 자세한 내용: reports/nycha_report.md" });
+      read: CURTXT(`${T.f}NYCHA는 주거 세대의 ${S.unit_share_pct.toFixed(1)}%지만 주거 소음 신고의 11.2%를 차지하고(세대 대비 약 2.6배), 불법 주차는 적습니다. 반복 주소 모델에 NYCHA를 넣어도 브롱크스·엘리베이터 아파트·세대 수의 효과는 거의 그대로여서, 그 결과들은 NYCHA 때문이 아닙니다. ${T.m}NYCHA 세입자의 수리 요청은 NYCHA 자체 창구로 처리되어 HPD 311 기록에 남지 않는 것으로 보입니다(확인 안 됨).`) + ` ${T.w}NYCHA 목록은 현재 시점이며, NYCHA 평가가 아닙니다.`,
+      more: "NYCHA 건물 = NYCHA Residential Addresses(2,955개 출입구 주소)의 필지(BBL). 세대 수 = PLUTO 주거 세대. 1,000세대당 신고일 = 필지마다 그 유형 신고가 있었던 날 수의 합 ÷ 세대 수 × 1,000. 자세한 내용: NYCHA 보고서(reports/nycha_report.md)" });
   }
   // ---------- heat complaints by building size (PLUTO + HPD violations; reports/building_report.md) ----------
   function buildingCard() {
@@ -1287,12 +1287,12 @@
     const f0 = v => v == null ? "-" : Math.round(v).toLocaleString(), pc = v => v == null ? "-" : `${v.toFixed(0)}%`;
     const bar = (v, max, col) => `<span class="hbarc"><i style="width:${Math.max(1, v / max * 100).toFixed(1)}%;background:${col}"></i></span>`;
     const mb = Math.max(...BD.borough.map(r => r.report_days_per_1000_units));
-    const bt = table(["자치구", "모든 주거 세대 1,000곳당 신고일", "", "신고 건수 기준"], BD.borough.slice().sort((a, b) => b.report_days_per_1000_units - a.report_days_per_1000_units)
+    const bt = table(["자치구", "모든 주거 1,000세대당 신고일", "", "신고 건수 기준"], BD.borough.slice().sort((a, b) => b.report_days_per_1000_units - a.report_days_per_1000_units)
       .map(r => [esc(BKO[r.borough] || r.borough), `<b>${f0(r.report_days_per_1000_units)}</b>`, bar(r.report_days_per_1000_units, mb, "var(--s1)"), f0(r.requests_per_1000_units)]), { num: [1, 3] });
     const ms = Math.max(...BD.size.map(r => r.report_days_per_1000_units_all));
-    const st_ = table(["세대 수", "신고가 있었던 필지", "그 규모 필지 중", "모든 세대 1,000곳당 신고일", "", "위반 기록이 있는 비율"], BD.size.map(r => [esc(r.size_band), fmtN(r.buildings), pc(r.pct_buildings_with_complaint), `<b>${f0(r.report_days_per_1000_units_all)}</b>`, bar(r.report_days_per_1000_units_all, ms, "var(--s1)"), pc(r.with_viol_pct)]), { num: [1, 2, 3, 5] });
+    const st_ = table(["세대 수", "신고가 있었던 필지", "그 규모 필지 중", "모든 1,000세대당 신고일", "", "위반 기록이 있는 비율"], BD.size.map(r => [esc(r.size_band), fmtN(r.buildings), pc(r.pct_buildings_with_complaint), `<b>${f0(r.report_days_per_1000_units_all)}</b>`, bar(r.report_days_per_1000_units_all, ms, "var(--s1)"), pc(r.with_viol_pct)]), { num: [1, 2, 3, 5] });
     const ma = Math.max(...BD.age.map(r => r.report_days_per_1000_units_all));
-    const at = table(["준공", "신고가 있었던 필지", "모든 세대 1,000곳당 신고일", ""], BD.age.map(r => [esc(r.age_band), fmtN(r.buildings), `<b>${f0(r.report_days_per_1000_units_all)}</b>`, bar(r.report_days_per_1000_units_all, ma, "var(--s1)")]), { num: [1, 2] });
+    const at = table(["준공", "신고가 있었던 필지", "모든 1,000세대당 신고일", ""], BD.age.map(r => [esc(r.age_band), fmtN(r.buildings), `<b>${f0(r.report_days_per_1000_units_all)}</b>`, bar(r.report_days_per_1000_units_all, ma, "var(--s1)")]), { num: [1, 2] });
     const vt = table(["1년 중 신고가 있었던 날", "필지", "난방·온수 위반 기록 있음", "", "HPD가 열어 둔 신고 있음"], BD.viol_by_days.map(r => [esc(r.rd_band), fmtN(r.buildings), `<b>${pc(r.with_viol_pct)}</b>`, bar(r.with_viol_pct, 100, "var(--s2)"), pc(r.with_left_open_pct)]), { num: [1, 2, 4] });
     const lab = c => [c.f_repeat ? "반복" : "", c.f_rate ? "세대 대비 상위" : "", c.f_viol ? "위반" : ""].filter(Boolean).join(" + ") || "셋 다 아님";
     const ct = table(["조건 조합", "필지", "난방 신고 중 비중"], BD.combos.slice().sort((a, b) => b.requests_pct - a.requests_pct).map(c => ({ cls: c.f_repeat && c.f_rate && c.f_viol ? "hlrow" : "", cells: [esc(lab(c)), fmtN(c.buildings), `${c.requests_pct.toFixed(1)}%`] })), { num: [1, 2] });
@@ -1301,7 +1301,7 @@
       ["10일 이상 반복된 필지", `${C.repeated_ge10_pct.toFixed(0)}%`, `이 필지들이 신고의 ${C.requests_in_repeated_pct.toFixed(0)}%`],
       ["세 조건을 모두 만족하는 필지", fmtN(S.all_three), `신고의 ${S.all_three_requests_pct.toFixed(0)}% · 맨해튼 ${S.by_borough.MANHATTAN || 0}, 브롱크스 ${S.by_borough.BRONX || 0}, 브루클린 ${S.by_borough.BROOKLYN || 0}`]];
     return card({ id: "places-bld", cls: "fixed", q: "건물 규모를 감안해도 난방 신고가 많은 곳은?",
-      what: `<span class="fixtag">현재 선택과 무관한 전체 참고 결과 (난방·온수)</span> 난방·온수 신고를 필지 번호(BBL)로 묶어, 뉴욕시 건물 정보(PLUTO)의 세대 수와 HPD 난방·온수 위반 기록을 붙였습니다 ${help("building")}.`,
+      what: `<span class="fixtag">위 조건과 관계없는 전체 결과 (난방·온수)</span> 난방·온수 신고를 필지 번호(BBL)로 묶어, 뉴욕시 건물 정보(PLUTO)의 세대 수와 HPD 난방·온수 위반 기록을 붙였습니다 ${help("building")}.`,
       meta: meta("신고일 (같은 날 여러 건은 1일), %", "모든 주거 세대 대비 · 규모·준공 연도·자치구별", `난방·온수 신고 ${fmtN(BD.coverage.n)}건 중 PLUTO와 연결된 ${fmtN(BD.coverage.with_units)}건 (${(BD.coverage.with_units / BD.coverage.n * 100).toFixed(1)}%)`),
       body: `<div class="kpis">${kp.map(([l, v, s2]) => `<div class="kpi"><div class="lab">${l}</div><div class="val">${v}</div><div class="sub">${s2}</div></div>`).join("")}</div>` +
         (BD.left_open ? `<h4 class="minih">HPD가 「조건이 아직 남아 있음」으로 열어 둔 신고가 있는 필지</h4>` +
@@ -1313,15 +1313,15 @@
           const sel = st.cd >= 0 ? CBS[st.cd] : null, cs = BD.cb_summary, mc = Math.max(...BD.cb.map(r => r.days_per_1000));
           const lab = r => `${BKO[r.borough] || r.borough} ${+r.cb.slice(0, 2)}`;
           const row = r => ({ cls: (st.b >= 0 && B[st.b] === r.borough) || (sel && r.cb === sel) ? "hlrow" : "", cells: [esc(lab(r)), fmtN(r.units), `${r.rank_requests}위`, `<b>${f0(r.days_per_1000)}</b>`, bar(r.days_per_1000, mc, "var(--s1)"), `${r.rank_per_unit}위`, `×${r.city_ratio.toFixed(1)}`] });
-          const head = ["지역", "주거 세대", "신고 건수 순위", "세대 1,000곳당 신고일", "", "세대 대비 순위", "뉴욕시 평균 대비"];
+          const head = ["지역", "주거 세대", "신고 건수 순위", "1,000세대당 신고일", "", "세대 대비 순위", "뉴욕시 평균 대비"];
           return table(head, BD.cb.slice(0, 10).map(row), { num: [1, 2, 3, 5, 6] }) +
             details(`59곳 모두 보기 (세대 대비 순)`, table(head, BD.cb.map(row), { num: [1, 2, 3, 5, 6] })) +
-            `<p class="note">뉴욕시 평균 세대 1,000곳당 ${f0(cs.city_per_1000)}일. 신고 건수 순위와 세대 대비 순위의 순위 상관 ${cs.rank_corr_requests_vs_per_unit.toFixed(2)}. 지역마다 신고일이 가장 많은 건물 1곳을 빼도 상위 5곳은 같습니다. 위에서 고른 자치구·세부 지역은 강조 표시됩니다.</p>`; })() : "") +
+            `<p class="note">뉴욕시 평균 1,000세대당 ${f0(cs.city_per_1000)}일. 신고 건수 순위와 세대 대비 순위의 순위 상관 ${cs.rank_corr_requests_vs_per_unit.toFixed(2)}. 지역마다 신고일이 가장 많은 건물 1곳을 빼도 상위 5곳은 같습니다. 위에서 고른 자치구·세부 지역은 강조 표시됩니다.</p>`; })() : "") +
         details("준공 연도별", at) +
         details("신고가 오래 반복된 필지일수록 위반 기록이 있나?", vt + `<p class="note">HPD 점검은 대부분 신고로 시작되므로, 신고가 많으면 위반이 발견될 기회도 많습니다(위반 건물의 ${BD.violations.pct_violation_buildings_with_complaint.toFixed(0)}%에 같은 기간 난방 신고가 있음).</p>`) +
         details("더 들여다볼 후보: 세 조건 조합", ct + `<p class="note">반복 = 1년 중 10일 이상 신고. 세대 대비 상위 = 6세대 이상 건물 중 세대 10곳당 신고일 상위 10%(${BD.rate_cut.toFixed(1)}일 이상). 위반 = 난방(§27-2029)·온수(§27-2031) 위반 기록 1건 이상. 순위가 아니며 건물 주소는 보고서 표에만 있습니다.</p>`),
-      read: CURTXT(`${T.f}세대 수로 나눠도 브롱크스가 가장 많고(다른 자치구의 약 2배 이상), 세부 지역으로는 브롱크스 7·4·5, 맨해튼 12·10이 뉴욕시 평균의 약 2.7~3.4배입니다. 20~99세대의 중간 규모 건물과 1946년 이전 건물에서 많습니다. 신고는 일부 필지에 몰려 있고, 오래 반복된 필지일수록 위반 기록도 많습니다.${fp ? ` 집중 주소(브롱크스 집중 주소, ${fp.unitsres}세대, ${fp.yearbuilt}년)는 난방 신고가 25건뿐이고 위반 기록이 없어, 난방 문제 건물이 아닙니다(신고 대부분이 주거 소음).` : ""}`) + ` ${T.w}세대 수는 PLUTO 현재값이고, 위반 기록이 없다고 문제가 없었다는 뜻은 아닙니다. 공공임대주택(NYCHA)의 난방 신고는 이 데이터에 거의 없어 사실상 민간 건물에 대한 결과입니다(NYCHA 카드 참고). 건물주·기관 평가가 아닙니다.`,
-      more: `자료: 311 난방·온수 신고 ${YR.label}, NYC Open Data PLUTO(세대 수·준공 연도), HPD 주택 위반 기록(점검 ${YR.hpd[0]} ~ ${YR.hpd[1]}, §27-2029·§27-2031). 「모든 세대 1,000곳당」의 분모는 신고가 없는 건물을 포함한 PLUTO의 모든 주거 세대입니다. 세부 지역 분모 = 그 지역 PLUTO의 모든 주거 세대(PLUTO 커뮤니티 보드 기준, 311 신고의 지역과 99.999% 일치). 자세한 내용: reports/building_report.md` });
+      read: CURTXT(`${T.f}세대 수로 나눠도 브롱크스가 가장 많고(다른 자치구의 약 2배 이상), 세부 지역으로는 브롱크스 7·4·5, 맨해튼 12·10이 뉴욕시 평균의 약 2.7~3.4배입니다. 6~99세대의 중소 규모 건물과 1946년 이전 건물에서 많습니다. 신고는 일부 필지에 몰려 있고, 오래 반복된 필지일수록 위반 기록도 많습니다.${fp ? ` 집중 주소(브롱크스 집중 주소, ${fp.unitsres}세대, ${fp.yearbuilt}년)는 난방 신고가 25건뿐이고 위반 기록이 없어, 난방 문제 건물이 아닙니다(신고 대부분이 주거 소음).` : ""}`) + ` ${T.w}세대 수는 PLUTO 현재값이고, 위반 기록이 없다고 문제가 없었다는 뜻은 아닙니다. 공공임대주택(NYCHA)의 난방 신고는 이 데이터에 거의 없어 사실상 민간 건물에 대한 결과입니다(NYCHA 카드 참고). 건물주·기관 평가가 아닙니다.`,
+      more: `자료: 311 난방·온수 신고 ${YR.label}, NYC Open Data PLUTO(세대 수·준공 연도), HPD 주택 위반 기록(점검 ${YR.hpd[0]} ~ ${YR.hpd[1]}, §27-2029·§27-2031). 「모든 1,000세대당」의 분모는 신고가 없는 건물을 포함한 PLUTO의 모든 주거 세대입니다. 세부 지역 분모 = 그 지역 PLUTO의 모든 주거 세대(PLUTO 커뮤니티 보드 기준, 311 신고의 지역과 99.999% 일치). 자세한 내용: 건물 보고서(reports/building_report.md)` });
   }
   function renderPlaces() {
     $("places-applies").innerHTML = appliesBar("places");
@@ -1390,7 +1390,7 @@
     const bt = st.p >= 0 ? RP.by_type.find(r => r.problem === P[st.p]) : null;
     const bb = RP.by_borough.map(r => [esc(BKO[r.g]), fmtN(+r.reports), (+r.addr_repeated_pct).toFixed(1) + "%", (+r.reports_at_repeated_addr_pct).toFixed(1) + "%", (+r.same_type_repeat_pct).toFixed(1) + "%"]);
     const c3 = card({ id: "places-c3", cls: "fixed", q: "신고는 여러 주소에 퍼져 있나요, 같은 주소에서 반복되나요?",
-      what: `<span class="fixtag">현재 선택과 무관한 전체 참고 결과</span> 번지가 있는 주소의 신고 ${fmtN(q1.reports)}건, 주소 ${fmtN(q1.addresses)}곳 기준입니다. <b>먼저 알아 둘 점</b>: 자료에 호실(세대) 정보가 없어 큰 건물의 여러 세대 신고가 한 주소로 모이므로, 「2건 이상 신고된 주소」의 비중은 구조적으로 높게 나옵니다.`,
+      what: `<span class="fixtag">위 조건과 관계없는 전체 결과</span> 번지가 있는 주소의 신고 ${fmtN(q1.reports)}건, 주소 ${fmtN(q1.addresses)}곳 기준입니다. <b>먼저 알아 둘 점</b>: 자료에 호실(세대) 정보가 없어 큰 건물의 여러 세대 신고가 한 주소로 모이므로, 「2건 이상 신고된 주소」의 비중은 구조적으로 높게 나옵니다.`,
       meta: meta("% (주소 중 비중 / 신고 중 비중)", "", `번지 주소만 (교차로·도로 구간·장소명·주소 없는 신고 ${fmtN(D.ref.eda_overview.rows_base - q1.reports)}건 제외: 한 지점으로 볼 수 없음)`),
       body: legend([["var(--s1)", "주소 중 비중"], ["var(--s2)", "신고 중 비중"]]) +
         hbars(bins, { series: [{ key: "value", color: "var(--s1)" }, { key: "value2", color: "var(--s2)" }], w: wOf("places-body") - 40, labelW: 110, valW: 110, aria: "주소당 신고 수" }) +
@@ -1421,13 +1421,13 @@
     const pt = table(["업무", "수준", "신고", "주로 언제", "7일 안에 종료 기록 없음", "30일", "절반 시점 (생존 분석)"],
       SG.plain.map(r => [esc(r.label), { normal: "평소", elevated: "조금 많음 (1.25~2배)", surge: "몰림 (2배 이상)" }[r.level], fmtN(r.n), esc(r.months), pc(r.open7), pc(r.open30), r.km_median_h == null ? "-" : fmtHtxt(r.km_median_h)]), { num: [2, 4, 5, 6] });
     return card({ id: "time-c6", cls: "fixed", q: "신고가 몰리면 종료 기록이 늦어지나요?",
-      what: `<span class="fixtag">현재 선택과 무관한 전체 참고 결과 (4개 업무)</span> 같은 자치구·같은 업무에서 접수 직전 7일의 신고가 <b>평소(직전 28일의 보통 수준)의 2배 이상</b>이었을 때 접수된 신고를 평소 신고와 비교합니다. 자치구·세부 유형·접수 월이 같은 신고끼리 맞춘 값입니다 ${help("matched")}.`,
+      what: `<span class="fixtag">위 조건과 관계없는 전체 결과 (4개 업무)</span> 같은 자치구·같은 업무에서 접수 직전 7일의 신고가 <b>평소(직전 28일의 보통 수준)의 2배 이상</b>이었을 때 접수된 신고를 평소 신고와 비교합니다. 자치구·세부 유형·접수 월이 같은 신고끼리 맞춘 값입니다 ${help("matched")}.`,
       meta: meta("%, %p", "신고 몰림 vs 평소 (맞춘 비교)", `포트홀·난방·온수·손상된 나무·소화전 · ${PREV ? "2024-12-06 ~ 2025-10-31" : "2025-12-06 ~ 2026-10-31"} 접수 · 관찰 마감 ${YR.obs} 가정`),
       body: table(["업무", "이 기간 안에 종료 기록 없음", "몰림", "평소", "차이", "기준을 바꾼 범위", "판정"], rows, { num: [2, 3, 4, 5] }) +
-        details("신고가 몰렸을 때 종결 문구 비중의 차이 (몰림 − 평소)", wt + `<p class="note">종결된 신고 중 각 문구로 닫힌 비율의 차이(맞춘 비교). 「-」는 그 업무에서 쓰이지 않는 문구입니다.</p>`) +
+        details("신고가 몰렸을 때 종료 문구 비중의 차이 (몰림 − 평소)", wt + `<p class="note">종료된 신고 중 각 문구로 닫힌 비율의 차이(맞춘 비교). 「-」는 그 업무에서 쓰이지 않는 문구입니다.</p>`) +
         details("단순 비교 (계절·세부 유형이 섞인 값)", pt),
-      read: CURTXT(`${T.f}소화전은 신고가 몰릴 때 조금 늦어졌고(+3%p), 손상된 나무는 오히려 빨리 닫혔습니다(-7%p). 난방·온수도 늦어 보이지만(+4%p), 2026-01-24부터 HPD가 일부 난방 신고를 「조건이 아직 남아 있음」으로 열어 두는 기록이 다시 많아진 시기와 겹친 것이어서, 그 기록을 빼면 +1%p 안팎으로 줄어듭니다. 포트홀은 기준에 따라 방향이 바뀌어 판단을 보류합니다. 소화전은 단순 비교로는 몰릴 때 빨리 닫힌 것처럼 보이지만, 즉시 종결되는 긴급 신고가 몰린 영향입니다. 난방은 몰릴 때 「중복」 종결이 약 8%p 늘었습니다.`) + ` ${T.w}여기서 업무량은 접수량이며 기관의 인력·출동 기록은 없습니다. 신고가 몰린 때는 날씨·업무 난도도 함께 바뀌므로 원인으로 읽지 마세요.`,
-      more: "업무량 = 접수일 직전 7일 동안 같은 자치구·업무의 신고 수. 평소 = 그 값의 직전 28일 중앙값. 몰림 = 2배 이상, 평소 = 1.25배 미만. 처음 35일은 평소 수준을 계산할 수 없어 제외. 기준을 바꾼 4가지: 평소 56일, 몰림 기준 1.5배, 같은 날·장소·유형 묶음당 1건, HPD가 열어 둔 기록 제외. 모든 기준에서 같은 방향이고 2.5%p 이상이면 「유지」. 포트홀은 평소 56일 기준에서 비교 가능한 신고가 12%뿐이라 방향이 바뀝니다. 자세한 내용: reports/surge_delay_report.md" });
+      read: CURTXT(`${T.f}소화전은 신고가 몰릴 때 조금 늦어졌고(+3%p), 손상된 나무는 오히려 빨리 닫혔습니다(-7%p). 난방·온수도 늦어 보이지만(+4%p), 2026-01-24부터 HPD가 일부 난방 신고를 「조건이 아직 남아 있음」으로 열어 두는 기록이 다시 많아진 시기와 겹친 것이어서, 그 기록을 빼면 +1%p 안팎으로 줄어듭니다. 포트홀은 기준에 따라 방향이 바뀌어 판단을 보류합니다. 소화전은 단순 비교로는 몰릴 때 빨리 닫힌 것처럼 보이지만, 즉시 종료되는 긴급 신고가 몰린 영향입니다. 난방은 몰릴 때 「중복」 종료이 약 8%p 늘었습니다.`) + ` ${T.w}여기서 업무량은 접수량이며 기관의 인력·출동 기록은 없습니다. 신고가 몰린 때는 날씨·업무 난도도 함께 바뀌므로 원인으로 읽지 마세요.`,
+      more: "업무량 = 접수일 직전 7일 동안 같은 자치구·업무의 신고 수. 평소 = 그 값의 직전 28일 중앙값. 몰림 = 2배 이상, 평소 = 1.25배 미만. 처음 35일은 평소 수준을 계산할 수 없어 제외. 기준을 바꾼 4가지: 평소 56일, 몰림 기준 1.5배, 같은 날·장소·유형 묶음당 1건, HPD가 열어 둔 기록 제외. 모든 기준에서 같은 방향이고 2.5%p 이상이면 「유지」. 포트홀은 평소 56일 기준에서 비교 가능한 신고가 12%뿐이라 방향이 바뀝니다. 자세한 내용: 급증과 지연 보고서(reports/surge_delay_report.md)" });
   }
   function rereportCards() {
     if (BOTH) return cmpCard("rereport"); const RR = window.REREPORT_DATA; if (!RR) return "";
@@ -1436,23 +1436,23 @@
     const name = st.p >= 0 ? P[st.p] : null, tr = name && RR.by_type.find(r => r.problem === name);
     const ov = RR.overall.find(r => r.unit === "request" && r.scope === "all"), og = RR.overall.find(r => r.unit === "group" && r.scope === "all");
     const fixed = `<span class="fixtag">유형 조건만 반영 · 자치구·기관·기간·집중 주소 조건 미적용</span>`;
-    const def = `종결된 신고 뒤에 <b>같은 번지 주소·같은 유형</b>으로 새 신고가 들어온 비율입니다 ${help("rereport")}. N일 비율의 분모는 종결 후 N일을 끝까지 지켜볼 수 있었던 종결 건입니다(신규 접수 자료 끝 ${YR.last_day}). <b>먼저 알아 둘 점</b>: 호실 정보가 없어 큰 건물은 여러 세대의 신고가 같은 주소로 잡히므로 재접수율이 구조적으로 높게 나옵니다.`;
+    const def = `종료된 신고 뒤에 <b>같은 번지 주소·같은 유형</b>으로 새 신고가 들어온 비율입니다 ${help("rereport")}. N일 비율의 분모는 종료 후 N일을 끝까지 지켜볼 수 있었던 종료 건입니다(신규 접수 자료 끝 ${YR.last_day}). <b>먼저 알아 둘 점</b>: 호실 정보가 없어 큰 건물은 여러 세대의 신고가 같은 주소로 잡히므로 재접수율이 구조적으로 높게 나옵니다.`;
     let body, read, q;
     if (!tr) {
-      q = "종결 뒤 같은 주소에서 다시 신고가 들어오나요?";
+      q = "종료 뒤 같은 주소에서 다시 신고가 들어오나요?";
       const rows = RR.by_type.map(r => ({ attr: pIdx(r.problem) >= 0 ? ` data-setp="${pIdx(r.problem)}"` : "",
         cells: [esc(pNm(r.problem)), fmtN(r.closures), f1(r.rate_1d), f1(r.rate_7d), `<b>${f1(r.rate_30d)}</b>`, f1(r.rate_30d_group)] }));
-      body = `<div class="kpis">${[["7일 안 재접수", f1(ov.rate_7d), `종결 ${fmtN(ov.n_7d)}건 기준 · 같은 날·장소·유형 묶음 단위 ${f1(og.rate_7d)}`],
+      body = `<div class="kpis">${[["7일 안 재접수", f1(ov.rate_7d), `종료 ${fmtN(ov.n_7d)}건 기준 · 같은 날·장소·유형 묶음 단위 ${f1(og.rate_7d)}`],
         ["30일 안 재접수", f1(ov.rate_30d), `묶음 단위 ${f1(og.rate_30d)}`]].map(([l, v, s2]) => `<div class="kpi"><div class="lab">${l}</div><div class="val">${v}</div><div class="sub">${s2}</div></div>`).join("")}</div>` +
         (() => { const H = "HEAT/HOT WATER", NA = window.PROPOSAL_DATA && window.PROPOSAL_DATA.no_access; if (!NA) return "";
           // corrected 2026-11-28: the 'access / check failed' group mixes in an ambiguous HPD wording (see proposal 2)
           const t = (y, c) => (NA.timing.find(r => r.year === y && r.rcat === c) || {}).within_7d, m = k => (NA.matched.find(r => r.year === k) || {}).request_7d;
-          return `<div class="callout">${T.f}<b>난방·온수</b>: HPD가 「들어가지 못해 닫음」이라고 명시한 종결 뒤 7일 안 재접수는 <b>${f1(t("2025-11 ~ 2026-10", "출입 실패(명시)"))}</b>, 「복구 확인·위반 발부」 뒤 ${f1(t("2025-11 ~ 2026-10", "조치·위반 발부 기록"))}입니다(올해). 같은 조건으로 맞춰도 지난해 ${m("prev")}%p, 올해 ${m("cur")}%p로 <b>오히려 적습니다</b>. 처음에는 결과가 적히지 않은 「점검을 했거나 시도했다」 문구까지 출입 실패로 세어 「출입 실패 뒤 더 빨리 재접수」라고 했다가 철회했습니다. 아래 표는 그 문구를 「점검 (결과 불명)」으로 따로 둔 새 분류입니다. <button class="link" data-setp="${P.indexOf(H)}">난방·온수 종결 문구별 보기 →</button></div>`; })() +
-        table(["유형 (종결 많은 15개)", "종결", "1일", "7일", "30일", "30일 (묶음 단위)"], rows, { num: [1, 2, 3, 4, 5] }) +
-        `<p class="note">행을 누르면 그 유형을 고르고, 종결 문구별 재접수율을 볼 수 있습니다.</p>`;
-      read = CURTXT(`${T.f}종결된 신고의 약 3분의 1이 7일 안에, 절반 가까이가 30일 안에 같은 주소·유형으로 다시 접수됩니다. 소음·난방은 높고 눈·얼음·거리 오염은 낮습니다.`) + ` ${T.w}재접수는 해결 실패가 아닙니다. 같은 건물의 다른 세대, 새로 생긴 문제, 같은 사람의 재신고를 구분할 수 없습니다.`;
+          return `<div class="callout">${T.f}<b>난방·온수</b>: HPD가 「들어가지 못해 닫음」이라고 명시한 종료 뒤 7일 안 재접수는 <b>${f1(t("2025-11 ~ 2026-10", "출입 실패(명시)"))}</b>, 「복구 확인·위반 발부」 뒤 ${f1(t("2025-11 ~ 2026-10", "조치·위반 발부 기록"))}입니다(올해). 같은 조건으로 맞춰도 지난해 ${m("prev")}%p, 올해 ${m("cur")}%p로 <b>오히려 적습니다</b>. 처음에는 결과가 적히지 않은 「점검을 했거나 시도했다」 문구까지 출입 실패로 세어 「출입 실패 뒤 더 빨리 재접수」라고 했다가 철회했습니다. 아래 표는 그 문구를 「점검 (결과 불명)」으로 따로 둔 새 분류입니다. <button class="link" data-setp="${P.indexOf(H)}">난방·온수 종료 문구별 보기 →</button></div>`; })() +
+        table(["유형 (종료 많은 15개)", "종료", "1일", "7일", "30일", "30일 (묶음 단위)"], rows, { num: [1, 2, 3, 4, 5] }) +
+        `<p class="note">행을 누르면 그 유형을 고르고, 종료 문구별 재접수율을 볼 수 있습니다.</p>`;
+      read = CURTXT(`${T.f}종료된 신고의 약 3분의 1이 7일 안에, 절반 가까이가 30일 안에 같은 주소·유형으로 다시 접수됩니다. 소음·난방은 높고 눈·얼음·거리 오염은 낮습니다.`) + ` ${T.w}재접수는 해결 실패가 아닙니다. 같은 건물의 다른 세대, 새로 생긴 문제, 같은 사람의 재신고를 구분할 수 없습니다.`;
     } else {
-      q = `${esc(pNm(name))}: 어떻게 종결된 신고 뒤에 다시 신고가 들어오나요?`;
+      q = `${esc(pNm(name))}: 어떻게 종료된 신고 뒤에 다시 신고가 들어오나요?`;
       const km = Object.fromEntries(RR.km.filter(r => r.problem === name && r.scope === "all").map(r => [r.category, r]));
       const wr = RR.by_wording.filter(r => r.problem === name);
       const mt = Object.fromEntries(RR.matched.filter(r => r.problem === name).map(r => [r.category, r]));
@@ -1463,18 +1463,18 @@
           m ? `${m.diff_main > 0 ? "+" : ""}${m.diff_main.toFixed(1)}%p <small>(${m.diff_min.toFixed(1)}~${m.diff_max.toFixed(1)})</small>` : (r.rcat === REF ? "기준" : "-"),
           m ? esc(m.status) : "-"] }; });
       const all = km["(전체)"];
-      body = `<div class="kpis">${[["7일 안 재접수", f1(tr.rate_7d), `종결 ${fmtN(tr.n_7d)}건 기준 · 묶음 단위 ${f1(tr.rate_7d_group)}`],
+      body = `<div class="kpis">${[["7일 안 재접수", f1(tr.rate_7d), `종료 ${fmtN(tr.n_7d)}건 기준 · 묶음 단위 ${f1(tr.rate_7d_group)}`],
         ["30일 안 재접수", f1(tr.rate_30d), `묶음 단위 ${f1(tr.rate_30d_group)}`],
-        ["재접수 절반 시점", all && all.median_days != null ? `${all.median_days.toFixed(1)}일` : "절반 미만", "생존 분석: 추적이 짧은 종결 건도 반영"]].map(([l, v, s2]) => `<div class="kpi"><div class="lab">${l}</div><div class="val">${v}</div><div class="sub">${s2}</div></div>`).join("")}</div>` +
-        table(["종결 문구", "종결", "1일", "7일", "30일", "재접수 절반 시점", "맞춘 비교 30일 (조치 대비)", "판정"], rows, { num: [1, 2, 3, 4, 5, 6] }) +
-        (name === "HEAT/HOT WATER" ? details("증상별(난방 없음·온수 없음) 30일 재접수율", table(["증상", "종결 문구", "종결", "30일"], RR.heat_symptom.map(r => [esc(r.addl), esc(r.rcat), fmtN(r.closures), f1(r.rate_30d)]), { num: [2, 3] })) : "");
-      read = (name === "HEAT/HOT WATER" ? `${T.f}「출입·확인 실패」(들어가지 못해 닫음) 뒤에는 같은 조건의 「조치」보다 재접수가 오히려 적습니다. 결과가 적히지 않은 「점검 (결과 불명)」 뒤에는 재접수가 매우 많습니다(이 문구의 뜻은 확인 안 함). ${T.w}난방의 「조치·위반 발부 기록」은 대부분 세입자·전화의 난방 복구 확인입니다. ` + CURTXT(`${T.f}「중복」 종결 뒤 재접수가 가장 많은 것은 이미 여러 세대가 신고 중인 건물이라는 표시로 보입니다.`) + " " : "") +
-        `${T.w}종결 문구가 재접수의 원인이라는 뜻이 아닙니다. 어떤 건물·상황에서 그 문구가 나오는지가 함께 작용합니다. 재접수는 해결 실패가 아닙니다.`;
+        ["재접수 절반 시점", all && all.median_days != null ? `${all.median_days.toFixed(1)}일` : "절반 미만", "생존 분석: 추적이 짧은 종료 건도 반영"]].map(([l, v, s2]) => `<div class="kpi"><div class="lab">${l}</div><div class="val">${v}</div><div class="sub">${s2}</div></div>`).join("")}</div>` +
+        table(["종료 문구", "종료", "1일", "7일", "30일", "재접수 절반 시점", "맞춘 비교 30일 (조치 대비)", "판정"], rows, { num: [1, 2, 3, 4, 5, 6] }) +
+        (name === "HEAT/HOT WATER" ? details("증상별(난방 없음·온수 없음) 30일 재접수율", table(["증상", "종료 문구", "종료", "30일"], RR.heat_symptom.map(r => [esc(r.addl), esc(r.rcat), fmtN(r.closures), f1(r.rate_30d)]), { num: [2, 3] })) : "");
+      read = (name === "HEAT/HOT WATER" ? `${T.f}「출입·확인 실패」(들어가지 못해 닫음) 뒤에는 같은 조건의 「조치」보다 재접수가 오히려 적습니다. 결과가 적히지 않은 「점검 (결과 불명)」 뒤에는 재접수가 매우 많습니다(이 문구의 뜻은 확인 안 함). ${T.w}난방의 「조치·위반 발부 기록」은 대부분 세입자·전화의 난방 복구 확인입니다. ` + CURTXT(`${T.f}「중복」 종료 뒤 재접수가 가장 많은 것은 이미 여러 세대가 신고 중인 건물이라는 표시로 보입니다.`) + " " : "") +
+        `${T.w}종료 문구가 재접수의 원인이라는 뜻이 아닙니다. 어떤 건물·상황에서 그 문구가 나오는지가 함께 작용합니다. 재접수는 해결 실패가 아닙니다.`;
     }
     const c4 = card({ id: "time-c4", cls: "fixed", q, what: fixed + " " + def,
-      meta: meta("%, 일", tr ? "각 종결 문구 vs 「조치·위반 발부 기록」(맞춘 비교: 세부 유형·증상·접수 월·자치구가 같은 묶음끼리)" : "", `번지 주소의 종결 신고 ${fmtN(RR.counts.index_closures)}건 (${YR.label} 접수)`),
+      meta: meta("%, 일", tr ? "각 종료 문구 vs 「조치·위반 발부 기록」(맞춘 비교: 세부 유형·증상·접수 월·자치구가 같은 것끼리)" : "", `번지 주소의 종료 신고 ${fmtN(RR.counts.index_closures)}건 (${YR.label} 접수)`),
       body, read,
-      more: `재접수 = 종결 시각 이후 같은 자치구·주소 비교 키·유형으로 처음 들어온 새 신고. 종결 = 종료 시각이 접수 이후이고 ${YR.obs} 00:00(가정) 전. 묶음 단위 = 같은 날·장소·유형·세부 유형 묶음당 한 번(묶음의 마지막 종결, 열린 신고가 있는 묶음 제외). 판정: 신고·묶음 단위 × 집중 주소 포함·제외 4가지 모두 같은 방향이고 2.5%p 이상이면 「유지」. 재접수 절반 시점은 Kaplan-Meier(생존 분석)로, 자료 끝까지 재접수가 없던 종결도 그 시점까지 반영합니다. 자세한 내용: reports/rereport_report.md` });
+      more: `재접수 = 종료 시각 이후 같은 자치구·주소 비교 키·유형으로 처음 들어온 새 신고. 종료 = 종료 시각이 접수 이후이고 ${YR.obs} 00:00(가정) 전. 묶음 단위 = 같은 날·장소·유형·세부 유형 묶음당 한 번(묶음의 마지막 종료, 열린 신고가 있는 묶음 제외). 판정: 신고·묶음 단위 × 집중 주소 포함·제외 4가지 모두 같은 방향이고 2.5%p 이상이면 「유지」. 재접수 절반 시점은 아직 열린 신고까지 넣은 계산(생존 분석)로, 자료 끝까지 재접수가 없던 종료도 그 시점까지 반영합니다. 자세한 내용: 재접수 보고서(reports/rereport_report.md)` });
     // survival view of closure time
     let c5 = "";
     const ck = RR.closure_km;
@@ -1483,7 +1483,7 @@
         cells: [r.borough === "(전체)" ? "뉴욕시 전체" : esc(BKO[r.borough] || r.borough), fmtN(r.n), `${r.open_pct.toFixed(1)}%`, fh(r.closed_only_median_h), `<b>${fh(r.km_median_h)}</b>`, fh(r.closed_only_p90_h), `<b>${fh(r.km_p90_h)}</b>`] }));
       const bo = RR.borough_order.find(r => r.problem === name);
       c5 = card({ id: "time-c5", cls: "fixed", q: `${esc(pNm(name))}: 아직 열린 신고까지 넣으면 시간이 달라지나요?`,
-        what: `<span class="fixtag">유형 조건만 반영</span> 위의 시간 값은 이미 종료 기록이 있는 신고만으로 계산합니다. 생존 분석(Kaplan-Meier) ${help("survival")}은 ${YR.obs}까지 열려 있던 신고도 「그때까지는 열려 있었다」로 넣어 계산합니다.`,
+        what: `<span class="fixtag">유형 조건만 반영</span> 위의 시간 값은 이미 종료 기록이 있는 신고만으로 계산합니다. 아직 열린 신고까지 넣은 계산(생존 분석) ${help("survival")}은 ${YR.obs}까지 열려 있던 신고도 「그때까지는 열려 있었다」로 넣어 계산합니다.`,
         meta: meta("시간", "종료 건만 vs 생존 분석", "자치구가 있는 신고 · 이 표의 「종료 건만」은 접수와 같은 시각에 닫힌 0시간 기록까지 넣어 계산합니다. 위 KPI의 「절반이 종료 기록에 도달한 시간」은 0시간 기록과 상태·날짜가 맞지 않는 기록을 빼고 계산해 더 길게 나옵니다(예: 도로 상태 KPI 51시간 vs 이 표 36시간, 0시간 종료가 약 14%). 같은 이름이지만 계산 대상이 다릅니다."),
         body: table(["자치구", "신고", "마감 시 열린 비율", "절반 시점: 종료 건만 (0시간 포함)", "절반 시점: 생존 분석", "90% 시점: 종료 건만", "90% 시점: 생존 분석"], rows, { num: [1, 2, 3, 4, 5, 6] }),
         read: `${T.f}${bo ? (bo.spearman >= 0.99 ? "자치구 순서는 두 방법에서 같습니다." : `자치구 순서 상관 ${bo.spearman.toFixed(1)} — 일부 순서가 바뀌지만 가장 오래 걸리는 자치구는 ${bo.slowest_closed === bo.slowest_km ? "같습니다" : "다릅니다"}.`) : ""} 열린 신고가 많은 유형일수록 「종료 건만」의 값, 특히 90% 시점이 실제보다 짧게 나옵니다.` });
@@ -1491,7 +1491,7 @@
       const rows = ck.filter(r => r.borough === "(전체)").map(r => ({ attr: pIdx(r.problem) >= 0 ? ` data-setp="${pIdx(r.problem)}"` : "",
         cells: [esc(pNm(r.problem)), `${r.open_pct.toFixed(1)}%`, fh(r.closed_only_median_h), `<b>${fh(r.km_median_h)}</b>`, fh(r.closed_only_p90_h), `<b>${fh(r.km_p90_h)}</b>`] }));
       c5 = card({ id: "time-c5", cls: "fixed", q: "아직 열린 신고까지 넣으면 시간이 달라지나요?",
-        what: `<span class="fixtag">현재 선택과 무관한 전체 참고 결과</span> 종료 기록이 있는 신고만으로 계산한 값과, ${YR.obs}까지 열려 있던 신고도 넣은 생존 분석(Kaplan-Meier) ${help("survival")} 값을 비교합니다.`,
+        what: `<span class="fixtag">위 조건과 관계없는 전체 결과</span> 종료 기록이 있는 신고만으로 계산한 값과, ${YR.obs}까지 열려 있던 신고도 넣은 아직 열린 신고까지 넣은 계산(생존 분석) ${help("survival")} 값을 비교합니다.`,
         meta: meta("시간", "종료 건만 vs 생존 분석", "신고가 많은 15개 유형 · 행을 누르면 자치구별 비교"),
         body: table(["유형", "마감 시 열린 비율", "절반: 종료 건만 (0시간 포함)", "절반: 생존 분석", "90%: 종료 건만", "90%: 생존 분석"], rows, { num: [1, 2, 3, 4, 5] }),
         read: CURTXT(`${T.f}경찰 출동 유형은 열린 신고가 거의 없어 차이가 없습니다. 도로 상태·배관·비위생 상태처럼 오래 걸리는 업무는 「종료 건만」의 값이 짧게 나오고, 특히 90% 시점 차이가 큽니다(도로 상태 270 → 625시간). 15개 유형 중 13개는 자치구 순서가 두 방법에서 완전히 같습니다.`) });
@@ -1517,8 +1517,8 @@
       what: "신고 접수부터 종료 기록까지의 시간입니다. 「종료 기록」은 기관이 신고를 닫은 기록이며, 실제 해결이나 수리 완료의 증거가 아닙니다.",
       meta: meta("시간·일, %", "", `현재 조건 신고 ${fmtN(N)}건`), body: agLine + kpis,
       read: `${T.w}위 두 시간 값과 아래 두 비율은 계산 대상이 다릅니다. 시간 값은 이미 종료 기록이 있는 신고만으로 계산하므로, 오래 걸려 아직 열려 있는 신고가 빠져 실제보다 짧게 보일 수 있습니다. 7일·30일 비율은 그만큼 지켜볼 수 있었던 신고 전체가 분모입니다.`,
-      more: "시간 값: 상태가 Closed이고, 처리 시간(종료 − 접수)이 0보다 크며, 상태와 종료일이 서로 맞는 신고(기존 EDA 기준). 중앙값 = median, 90% 시점 = quantile_cont(0.9), 조건마다 원자료에서 정확히 계산.<br>" +
-        (BOTH ? "7일·30일 비율과 위 시간 값: 각 해의 관찰 마감(2025-11-11, 2026-11-11)을 따로 적용했습니다. 지난해 신고는 그 뒤에 닫힌 기록을 쓰지 않습니다." : PREV ? "7일·30일 비율과 위 시간 값: 지난해 자료는 2026-11-25에 받아 그 뒤에 닫힌 기록도 들어 있지만, 올해와 같은 길이로 지켜보도록 2025-11-11 00:00 전 종료 시각만 종료로 봤습니다(그 뒤에 닫힌 신고는 열린 신고로 셈)." : "7일·30일 비율: 관찰 마감을 2026-11-11 00:00으로 가정(원본 파일은 2026-11-12자이지만 기록된 종료 시각이 2026-11-11 03:25에서 끝남).") + " 마감 전 종료 시각이 있으면 종료로 보고, 종료 시각이 접수보다 빠른 기록은 제외. 이 기준은 상태가 Closed가 아니어도 종료 시각이 있으면 종료로 봅니다." });
+      more: "시간 값: 상태가 「종료」이고, 처리 시간(종료 − 접수)이 0보다 크며, 상태와 종료일이 서로 맞는 신고(기존 탐색 분석 기준). 조건마다 원자료에서 정확히 계산.<br>" +
+        (BOTH ? "7일·30일 비율과 위 시간 값: 각 해의 관찰 마감(2025-11-11, 2026-11-11)을 따로 적용했습니다. 지난해 신고는 그 뒤에 닫힌 기록을 쓰지 않습니다." : PREV ? "7일·30일 비율과 위 시간 값: 지난해 자료는 2026-11-25에 받아 그 뒤에 닫힌 기록도 들어 있지만, 올해와 같은 길이로 지켜보도록 2025-11-11 00:00 전 종료 시각만 종료로 봤습니다(그 뒤에 닫힌 신고는 열린 신고로 셈)." : "7일·30일 비율: 관찰 마감을 2026-11-11 00:00으로 가정(원본 파일은 2026-11-12자이지만 기록된 종료 시각이 2026-11-11 03:25에서 끝남).") + " 마감 전 종료 시각이 있으면 종료로 보고, 종료 시각이 접수보다 빠른 기록은 제외. 이 기준은 상태가 「종료(Closed)」가 아니어도 종료 시각이 있으면 종료로 봅니다." });
     // same work compared across boroughs
     let c2;
     if (st.p < 0) {
@@ -1566,15 +1566,15 @@
       (c.problem === "Water System" ? ` <span class="tag warn">종료 기록 방식(즉시·중복 종료)에 따라 크기가 크게 변함 — 기록의 뜻부터 확인</span>` : "");
     const keptT = kept.filter(c => c.level === "borough_type"), keptD = kept.filter(c => c.level === "borough_type_detail");
     const c3 = card({ id: "time-c3", cls: "fixed", q: "비슷한 업무끼리 맞추면 자치구 차이가 남나요?",
-      what: `<span class="fixtag">현재 선택과 무관한 전체 참고 결과</span> 각 자치구를 나머지 네 곳과 비교합니다. 「맞춘 비교」는 민원 유형·세부 유형·접수 월·담당 기관이 같은 묶음끼리, 두 쪽이 같은 업무 구성이 되도록 가중한 값입니다 ${help("matched")}.`,
+      what: `<span class="fixtag">위 조건과 관계없는 전체 결과</span> 각 자치구를 나머지 네 곳과 비교합니다. 「맞춘 비교」는 민원 유형·세부 유형·접수 월·담당 기관이 같은 것끼리, 두 쪽이 같은 업무 구성이 되도록 가중한 값입니다 ${help("matched")}.`,
       meta: meta("시간, %", "해당 자치구 / 나머지 네 곳 (자치구마다 비교 상대가 달라 순위로 읽지 않음)", `관찰 마감 가정 ${YR.obs} · 시간 값은 이 분석의 종료 기준(마감 전 종료 시각이 있으면 종료, 같은 초 종료 포함)이라 위 카드의 값과 다름`),
-      body: table(["자치구", "절반 시점: 단순 (시간)", "절반 시점: 맞춤", "30일 내 종료 기록 없음: 단순", "맞춤", "비교에 포함된 신고", "기준을 바꿔도 방향"], rowsL1, { num: [1, 2, 3, 4, 5] }) +
+      body: table(["자치구", "절반 시점: 단순 (시간)", "절반 시점: 맞춤", "30일 안 종료 기록 없음: 단순", "맞춤", "비교에 포함된 신고", "기준을 바꿔도 방향"], rowsL1, { num: [1, 2, 3, 4, 5] }) +
         `<h4 class="minih">맞춘 뒤에도 차이가 남아 더 조사할 대상 (기준을 바꿔도 크기가 유지된 것만)</h4>` +
         (keptT.length ? `<ul class="cand">${keptT.map(c => `<li><b>${cLabel(c)}</b> — ${cVal(c)}</li>`).join("")}</ul>` : `<p class="note">없음</p>`) +
         (keptD.length ? details(`세부 유형 단위로 본 조사 대상 ${keptD.length}개`, `<ul class="cand">${keptD.map(c => `<li><b>${cLabel(c)}</b> — ${cVal(c)}</li>`).join("")}</ul>`) : "") +
         (shaky.length ? details(`기준에 따라 흔들려 보류한 조합 ${shaky.length}개`, `<ul class="cand">${shaky.map(c => `<li>${cLabel(c)} — ${cVal(c)} · ${esc(c.status)}</li>`).join("")}</ul>`) : ""),
       read: CURTXT(`${T.f}단순 비교에서 4~5시간 나던 자치구 차이가 맞춘 비교에서는 크게 줄거나 방향이 바뀝니다. ${T.m}자치구 차이의 대부분은 「어떤 업무가 많은가」의 차이입니다.`) + ` ${T.w}맞춘 뒤 남은 차이도 지역의 순수한 영향이나 성과가 아닙니다. 세부 업무, 종료 기록 방식, 현장 조건이 섞여 있을 수 있습니다.`,
-      more: "기준을 바꿔도: 접수 시기를 분기로, 같은 초에 닫힌 기록과 「중복」 문구로 닫힌 기록 제외, 기존 EDA의 종료 기준, 같은 날·장소·유형 묶음당 1건만, 작은 묶음(10건 미만) 제외. 조사 대상은 이 모든 기준에서 같은 방향이고, 차이가 1.25배(또는 2.5%p) 이상 남은 경우입니다. 자세한 내용: <a href=\"https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=resolution_playbook_report\" target=\"_blank\" rel=\"noopener\">종료 시간 보고서</a>" });
+      more: "기준을 바꿔도: 접수 시기를 분기로, 같은 초에 닫힌 기록과 「중복」 문구로 닫힌 기록 제외, 기존 탐색 분석의 종료 기준, 같은 날·장소·유형 묶음당 1건만, 작은 칸(10건 미만) 제외. 조사 대상은 이 모든 기준에서 같은 방향이고, 차이가 1.25배(또는 2.5%p) 이상 남은 경우입니다. 자세한 내용: <a href=\"https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=resolution_playbook_report\" target=\"_blank\" rel=\"noopener\">종료 시간 보고서</a>" });
     $("time-body").innerHTML = c1 + c2 + c3 + surgeCard() + rereportCards();
   }
 
@@ -1610,7 +1610,7 @@
     // closing record at the observation end, computed from the shown year's data (rc 1 = open)
     const openN = sum(rows.filter(r => r[6] === 1)), openPct = N ? openN / N * 100 : 0;
     const recNotes = [];
-    if (A[a] === "DOB") recNotes.push("종료 시각이 대부분 정확히 자정(00:00)으로 기록됩니다(올해 Closed의 91.8%, 지난해 88.5%). 실제 종료 시각인지, 처리일·일괄 입력일인지 확인되지 않아 처리 시간은 시간 단위가 아니라 날짜 단위로만 읽으세요.");
+    if (A[a] === "DOB") recNotes.push("종료 시각이 대부분 정확히 자정(00:00)으로 기록됩니다(올해 「종료」 상태의 91.8%, 지난해 88.5%). 실제 종료 시각인지, 처리일·일괄 입력일인지 확인되지 않아 처리 시간은 시간 단위가 아니라 날짜 단위로만 읽으세요.");
     if (N && openPct >= 99.5) recNotes.push(`이 조건의 신고는 관찰 마감 때 모두 종료 기록이 없습니다(${pct(openN, N)}). 처리 시간을 계산할 수 없습니다.`);
     else if (N && openPct >= 20) recNotes.push(`이 조건의 신고 중 ${pct(openN, N)}가 관찰 마감 때 아직 종료 기록이 없습니다. 종료된 신고만으로 계산한 처리 시간은 실제보다 짧게 나올 수 있습니다.`);
     $("ag-mission").innerHTML = `<b>${esc(aLabel(a))}</b> — ${esc(aMission(a))} <button class="hbtn" data-help="agency:${A[a]}">기관 설명·출처</button>` +
@@ -1636,18 +1636,18 @@
     ["base", "기본 분석 대상 신고", "BASE", `${YR.short} 자료 전체 ${fmtN(D.ref.eda_overview.rows_all)}건에서 요청 번호만 다르고 나머지 값이 모두 같은 ${fmtN(D.ref.eda_overview.system_duplicates_excluded)}건(중복 의심)을 뺀 ${fmtN(D.ref.eda_overview.rows_base)}건. 모든 화면의 출발점.`],
     ["median", "절반이 이 시간 안에 종료 기록", "중앙값 (median)", "종료 기록이 있는 신고(계산 대상)를 걸린 시간 순으로 줄 세웠을 때 가운데 값. 계산 대상의 절반은 이보다 빨리, 절반은 늦게 종료 기록이 남았다는 뜻. 아직 열린 신고는 포함되지 않음."],
     ["p90", "90%가 이 시간 안에 종료 기록", "90백분위수 (quantile_cont 0.9)", "계산 대상의 90%가 이 시간 안에 종료 기록이 남았고, 나머지 10%는 더 오래 걸렸다는 뜻. 전체 신고의 90%가 해결됐다는 뜻이 아님."],
-    ["nonclose", "정한 기간 안에 종료 기록이 없는 비율", "N일 내 미종결률", "접수 후 N일 안에 종료 기록이 없는 신고 ÷ N일 이상 지켜볼 수 있었던 신고. 늦게 닫혔거나 아직 열려 있는 신고가 분자. 「100건 중 몇 건」으로 읽으면 쉬움. 두 비율의 차이는 %p(퍼센트포인트)."],
+    ["nonclose", "정한 기간 안에 종료 기록이 없는 비율", "N일 안 미종료 비율", "접수 후 N일 안에 종료 기록이 없는 신고 ÷ N일 이상 지켜볼 수 있었던 신고. 늦게 닫혔거나 아직 열려 있는 신고가 분자. 「100건 중 몇 건」으로 읽으면 쉬움. 두 비율의 차이는 %p(퍼센트포인트)."],
     ["closed", "종료 기록", "Closed / closed_date", "기관이 신고를 닫은 기록. 실제로 문제가 해결되거나 수리가 끝났다는 증거가 아님(출입 실패, 위반 없음, 중복으로 닫힌 경우 포함)."],
     ["lq", "전체보다 이 유형의 비중이 얼마나 높은가", "상대 비중 (location quotient)", "지역 안에서 그 유형의 비중 ÷ 비교 기준 전체에서 그 유형의 비중. 1이면 같고, 2면 2배. 실제 문제 발생률이나 위험도가 2배라는 뜻이 아님."],
     ["share", "지역 안 비중 vs 유형의 지역 분포", "구성비 / 분포", "「그 지역 신고 중 이 유형이 몇 %」(분모 = 그 지역 모든 신고)와 「이 유형 신고 중 이 지역이 몇 %」(분모 = 그 유형 모든 신고)는 다른 질문."],
     ["group", "같은 날·장소·유형으로 묶은 신고", "동일 조건 신고 그룹 (incident_group_id)", "같은 접수일·자치구·주소 비교 키·유형·세부 유형의 신고를 하나로 묶은 것. 실제 사건 수가 아님. 문제가 여러 날 이어지면 날마다 다른 묶음."],
-    ["matched", "비슷한 업무 구성이 되도록 맞춘 비교", "보정·가중 비교 (공통 비중 가중)", "민원 유형·세부 유형·접수 월·담당 기관이 같은 묶음에서, 두 집단의 묶음 비중을 평균 낸 공통 비중으로 가중해 중앙값·비율을 계산. 양쪽에 3건 이상 있는 묶음만 사용."],
-    ["sens", "기준을 바꿔도 결과가 같은가", "민감도 분석", "분기 단위, 즉시·중복 종료 제외, 다른 종료 기준, 묶음당 1건, 작은 묶음 제외로 바꿔 다시 계산해 방향과 크기가 유지되는지 확인."],
+    ["matched", "비슷한 업무 구성이 되도록 맞춘 비교", "보정·가중 비교 (공통 비중 가중)", "민원 유형·세부 유형·접수 월·담당 기관이 같은 칸에서, 두 집단의 칸 비중을 평균 낸 공통 비중으로 가중해 중앙값·비율을 계산. 양쪽에 3건 이상 있는 칸만 사용."],
+    ["sens", "기준을 바꿔도 결과가 같은가", "민감도 분석", "분기 단위, 즉시·중복 종료 제외, 다른 종료 기준, 묶음당 1건, 작은 칸 제외로 바꿔 다시 계산해 방향과 크기가 유지되는지 확인."],
     ["nycha", "공공임대주택 (NYCHA)", "NYCHA Residential Addresses (NYC Open Data)", "뉴욕시 주택공사(NYCHA)가 운영하는 공공임대주택. 주거 세대의 약 4.3%. NYCHA 세입자의 수리·난방 요청은 NYCHA 자체 창구로 처리되는 것으로 보여, 이 311 데이터에는 NYCHA 건물의 주택 관리 신고가 거의 없음. 소음·주차 같은 경찰청 신고는 들어옴."],
-    ["poi", "주변 장소 (지도 자료)", "OpenStreetMap POI (Overpass API)", "자원봉사자가 만드는 공개 지도 OpenStreetMap에서 받은 학교·술집·클럽·카지노·묘지·공원·쇼핑몰·종교시설·병원·공연장·역·주차장·자동차 정비소 위치(2026-07 기준). 빠지거나 위치가 다른 장소가 있을 수 있음. 가까이 있다고 신고의 원인이라는 뜻이 아님."],
+    ["poi", "주변 장소 (지도 자료)", "OpenStreetMap POI (Overpass API)", "자원봉사자가 만드는 공개 지도 OpenStreetMap에서 받은 학교·술집·클럽·카지노·묘지·공원·쇼핑몰·종교시설·병원·공연장·역·주차장·자동차 정비소·주류 판매점 위치(2026-07 기준). 빠지거나 위치가 다른 장소가 있을 수 있음. 가까이 있다고 신고의 원인이라는 뜻이 아님."],
     ["building", "건물 규모와 위반 기록", "PLUTO unitsres · HPD Housing Maintenance Code Violations", "PLUTO는 뉴욕시 도시계획국의 필지별 건물 정보(주거 세대 수·준공 연도 등, 현재 시점 값). HPD 위반 기록은 주택보존개발국 점검에서 발부된 위반으로, 여기서는 난방(§27-2029)·온수(§27-2031) 조항만 씀. 점검은 대부분 신고로 시작되므로 신고와 위반은 서로 독립적이지 않음."],
     ["weather", "날씨 사건과 신고", "NOAA GHCN-Daily, Central Park (USW00094728)", "미국 기상청(NOAA NCEI)의 센트럴파크 관측소 일별 기온·강수·적설·풍속. 관측소 1곳으로 뉴욕시 전체를 대신하므로 자치구마다 실제 날씨와 다를 수 있음. 신고와 날씨가 같은 날 함께 움직였다는 관찰이며 원인이 아님."],
-    ["rereport", "종결 후 재접수율", "re-report rate after closure", `종결된 신고 뒤 N일 안에 같은 번지 주소·같은 유형으로 새 신고가 들어온 비율. 분모는 종결 후 N일을 끝까지 지켜볼 수 있었던 종결 건(신규 접수 자료 끝 ${YR.last_day}). 같은 건물의 다른 세대·새 문제·같은 사람의 재신고를 구분할 수 없어 「해결 실패율」이 아님.`],
+    ["rereport", "종료 후 재접수율", "re-report rate after closure", `종료된 신고 뒤 N일 안에 같은 번지 주소·같은 유형으로 새 신고가 들어온 비율. 분모는 종료 후 N일을 끝까지 지켜볼 수 있었던 종료 건(신규 접수 자료 끝 ${YR.last_day}). 같은 건물의 다른 세대·새 문제·같은 사람의 재신고를 구분할 수 없어 「해결 실패율」이 아님.`],
     ["survival", "아직 열린 신고까지 넣은 시간 계산", "생존 분석 (Kaplan-Meier)", "관찰 마감까지 종료 기록이 없는 신고를 버리지 않고 「그 시점까지는 열려 있었다」로 반영해 절반·90% 시점을 계산하는 방법. 종료된 건만으로 계산하면 오래 걸리는 신고가 빠져 시간이 짧게 나옴."],
     ["corr", "두 지표가 함께 움직이는 정도", "상관관계 (스피어만 ρ)", "-1~1. 크다고 한쪽이 다른 쪽의 원인이라는 뜻이 아님."],
     ["cluster", "비슷한 특징끼리 묶어 보기", "군집 (K-Means)", "지표가 비슷한 지역·유형끼리 묶은 결과. 묶음의 구조가 약하면(실루엣 0.3 미만) 대략적인 구분으로만 읽음. 군집 번호는 이름표일 뿐 의미가 없음."],
@@ -1673,9 +1673,9 @@
       h = table(["항목", "기준", "숫자"], [
         ["기본 분석 대상 신고", "중복 의심(요청 번호만 다르고 나머지가 같은 행) 제외", `${fmtN(o.rows_base)}건`],
         ["기간", `접수 ${o.created_min} ~ ${o.created_max}. 하루 전체가 포함된 날 ${o.full_days}일. 월별·요일별 하루 평균은 이 날들만 사용`, "-"],
-        ["처리 시간 (절반·90%)", (PREV ? "지난해: 2025-11-11 전에 닫힌 기록만 종료로 봄(올해와 같은 관찰 길이). " : BOTH ? "두 해 합쳐 보기: 지난해 신고는 2025-11-11 전에 닫힌 기록만 종료로 봄. 두 해 신고를 합쳐 정확히 다시 계산. " : "") + "Closed, 처리 시간 > 0, 상태·종료일 불일치 아님 (기존 EDA 기준). 조건마다 원자료에서 정확히 계산. 아직 열린 신고는 빠지므로 오래 걸리는 업무는 실제보다 짧게 나옴(특히 90% 시점, 예: 올해 도로 상태 270 → 625시간). 생존 분석 값은 4번 화면 「아직 열린 신고까지 넣으면」 카드", `${fmtN(r.resolved_rows)}건`],
+        ["처리 시간 (절반·90%)", (PREV ? "지난해: 2025-11-11 전에 닫힌 기록만 종료로 봄(올해와 같은 관찰 길이). " : BOTH ? "두 해 합쳐 보기: 지난해 신고는 2025-11-11 전에 닫힌 기록만 종료로 봄. 두 해 신고를 합쳐 정확히 다시 계산. " : "") + "상태 「종료」, 종료까지 시간 > 0, 상태·종료일 불일치 아님 (기존 탐색 분석 기준). 조건마다 원자료에서 정확히 계산. 아직 열린 신고는 빠지므로 오래 걸리는 업무는 실제보다 짧게 나옴(특히 90% 시점, 예: 올해 도로 상태 270 → 625시간). 생존 분석 값은 4번 화면 「아직 열린 신고까지 넣으면」 카드", `${fmtN(r.resolved_rows)}건`],
         ["7일·30일 종료 기록 없음", `관찰 마감 가정 ${YR.obs} 00:00 전 종료 시각 유무로 판단(상태 값 무관), 종료 시각이 접수보다 빠른 기록 제외, 그 기간을 지켜볼 수 있었던 접수만 분모`, pb ? `7일 ${fmtN(pb.elig7)}건 / 30일 ${fmtN(pb.elig30)}건` : "-"],
-        ["두 종료 기준의 차이", "EDA 기준은 「상태가 Closed이고 시간이 양수인 정상 종료 기록」을 측정, 새 기준은 「마감 전에 종료 시각이 기록됐는가」를 측정. 어느 한쪽이 정답이 아님. 같은 지표로 섞어 쓰지 않음", pb ? `상태는 Closed가 아닌데 종료 시각이 있는 신고 ${fmtN(pb.status_not_closed_but_close_time)}건` : "-"],
+        ["두 종료 기준의 차이", "탐색 분석 기준은 「상태가 「종료」이고 시간이 양수인 정상 종료 기록」을 측정, 새 기준은 「마감 전에 종료 시각이 기록됐는가」를 측정. 어느 한쪽이 정답이 아님. 같은 지표로 섞어 쓰지 않음", pb ? `상태는 「종료」가 아닌데 종료 시각이 있는 신고 ${fmtN(pb.status_not_closed_but_close_time)}건` : "-"],
         ["주소", "자치구 + address_key(공백·대소문자만 통일). 약어는 합치지 않음. 주소 없는 신고는 한 장소로 보지 않음", "-"],
         ["세부 지역", "표준 커뮤니티 보드 59곳(코드 01~18)", `${fmtN(CBC.reduce((t, x) => t + x[6], 0))}건`],
         ["집중 주소", "BRONX + 브롱크스 집중 주소", `${fmtN(sum(C.filter(x => x[4] === 1)))}건`],
@@ -1690,7 +1690,7 @@
       ] : PREV ? [
         [`${D.ref.eda_overview.created_min.slice(0, 16)} ~ ${D.ref.eda_overview.created_max.slice(0, 16)}`, "접수 기간 (지난해 자료 범위, 첫날·마지막 날도 하루 전체)", "모든 화면"],
         ["2024-11-02 ~ 2025-10-30", "하루 평균에 쓰는 날 (363일, 올해와 같은 기준으로 맞춤)", "월·요일·시간대 하루 평균, 날씨 비교"],
-        ["2025-10-31", "마지막 신규 접수 = 재접수를 지켜볼 수 있는 끝 (올해 파일은 쓰지 않음)", "종결 후 재접수율"],
+        ["2025-10-31", "마지막 신규 접수 = 재접수를 지켜볼 수 있는 끝 (올해 파일은 쓰지 않음)", "종료 후 재접수율"],
         ["2025-11-11 00:00", "관찰 마감: 올해와 같은 길이로 지켜보도록 정함. 자료는 2026-11-25에 받아 그 뒤에 닫힌 기록도 있지만 쓰지 않음", "처리 시간, 7일·30일 종료 기록 없음, 맞춘 비교, 생존 분석, 급증·지연"],
         ["2025-11-12", "반복 주소 계산의 기준일 (올해 2026-11-12에 맞춤)", "반복 주소"],
         ["2025-11-10 (점검일 끝)", "HPD 난방·온수 위반 기록을 받은 범위 (2024-11-01부터, 2026-11-26 받음)", "3번 화면 건물 카드"],
@@ -1699,12 +1699,12 @@
       ] : [
         ["2025-11-01 21:09 ~ 2026-10-31 21:09", "접수 기간 (자료 범위)", "모든 화면"],
         ["2025-11-02 ~ 2026-10-30", "하루 전체가 포함된 날 (363일)", "월·요일·시간대 하루 평균, 날씨 비교"],
-        ["2026-10-31 21:09", "마지막 신규 접수 = 재접수를 지켜볼 수 있는 끝", "종결 후 재접수율"],
+        ["2026-10-31 21:09", "마지막 신규 접수 = 재접수를 지켜볼 수 있는 끝", "종료 후 재접수율"],
         ["2026-11-11 00:00 (가정)", "관찰 마감: 이 전에 종료 시각이 있으면 종료로 봄. 기록된 종료 시각이 2026-11-11 03:25에서 끝나서 정함", "7일·30일 종료 기록 없음, 맞춘 비교, 생존 분석, 급증·지연"],
-        ["2026-11-12", "원본 파일 날짜. 반복 주소 보고서는 이 날을 기준으로 씀(11-11과 결과 차이 0.01%p 이내)", "반복 주소 보고서"],
+        ["2026-11-12", "원본 파일 날짜. 반복 주소 보고서는 이 날을 기준으로 씀(처리 시간 보고서에서 11-11과 비교하니 차이 0.01%p 이내)", "반복 주소 보고서"],
         ["2026-11-10 (점검일 끝)", "HPD 난방·온수 위반 기록을 받은 범위 (2025-11-01부터)", "3번 화면 건물 카드"],
       ]) + `<h4>지원하지 않는 것</h4><ul><li>여러 달을 묶은 기간 선택(백분위수를 정확히 합칠 수 없음)</li><li>주소 순위에서 유형+기간 동시 선택, 세부 지역 단위 주소 순위·처리 시간·요일/시간대</li><li>실시간 자료, 소득 같은 인구조사 밖의 자료(지도와 인구 1,000명당 신고·2020년 임차 가구 비율은 1번 화면 지도 카드, 자세한 인구 대비 분석은 <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=population_report" target="_blank" rel="noopener">인구 대비 보고서</a>)</li></ul>
-        <p class="note">보고서: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=eda_report" target="_blank" rel="noopener">EDA</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=composition_report" target="_blank" rel="noopener">지역별 구성</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=repeat_address_report" target="_blank" rel="noopener">반복 주소</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=resolution_playbook_report" target="_blank" rel="noopener">종료 시간 비교</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=monthly_composition_report" target="_blank" rel="noopener">월별 구성</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=reclass_check_report" target="_blank" rel="noopener">유형 이름 변경</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=rereport_report" target="_blank" rel="noopener">재접수·생존 분석</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=weather_report" target="_blank" rel="noopener">날씨</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=surge_delay_report" target="_blank" rel="noopener">급증과 지연</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=heat_record_change_report" target="_blank" rel="noopener">난방 기록 변화</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=building_report" target="_blank" rel="noopener">건물 규모</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=population_report" target="_blank" rel="noopener">인구 대비</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=spike_events_review" target="_blank" rel="noopener">급증일 단서·두 해 보기</a></p>`;
+        <p class="note">보고서: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=eda_report" target="_blank" rel="noopener">탐색 분석</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=composition_report" target="_blank" rel="noopener">지역별 구성</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=repeat_address_report" target="_blank" rel="noopener">반복 주소</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=resolution_playbook_report" target="_blank" rel="noopener">종료 시간 비교</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=monthly_composition_report" target="_blank" rel="noopener">월별 구성</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=reclass_check_report" target="_blank" rel="noopener">유형 이름 변경</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=rereport_report" target="_blank" rel="noopener">재접수·생존 분석</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=weather_report" target="_blank" rel="noopener">날씨</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=surge_delay_report" target="_blank" rel="noopener">급증과 지연</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=heat_record_change_report" target="_blank" rel="noopener">난방 기록 변화</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=building_report" target="_blank" rel="noopener">건물 규모</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=population_report" target="_blank" rel="noopener">인구 대비</a> · <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=spike_events_review" target="_blank" rel="noopener">급증일 단서·두 해 보기</a></p>`;
     }
     $("help-body").innerHTML = h; fixLinks($("help-body"));
     if (focusKey) { const el = $("gl-" + focusKey) || $("agc-" + focusKey); if (el) el.scrollIntoView({ block: "start" }); } else $("help-body").scrollTop = 0;

@@ -214,13 +214,13 @@
 
       <h3 class="block-h"><span class="bn">예시 1</span>교란 요인: 「주택 민원이 많은 지역은 처리가 느리다?」</h3>
       <div class="grid2">
-        <figure class="card"><figcaption>주택보존개발국(HPD) 비중 vs 처리 시간 중앙값<span class="sub">커뮤니티 보드 59곳 · ρ = ${p1.pooled.toFixed(2)} (${strength(p1.pooled)})</span></figcaption><div id="d1-s1"></div></figure>
+        <figure class="card"><figcaption>주택보존개발국(HPD) 비중 vs 처리 시간 중앙값<span class="sub">세부 지역 59곳 · ρ = ${p1.pooled.toFixed(2)} (${strength(p1.pooled)})</span></figcaption><div id="d1-s1"></div></figure>
         <figure class="card"><figcaption>HPD 비중 vs 유형 보정 처리 시간 지수<span class="sub">같은 유형끼리 비교한 값 · ρ = ${p2.pooled.toFixed(2)} (${strength(p2.pooled)})</span></figcaption><div id="d1-s2"></div></figure>
       </div>
       <div class="card readbox">
         <p>${tag.f}주택 민원(HPD) 비중이 높은 지역일수록 처리 시간 중앙값이 깁니다(ρ = ${p1.pooled.toFixed(2)}). 그런데 각 신고를 <b>같은 유형의 뉴욕시 전체 중앙값과 비교</b>한 지수로 바꾸면 상관이 거의 사라집니다(ρ = ${p2.pooled.toFixed(2)}).</p>
         <p>${tag.m}지역이 느려서가 아니라, HPD 민원(난방·수리 등) 자체가 오래 걸리는 유형이라 그런 유형이 많은 지역의 중앙값이 길어 보이는 것입니다. 「유형 구성」이 교란 요인입니다.</p>
-        <p>${tag.c}보정 지수도 같은 유형 안의 차이(세부유형, 건물 상태 등)를 다 설명하지 못합니다. 자치구별로 나눠 보면 방향이 다른 곳도 있습니다: ${Object.entries(p2.by_borough).map(([b, [n, r]]) => `${BKO[b]} ${r.toFixed(2)}(${n}곳)`).join(", ")}. 지역 수가 적어 불안정합니다.</p>
+        <p>${tag.c}보정 지수도 같은 유형 안의 차이(세부 유형, 건물 상태 등)를 다 설명하지 못합니다. 자치구별로 나눠 보면 방향이 다른 곳도 있습니다: ${Object.entries(p2.by_borough).map(([b, [n, r]]) => `${BKO[b]} ${r.toFixed(2)}(${n}곳)`).join(", ")}. 지역 수가 적어 불안정합니다.</p>
       </div>
 
       <h3 class="block-h"><span class="bn">예시 2</span>교란 요인(시간): 「1월에 처리가 가장 느렸다?」</h3>
@@ -279,7 +279,7 @@
     const compo = id => /^(nypd|hpd|dsny|dot|dep|dpr)_pct$/.test(id);
     $("d-pane").innerHTML = `
       <div class="grid2 wide-left">
-        <figure class="card"><figcaption>스피어만 상관 행렬<span class="sub">${S.unit === "problem" ? `민원 유형 ${r.names.length}개` : "커뮤니티 보드 59곳"} · 칸을 누르면 오른쪽에 산점도 · 빨강 = 함께 증가, 파랑 = 반대로 움직임</span></figcaption><div id="d2-heat"></div></figure>
+        <figure class="card"><figcaption>스피어만 상관 행렬<span class="sub">${S.unit === "problem" ? `민원 유형 ${r.names.length}개` : "세부 지역 59곳"} · 칸을 누르면 오른쪽에 산점도 · 빨강 = 함께 증가, 파랑 = 반대로 움직임</span></figcaption><div id="d2-heat"></div></figure>
         <figure class="card"><figcaption id="d2-sc-title"></figcaption><div id="d2-sc"></div><div id="d2-sc-note" class="note"></div></figure>
       </div>
       <div class="card"><h3 class="ch">상관이 큰 지표 쌍 (상위 8개)</h3><div id="d2-top"></div>
@@ -325,10 +325,10 @@
       <div class="card readbox"><p><b>K-Means</b>는 지표가 비슷한 것끼리 k개 묶음으로 나누는 방법입니다. 지표는 표준화(z점수)한 뒤 ±${km.z_clip}에서 잘랐습니다(극단값 ${km.clipped_cells}칸). 군집 이름은 전체 평균보다 0.3 표준편차 이상 높거나 낮은 지표(최대 4개)로 자동으로 붙였습니다.
         군집은 <b>비슷한 것끼리의 묶음</b>일 뿐, 같은 원인을 가진다는 뜻이 아닙니다.${km.excluded.length ? ` 처리 시간을 계산할 종료 건이 ${R.settings.min_resolved}건 미만이라 빠진 유형: ${km.excluded.map(esc).join(", ")}.` : ""}</p></div>
       ${S.unit === "problem" && R.same_work ? `<div class="caution">이름이 바뀐 것으로 보이는 유형 3쌍(상수도, 하수, 유해 물질 — 2026-07-28~29, 공식 확인 전)은 합쳐서 계산했습니다. 합치지 않으면 몇 달만 있는 유형처럼 보여 「월별 변동」이 부풀려집니다. 합치기 전과 비교하면 k = 3에서 다른 유형 5개의 묶음이 바뀌었습니다. 경계 근처의 유형은 입력이 조금만 달라져도 옮겨 가므로, 묶음 번호보다 각 지표 값을 함께 보세요(reclass_check_report).</div>` : ""}
-      ${run.silhouette < 0.3 ? `<div class="caution">k = ${k}의 실루엣 점수가 ${run.silhouette.toFixed(2)}로 낮습니다. 군집 사이 경계가 뚜렷하지 않으므로, 군집은 「비슷한 것끼리의 대략적인 묶음」으로만 읽어 주세요. 경계 근처의 ${S.unit === "problem" ? "유형" : "지역"}은 k나 설정이 조금만 바뀌어도 다른 군집으로 갈 수 있습니다.</div>` : ""}
+      ${run.silhouette < 0.3 ? `<div class="caution">묶음 수 ${k}의 실루엣 점수가 ${run.silhouette.toFixed(2)}로 낮습니다. 군집 사이 경계가 뚜렷하지 않으므로, 군집은 「비슷한 것끼리의 대략적인 묶음」으로만 읽어 주세요. 경계 근처의 ${S.unit === "problem" ? "유형" : "지역"}은 k나 설정이 조금만 바뀌어도 다른 군집으로 갈 수 있습니다.</div>` : ""}
       <div class="grid2">
-        <figure class="card"><figcaption>k별 실루엣 점수<span class="sub">높을수록 군집이 잘 나뉨 · 0.25 미만 약함, 0.25~0.5 보통, 0.5 이상 뚜렷함 · 기본 k = 3~6 중 최고</span></figcaption><div id="d3-sil"></div></figure>
-        <figure class="card"><figcaption>군집 지도 (주성분 분석 2차원)<span class="sub">가로 ${(km.pca.explained[0] * 100).toFixed(0)}% · 세로 ${(km.pca.explained[1] * 100).toFixed(0)}% 설명 · 가까울수록 지표가 비슷</span></figcaption><div id="d3-pca"></div><p class="note" id="d3-pca-note"></p></figure>
+        <figure class="card"><figcaption>묶음 수별 실루엣 점수<span class="sub">높을수록 군집이 잘 나뉨 · 0.25 미만 약함, 0.25~0.5 보통, 0.5 이상 뚜렷함 · 기본 k = 3~6 중 최고</span></figcaption><div id="d3-sil"></div></figure>
+        <figure class="card"><figcaption>군집 지도 (여러 지표를 두 축으로 줄인 지도, 주성분 분석)<span class="sub">가로 ${(km.pca.explained[0] * 100).toFixed(0)}% · 세로 ${(km.pca.explained[1] * 100).toFixed(0)}% 설명 · 가까울수록 지표가 비슷</span></figcaption><div id="d3-pca"></div><p class="note" id="d3-pca-note"></p></figure>
       </div>
       <figure class="card"><figcaption>군집별 지표 프로필<span class="sub">색 = 전체 평균과의 차이(z점수, 빨강 높음 · 파랑 낮음) · 숫자 = 군집 평균의 실제 값</span></figcaption><div id="d3-prof"></div></figure>
       <div class="cgrid" id="d3-cards"></div>
@@ -338,10 +338,10 @@
     const pts = km.member_index.map((ui, j) => ({ x: km.pca.xy[j][0], y: km.pca.xy[j][1], c: PAL[run.labels[j]], r: 6,
       label: (S.unit === "cb" && r.names[ui] === "12 BRONX") ? "브롱크스 12번" : "",
       tip: `<b>${esc(unitName(ui))}</b><br>군집 ${run.labels[j] + 1}: ${esc(names[run.labels[j]])}<br>실루엣 ${run.silhouette_each[j].toFixed(2)}` }));
-    scatter("d3-pca", pts, "pc1", "pc2", { xLabel: "주성분 1", yLabel: "주성분 2", h: 300 });
+    scatter("d3-pca", pts, "pc1", "pc2", { xLabel: "요약 축 1", yLabel: "요약 축 2", h: 300 });
     $("d3-pca").insertAdjacentHTML("afterbegin", legendHTML(names.map((nm, j) => [PAL[j], `군집 ${j + 1}`])));
     const load = (pc) => km.features.map((f, j) => [f, km.pca.loadings[pc][j]]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3).map(([f, v]) => `${shortLabel(f)}(${v > 0 ? "+" : "−"})`).join(", ");
-    $("d3-pca-note").textContent = `주성분 1에 크게 기여: ${load(0)} · 주성분 2: ${load(1)}. 축 자체에는 단위가 없습니다.`;
+    $("d3-pca-note").textContent = `요약 축 1에 크게 기여: ${load(0)} · 요약 축 2: ${load(1)}. 축 자체에는 단위가 없습니다.`;
     heat("d3-prof", names.map((nm, j) => `군집 ${j + 1} (${run.sizes[j]})`), feats.map(f => shortLabel(f.id)), (i, j) => run.centers_z[i][j],
       (i, j) => fmtShort(km.features[j], run.means_raw[i][j]), { scale: 2, top: 118, ch: 34, labelW: 110,
         tip: (i, j) => `<b>군집 ${i + 1}</b> · ${esc(feats[j].label)}<br>평균 ${esc(fmtVal(km.features[j], run.means_raw[i][j]))} · z = ${run.centers_z[i][j].toFixed(2)}<br>전체 평균 ${esc(fmtVal(km.features[j], km.mean[j]))}` });
@@ -389,7 +389,7 @@
       <div class="featpick">${F.map(f => `<button type="button" class="fbtn${f.id === id ? " on" : ""}" data-f="${f.id}">${esc(shortLabel(f.id))}</button>`).join("")}</div>
       <p class="note">${esc(featInfo(id).label)}: ${esc(featInfo(id).desc || "")}</p>
       <div class="grid2">
-        <figure class="card"><figcaption>히스토그램<span class="sub">${S.unit === "problem" ? "민원 유형" : "커뮤니티 보드"} ${st.n}개 · 막대 색 = ${col.name}</span></figcaption><div id="d4-hist"></div></figure>
+        <figure class="card"><figcaption>값의 분포 막대<span class="sub">${S.unit === "problem" ? "민원 유형" : "커뮤니티 보드"} ${st.n}개 · 막대 색 = ${col.name}</span></figcaption><div id="d4-hist"></div></figure>
         <figure class="card"><figcaption>${col.name}별 상자 그림<span class="sub">상자 = 중간 50%, 선 = 중앙값, 점 = 각 ${S.unit === "problem" ? "유형" : "지역"}</span></figcaption><div id="d4-box"></div></figure>
       </div>
       <div class="kpis" id="d4-stats"></div>
@@ -426,7 +426,7 @@
     $("d4-box").innerHTML = `<svg class="chart" viewBox="0 0 ${W2} ${H2}" role="img">${g2}</svg>`;
     const skewTxt = Math.abs(st.skew) < 0.5 ? "거의 대칭" : st.skew > 0 ? "오른쪽으로 긴 꼬리" : "왼쪽으로 긴 꼬리";
     $("d4-stats").innerHTML = [["개수", `${st.n}`, S.unit === "problem" ? "민원 유형" : "커뮤니티 보드"], ["중앙값", fmtVal(id, st.med), `${/^(med_log|log_n)$/.test(id) ? "기하평균" : "평균"} ${fmtVal(id, st.mean)}`],
-      ["사분위 범위", `${fmtVal(id, st.q1)} ~ ${fmtVal(id, st.q3)}`, `최소 ${fmtVal(id, st.min)} · 최대 ${fmtVal(id, st.max)}`], ["모양", skewTxt, `왜도 ${st.skew.toFixed(2)}${/^(med_log|log_n)$/.test(id) ? " (로그 값 기준)" : ""} · 표준편차 ${st.sd.toFixed(3)}`]]
+      ["사분위 범위", `${fmtVal(id, st.q1)} ~ ${fmtVal(id, st.q3)}`, `최소 ${fmtVal(id, st.min)} · 최대 ${fmtVal(id, st.max)}`], ["모양", skewTxt, `치우침(왜도) ${st.skew.toFixed(2)}${/^(med_log|log_n)$/.test(id) ? " (로그 값 기준)" : ""} · 표준편차 ${st.sd.toFixed(3)}`]]
       .map(([l, val, s]) => `<div class="kpi"><div class="lab">${l}</div><div class="val" style="font-size:20px">${esc(val)}</div><div class="sub">${esc(s)}</div></div>`).join("");
     const iqr = st.q3 - st.q1, outs = v.filter(([x]) => x < st.q1 - 1.5 * iqr || x > st.q3 + 1.5 * iqr).sort((a, b) => b[0] - a[0]);
     $("d4-out").innerHTML = outs.length ? `<div class="cmem">${outs.map(([x, i]) => `<span>${esc(unitShort(i))} <b>${esc(fmtVal(id, x))}</b></span>`).join("")}</div>
