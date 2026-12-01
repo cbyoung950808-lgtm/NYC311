@@ -67,9 +67,11 @@
   const per100 = (a, b) => b > 0 ? `100건 중 ${(a / b * 100).toFixed(1)}건` : "-";
 
   // ---------- state + URL ----------
-  const VIEWS = ["home", "where", "when", "places", "time", "more"];
+  const VIEWS = ["story", "proposal", "where", "when", "places", "time", "more", "about"];
+  const EXPLORE = ["where", "when", "places", "time", "more"];   // the four analysis screens + extra, under 「직접 찾아보기」 (2026-12-01)
+  let lastExplore = "where";
   const FILTERED = ["where", "when", "places", "time"];
-  const st = { v: "home", b: -1, cd: -1, a: -1, p: -1, m: -1, x: 0 };
+  const st = { v: "story", b: -1, cd: -1, a: -1, p: -1, m: -1, x: 0 };
   const $ = id => document.getElementById(id);
   function toHash() {
     const q = new URLSearchParams();
@@ -99,7 +101,7 @@
     const ix = (arr, k) => q.has(k) ? arr.indexOf(q.get(k)) : -1;
     const yk = q.get("y") === "2024" ? "prev" : q.get("y") === "both" ? "both" : "cur";
     if (location.hash && yk !== YR.key) { switchYear(yk, h); return; }
-    Object.assign(st, { v: VIEWS.includes(v) ? v : "home", b: ix(B, "b"), cd: ix(CBS, "cd"), a: ix(A, "a"), p: ix(P, "p"), m: ix(M, "m"), x: q.get("x") === "1" ? 1 : 0 });
+    Object.assign(st, { v: VIEWS.includes(v) ? v : "story", b: ix(B, "b"), cd: ix(CBS, "cd"), a: ix(A, "a"), p: ix(P, "p"), m: ix(M, "m"), x: q.get("x") === "1" ? 1 : 0 });
     if (st.cd >= 0) st.b = CBB[st.cd];
   }
   // Year change = reload with the new year in the address (all data and screens start again for that year).
@@ -109,7 +111,7 @@
     const raw = stateStr != null ? stateStr : toHash().slice(1);
     const [v, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
     if (key === "prev") q.set("y", "2024"); else if (key === "both") q.set("y", "both"); else q.delete("y");
-    const s = q.toString(), h = "#" + (v || "home") + (s ? "?" + s : "");
+    const s = q.toString(), h = "#" + (v || "story") + (s ? "?" + s : "");
     if (EMBED) {
       try { const l = window.parent.location; window.parent.history.replaceState(null, "", l.origin + l.pathname + "?s=" + encodeURIComponent(h.slice(1))); window.parent.location.reload(); return; }
       catch (e) { location.reload(); return; }
@@ -531,6 +533,101 @@
           ["주의", "기온·폭염 시기를 맞춰 비교. 재접수 감소만으로 해결을 주장하지 않음. 절감 시간·비용은 현장 기록 전에는 추정하지 않음"]])),
       read: `${T.f}신고일 수 순 목록은 두 해 모두 무작위의 약 4배로 다음 재접수 장소를 짚었습니다. 검토용 예시(${esc(String(L.cutoff || "").slice(0, 10))} 08시, 후보 ${fmtN(L.candidates_that_day || 0)}곳 중 25곳)는 3일 안 ${L.next_3d}곳이 다시 신고됐습니다. ${T.c}다시 신고된 이유(아직 열림, 다시 열림, 추가 신고, 같은 주소의 다른 소화전)는 구분할 수 없고, 주소 목록은 공개하지 않습니다. DEP의 실제 운영(스프레이 캡·잠금장치)은 공식 자료로 확인하지 않았습니다.`,
       more: `물 흐름 = Hydrant Running (WC3), Running Full (WA4), Fire Hydrant Emergency (FHE)와 2026-07-29 이후 새 이름. 불법 사용·고장·소화전 앞 주차는 제외. 장소 = 자치구 + 주소, 또는 교차로(신고 좌표는 소화전 위치가 아님). 15m 안 좌표를 한 장소로 합쳐 다시 계산해도 순서와 배율은 같음. 자세한 내용: <a href="https://nyc311-g5xsapp3wwxju7kf5bv429x.streamlit.app/reports?r=hydrant_followup_review" target="_blank" rel="noopener">소화전 후속 확인 보고서</a>` });
+  }
+  // ======================= story (first screen for people new to the project, 2026-12-01) =======================
+  // Six verified facts (each also in a report / another screen) + the two proposals in three steps. This-year numbers;
+  // the previous-year and two-year views show a pointer back to this year instead of mixing years.
+  function renderStory() {
+    const el = $("story-body"); if (!el) return;
+    if (PREV || BOTH) {
+      el.innerHTML = `<div class="story-hero"><h2>이야기는 올해 자료로 씁니다</h2><p>이 화면의 사실들은 올해(2025-11 ~ 2026-10) 자료로 확인한 것입니다. 지금은 ${esc(YR.short)} 자료를 보고 있습니다.</p>
+        <p><button class="primary" id="story-cur">올해 자료로 이야기 보기</button> <button class="ghost" data-group="explore" data-tab="where">${esc(YR.short)} 자료 직접 찾아보기</button></p></div>`;
+      const b = $("story-cur"); if (b) b.onclick = () => switchYear("cur", "story");
+      return;
+    }
+    const o = D.ref.eda_overview, Wd = window.WEATHER_DATA && window.WEATHER_DATA.daily, PD = window.PROPOSAL_DATA || {}, RV = window.REVALIDATION_DATA;
+    const cw = Math.min(520, Math.max(280, (el.clientWidth || 900) / (el.clientWidth > 1000 ? 3 : el.clientWidth > 640 ? 2 : 1) - 44));
+    // top types this year (all boroughs)
+    const byP = {}; C.forEach(x => { byP[x[3]] = (byP[x[3]] || 0) + x[8]; });
+    const topP = Object.entries(byP).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([i]) => pShort(+i));
+    const card = (num, unit, title, body, chart, go, src) => `<article class="scard"><div class="snum">${num}<small>${unit}</small></div><h3>${title}</h3><p>${body}</p>${chart || ""}
+      <div class="sfoot">${go || ""}<span class="ssrc">${src}</span></div></article>`;
+    // big, readable bars for the story cards: [{label, value, text, hl}] ; max = scale top
+    const sbars = (items, max) => `<div class="sbars">${items.map(it => `<div class="sbar${it.hl ? " hl" : ""}"><span class="sl">${esc(it.label)}</span><span class="st"><i style="width:${Math.max(1.5, it.value / (max || Math.max(...items.map(x => x.value))) * 100).toFixed(1)}%"></i></span><b>${esc(it.text)}</b></div>`).join("")}</div>`;
+    const cards = [];
+    // 1. snowstorm day
+    if (Wd) {
+      const i0 = Wd.date.indexOf("2026-02-10"), i1 = Wd.date.indexOf("2026-03-10"), idx = [...Array(Math.max(0, i1 - i0 + 1)).keys()].map(k => k + i0);
+      const all = Wd.all[0], snow = Wd.snow_ice[0], im = Wd.date.indexOf("2026-02-24");
+      const ch = i0 >= 0 && i1 > i0 ? lines(idx.map(i => Wd.date[i].slice(5).replace("-", "/")), [{ name: "모든 신고", color: "var(--s1)", values: idx.map(i => all[i]) }, { name: "눈·얼음", color: "var(--s2)", values: idx.map(i => snow[i]) }],
+        { w: cw, h: 170, marks: [im - i0], aria: "2월 10일 ~ 3월 10일 하루 신고 수" }) + `<div class="legend"><span><i style="background:var(--s1)"></i>모든 신고</span><span><i style="background:var(--s2)"></i>눈·얼음 신고</span></div>` : "";
+      cards.push(card(fmtN(all[im]), "건", "폭설이 그친 다음 날, 하루 신고가 평소의 2배", `2월 22~23일 센트럴파크에 눈 50cm가 내렸습니다. 2월 24일 하루에만 신고 ${fmtN(all[im])}건이 들어왔고, 그중 ${fmtN(snow[im])}건이 눈·얼음 신고였습니다.`,
+        ch, `<button class="gobtn" data-goto="when" data-preset='{}'>날씨와 신고 더 보기 →</button>`, "날씨 분석"));
+    }
+    // 2. one address
+    if (RV) {
+      const nr = P.indexOf("Noise - Residential"), rr = C.filter(x => x[3] === nr && x[1] === FOCUS_B), tot = sum(rr), foc = sum(rr.filter(x => x[4] === 1));
+      cards.push(card(fmtN(RV.focus_B), "건", "한 주소에서 1년에 4만 건이 넘는 신고", `브롱크스의 한 주소에서만 1년 동안 신고 ${fmtN(RV.focus_B)}건이 들어왔습니다. 하루 평균 약 ${Math.round(RV.focus_B / 365)}건입니다. 브롱크스 주거 소음 신고의 ${pct(foc, tot)}가 이 한 곳입니다. 지난해에도 1위였습니다.`,
+        sbars([{ label: "이 주소 (주거 소음)", value: foc, text: fmtN(foc) + "건", hl: true }, { label: "브롱크스 나머지 주거 소음", value: tot - foc, text: fmtN(tot - foc) + "건" }], 0),
+        `<button class="gobtn" data-goto="places" data-preset='${JSON.stringify({ b: FOCUS_B, p: nr })}'>몰린 장소 더 보기 →</button>`, "반복 주소 분석 · 주소는 공개하지 않음"));
+    }
+    // 3. potholes in March
+    if (Wd) {
+      const pm = {}; Wd.date.forEach((d, i) => { const m = d.slice(0, 7); pm[m] = (pm[m] || 0) + Wd.pothole[0][i]; });
+      const ms = Object.keys(pm).sort(), totp = ms.reduce((a, m) => a + pm[m], 0), mar = pm["2026-03"] || 0;
+      cards.push(card(`${Math.round(mar / totp * 100)}%`, "", "한 해 포트홀 신고의 3분의 1이 3월에", `눈이 많던 겨울이 끝나자 3월 한 달에 포트홀 신고 ${fmtN(mar)}건이 몰렸습니다. 지난해에는 3월 몫이 11%였습니다. 이미 접수된 포트홀을 다시 신고한 경우도 많았습니다.`,
+        vbars(ms.map(m => ({ label: String(+m.slice(5)), value: pm[m], color: m === "2026-03" ? "var(--s2)" : "var(--s1)", tip: `${m}: ${fmtN(pm[m])}건` })), { w: cw, h: 160, aria: "달별 포트홀 신고" }),
+        `<button class="gobtn" data-goto="when" data-preset='${JSON.stringify({ p: P.indexOf("Street Condition") })}'>달별 변화 더 보기 →</button>`, "도로 상태 검토"));
+    }
+    // 4. heat concentrated in a few buildings
+    cards.push(card("24%", "", "건물 1%에서 난방 신고의 4분의 1", "난방 신고가 들어온 필지(건물이 선 땅) 중 상위 1%에서 난방 신고의 약 24%가 나왔습니다. 같은 곳이 다음 겨울에도 다시 나옵니다.",
+      sbars([{ label: "필지 중 비중", value: 1, text: "1%" }, { label: "난방 신고 중 비중", value: 24, text: "약 24%", hl: true }], 100),
+      `<button class="gobtn" data-jump="proposal|fold-prop1">이 문제를 푸는 제안 1 →</button>`, "건물 분석 · 제안 1"));
+    // 5. inspectors could not get in
+    const NAc = PD.no_access && PD.no_access.scale && PD.no_access.scale.cur;
+    if (NAc) cards.push(card(fmtN(NAc.no_access), "건", "점검관이 문 앞에서 돌아간 난방 신고", `올해 난방 신고 ${fmtN(NAc.closures)}건 중 ${NAc.no_access_share_pct}%는 점검관이 집에 들어가지 못해 닫혔습니다. 이런 신고는 다시 신고되는 일도 적어, 난방이 돌아왔는지 확인되지 않은 채 남기 쉽습니다.`,
+      sbars([{ label: "들어가지 못해 닫힘", value: NAc.no_access_share_pct, text: NAc.no_access_share_pct + "%", hl: true }, { label: "그 밖의 종료", value: 100 - NAc.no_access_share_pct, text: (100 - NAc.no_access_share_pct).toFixed(1) + "%" }], 100),
+      `<button class="gobtn" data-jump="proposal|fold-prop2">이 문제를 푸는 제안 2 →</button>`, "출입 실패 분석 · 제안 2"));
+    // 6. hydrants
+    const Hb = PD.hydrant && PD.hydrant.backtest, hat = (y, r) => Hb && (Hb.find(x => x.year === y && x.window_days === 3 && x.N === 25 && x.rule === r) || {}).hit_rate_pct;
+    if (Hb) cards.push(card(`${hat(2026, "days")}%`, "", "여름 소화전, 같은 곳이 3일 안에 또 열린다", `최근 7일 동안 여러 날 소화전 물 흐름 신고가 들어온 주소 25곳을 매일 아침 고르면, 그중 ${hat(2025, "days")}~${hat(2026, "days")}%에서 3일 안에 다시 신고가 들어왔습니다. 무작위로 고르면 약 7%입니다.`,
+      sbars([{ label: "반복 주소 25곳", value: hat(2026, "days"), text: hat(2026, "days") + "%", hl: true }, { label: "무작위 25곳", value: hat(2026, "random"), text: hat(2026, "random") + "%" }], 50),
+      `<button class="gobtn" data-jump="proposal|fold-hydrant">보조 제안 보기 →</button>`, "소화전 후속 검토"));
+    const step = (n, k, v) => `<li><span class="sk">${n}. ${k}</span>${v}</li>`;
+    el.innerHTML = `
+      <div class="story-hero">
+        <p class="eyebrow">뉴욕시 311 신고 1년</p>
+        <h2>뉴욕 사람들은 1년에 <span class="hl">${fmtN(o.rows_base)}</span>번 311에 신고했습니다</h2>
+        <p>311은 뉴욕시의 민원 전화·앱입니다. 소음, 난방, 불법 주차, 도로 파손처럼 급하지 않은 문제를 시에 알릴 때 씁니다. 하루 평균 약 ${(o.rows_base / 365 / 10000).toFixed(1)}만 건이고, 가장 많은 신고는 ${topP.map(esc).join(", ")}입니다.</p>
+        <p class="small">이 기록을 1년 치(2025-11 ~ 2026-10) 모아 보면 몇 가지 놀라운 장면이 보입니다. 모든 숫자는 실제 사건이 아니라 <b>접수된 신고 기록</b>입니다.</p>
+      </div>
+      <h3 class="story-h">기록이 보여 준 여섯 장면</h3>
+      <div class="scards">${cards.join("")}</div>
+      <h3 class="story-h">그래서 이렇게 해 보자고 제안합니다</h3>
+      <div class="sprops">
+        <article class="sprop"><p class="eyebrow">제안 1 · 겨울이 오기 전에</p><h3>해마다 문제가 나는 건물을 먼저 찾아가기</h3><ol>
+          ${step(1, "문제", "난방 신고는 늘 같은 건물에서 나오는데, 점검은 신고가 들어온 뒤에야 시작됩니다.")}
+          ${step(2, "해결", "9월 말에 지난 1년 신고가 많았던 건물 1,000곳을 골라, 겨울 전에 건물주에게 알리고 추운 날 예약 점검을 합니다.")}
+          ${step(3, "확인", "건물 2,000곳을 무작위로 반씩 나눠, 다음 겨울 신고와 실내 온도를 비교합니다.")}</ol>
+          <button class="gobtn" data-jump="proposal|fold-prop1">제안 1 자세히 →</button></article>
+        <article class="sprop"><p class="eyebrow">제안 2 · 점검관이 들어가지 못했을 때</p><h3>닫기 전에 한 번 더 확인하기</h3><ol>
+          ${step(1, "문제", "들어가지 못해 닫힌 신고는 다시 신고되는 일이 적어, 문제가 그대로 묻힙니다.")}
+          ${step(2, "해결", "2근무일 안에 세입자에게 전화해 난방이 돌아왔는지 묻고, 아니면 7일 안에 시간을 정해 다시 찾아갑니다.")}
+          ${step(3, "확인", "주소를 무작위로 반씩 나눠, 30일째에 난방이 돌아왔는지 같은 질문으로 비교합니다.")}</ol>
+          <button class="gobtn" data-jump="proposal|fold-prop2">제안 2 자세히 →</button></article>
+      </div>
+      <p class="note">두 시범을 함께 해도 가장 바쁜 11~12월에 점검관 약 6~13명(HPD 점검관의 1.5~3.3%)과 전화 담당 2명이면 됩니다(가정). 효과는 아직 검증되지 않았고, 무작위 시범으로 확인합니다.</p>
+      <div class="story-next">
+        <h3>직접 찾아보고 싶다면</h3>
+        <p>지역·유형·기간을 골라 위의 장면들을 직접 확인할 수 있습니다.</p>
+        <div class="snext-btns">
+          <button class="primary" data-tab="where">어디서 어떤 신고가?</button>
+          <button class="ghost" data-tab="when">언제 늘어나나?</button>
+          <button class="ghost" data-tab="places">몇몇 장소에 몰리나?</button>
+          <button class="ghost" data-tab="time">종료까지 얼마나?</button>
+          <button class="ghost" data-tab="about">데이터와 한계</button>
+        </div>
+      </div>`;
   }
   function renderHome() {
     if ($("home-hydrant")) $("home-hydrant").innerHTML = hydrantCard();
@@ -1715,7 +1812,7 @@
   // ======================= frame =======================
   function render() {
     $("fstate").innerHTML = stateText(); fillFilters();
-    const fn = { home: renderHome, where: renderWhere, when: renderWhen, places: renderPlaces, time: renderTime, more: () => { if ($("more-rel").hidden === false && window.RELATIONS) window.RELATIONS.render(); else renderAgencyCharts(); } }[st.v];
+    const fn = { story: renderStory, proposal: renderHome, about: renderHome, where: renderWhere, when: renderWhen, places: renderPlaces, time: renderTime, more: () => { if ($("more-rel").hidden === false && window.RELATIONS) window.RELATIONS.render(); else renderAgencyCharts(); } }[st.v];
     fn && fn();
     const h = toHash();
     try { if (location.hash !== h) history.replaceState(null, "", h); } catch (e) { /* srcdoc iframe */ }
@@ -1723,9 +1820,12 @@
     fixLinks();
   }
   function show(v, keepScroll) {
-    st.v = VIEWS.includes(v) ? v : "home";
+    st.v = VIEWS.includes(v) ? v : "story";
+    if (EXPLORE.includes(st.v)) lastExplore = st.v;
     VIEWS.forEach(id => { $("v-" + id).hidden = id !== st.v; });
-    document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === st.v)));
+    document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.group === "explore" ? EXPLORE.includes(st.v) : b.dataset.tab === st.v)));
+    $("explore-nav").hidden = !EXPLORE.includes(st.v);
+    document.querySelectorAll("#explore-nav button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === st.v)));
     $("filters").hidden = !FILTERED.includes(st.v);
     render(); if (!keepScroll) window.scrollTo(0, 0);
   }
@@ -1765,7 +1865,14 @@
     if (t.dataset.setb != null) { st.b = +t.dataset.setb; st.cd = -1; render(); return; }
     if (t.dataset.setcd != null) { st.cd = +t.dataset.setcd; st.b = CBB[st.cd]; render(); return; }
     if (t.dataset.goto) { if (t.dataset.preset) { Object.assign(st, { b: -1, cd: -1, a: -1, p: -1, m: -1, x: 0 }, JSON.parse(t.dataset.preset)); } show(t.dataset.goto); return; }
+    if (t.dataset.group === "explore") { show(lastExplore); return; }
     if (t.dataset.tab) show(t.dataset.tab);
+  });
+  // story screen: jump to a screen and open a folded section there ("view|foldId")
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-jump]"); if (!b) return;
+    const [v, fold] = b.dataset.jump.split("|"); show(v);
+    const d = fold && $(fold); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 60); }
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeHelp(); });
   document.addEventListener("change", e => { if (e.target && e.target.id === "rpt-t") { RPT_T = e.target.value; render(); } });
